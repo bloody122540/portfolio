@@ -148,6 +148,7 @@ h3 {
 
 /* Шапка и навигация */
 .bar {
+  --truck-teal: #016366;
   position: sticky;
   top: 0;
   z-index: 20;
@@ -174,31 +175,42 @@ footer,
 .brand img {
   width: clamp(70px, 6.25vw, 103px);
 }
-nav {
-  gap: clamp(22px, 3vw, 55px);
+.bar nav {
+  position: relative;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 99px;
+  background: var(--silver);
   font-weight: 700;
   font-size: clamp(15px, 1.16vw, 19px);
-  margin-left: 4%;
+  white-space: nowrap;
 }
-nav a {
-  position: relative;
-  padding: 14px 0;
+.bar nav a,
+.nav-highlight span {
+  padding: 9px clamp(12px, 1.25vw, 23px);
+  border-radius: 99px;
 }
-nav a:after {
-  content: '';
+.bar nav a:focus-visible {
+  outline-offset: 1px;
+}
+/* Clip the background and its white lettering together as the selection moves. */
+.nav-highlight {
   position: absolute;
-  bottom: 7px;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: var(--teal);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.28s var(--ease);
+  inset: 0;
+  display: inherit;
+  align-items: inherit;
+  gap: inherit;
+  padding: inherit;
+  pointer-events: none;
+  user-select: none;
+  background: var(--truck-teal);
+  color: #fff;
+  clip-path: inset(50% round 99px);
+  transition: clip-path 0.39s cubic-bezier(0.65, 0, 0.35, 1);
 }
-nav a:hover:after,
-nav a:focus-visible:after {
-  transform: scaleX(1);
+@media (forced-colors: active), print {
+  .nav-highlight { display: none; }
+  .bar nav a[aria-current] { text-decoration: underline; }
 }
 .btn {
   display: inline-flex;
@@ -1024,10 +1036,12 @@ html:not(.js) .copy {
     --gutter: 4vw;
     --scene: 100vw;
   }
-  nav {
-    gap: 18px;
-    margin: 0;
+  .bar nav {
     font-size: 14px;
+  }
+  .bar nav a,
+  .nav-highlight span {
+    padding-inline: clamp(7px, 1vw, 12px);
   }
   .bar .btn {
     padding: 12px 16px;
@@ -1095,23 +1109,23 @@ html:not(.js) .copy {
   .menu[aria-expanded='true'] img:first-child {
     display: none;
   }
-  nav {
+  .bar nav {
     display: none;
     position: absolute;
-    left: 0;
-    right: 0;
+    left: var(--gutter);
+    right: var(--gutter);
     top: 100%;
-    padding: 8px var(--gutter) 18px;
-    background: var(--paper);
+    padding: 5px;
+    border-radius: 28px;
     box-shadow: 0 22px 40px #0c1d2326;
   }
-  nav.open {
+  .bar nav.open {
     display: grid;
-    gap: 0;
-    font-size: 20px;
+    font-size: 18px;
   }
-  nav a {
-    border-top: 1px solid #cdd1d1;
+  .bar nav a,
+  .nav-highlight span {
+    padding: 11px 20px;
   }
   html:not(.js) nav {
     display: flex;
@@ -1564,6 +1578,31 @@ dialog {
 .btn.primary {
   --fill: var(--paper);
 }
+/* Keep the label legible on both sides of the moving colour boundary. */
+@media screen and (forced-colors: none) {
+  .bar .btn.primary {
+    --fill: var(--truck-teal);
+    --wipe: 100%;
+    color: transparent;
+    background-image:
+      linear-gradient(to right, #fff 50%, var(--ink) 50%),
+      linear-gradient(to right, var(--fill) 50%, var(--lime) 50%);
+    background-size: 200% 100%;
+    background-position: var(--wipe) center;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text, border-box;
+    background-clip: text, border-box;
+    transition:
+      background-position 0.38s cubic-bezier(0.55, 0, 0.2, 1),
+      transform 0.24s;
+  }
+  .bar .btn.primary::before {
+    content: none;
+  }
+  .bar .btn.primary:is(:focus-visible, :active, .tapped) {
+    --wipe: 0%;
+  }
+}
 .btn.dark {
   --fill: var(--teal);
 }
@@ -1616,6 +1655,9 @@ dialog {
     100% 1px;
 }
 @media (hover: hover) {
+  .bar .btn.primary:hover {
+    --wipe: 0%;
+  }
   :is(.btn, .replay, .close, .menu, .copy):hover::before,
   .offer:hover .offer-action::before,
   .fleet-card a:hover .fleet-caption::before {
