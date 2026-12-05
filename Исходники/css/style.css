@@ -329,12 +329,11 @@ h1 span {
   z-index: 2;
   transform-origin: center bottom;
 }
-.vehicle.chery,
 .vehicle.taxi .car-photo,
 .vehicle.taxi .rolling-wheels,
 .vehicle.taxi .reflection img,
-.fleet-photo,
-.vehicle-detail .detail-photo {
+.fleet-card:not([data-vehicle="tiggo"]) .fleet-photo,
+.vehicle-detail .detail-photo:not([data-vehicle="tiggo"]) {
   filter: grayscale(1);
 }
 .vehicle-filters {
