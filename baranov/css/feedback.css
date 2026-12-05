@@ -1,0 +1,207 @@
+.dismiss {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  min-height: 40px;
+  padding: 0 6px;
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .dismiss {
+    top: 7px;
+    right: 10px;
+  }
+}
+
+#enquiry {
+  width: min(540px, 92vw);
+  max-height: 90dvh;
+  padding: clamp(22px, 4vw, 38px);
+  background: #faf8f3;
+  overscroll-behavior: contain;
+  box-shadow: 0 20px 80px #0005;
+}
+
+#enquiry::backdrop {
+  background: #071522ba;
+  backdrop-filter: blur(4px);
+}
+
+#enquiry h2 {
+  font: clamp(25px, 4vw, 34px) / 1.12 Book;
+  padding-right: 26px;
+}
+
+#enquiry .dismiss {
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  width: 44px;
+  height: 44px;
+  font: 30px Book;
+}
+
+#enquiry p,
+#enquiry small {
+  display: block;
+  text-align: left;
+  font: 14px/1.48 Sans;
+  color: #45576a;
+  margin: 12px 0 0;
+}
+
+#enquiry p a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#enquiry form {
+  display: grid;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+#enquiry label {
+  font: 14px/1.4 Sans;
+  display: grid;
+  gap: 5px;
+}
+
+#enquiry :is(input, textarea) {
+  background: white;
+  color: var(--ink);
+  border: 1px solid #aeb6bb;
+  border-radius: 0;
+  padding: 10px 12px;
+  width: 100%;
+  font: 16px/1.4 Sans;
+  resize: vertical;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+#enquiry :is(input, textarea):focus {
+  border-color: #234663;
+  outline: 0;
+  box-shadow: 0 0 0 2px #23466333;
+}
+
+#enquiry small {
+  font-size: 12px;
+  margin: 0;
+}
+
+#enquiry [type='submit'] {
+  background: #172f45;
+  color: white;
+  min-height: 48px;
+  font: 18px Book;
+}
+
+#enquiry [type='submit']:hover {
+  background: #294a66;
+}
+
+#enquiry [role='status'] {
+  margin: 0;
+  color: #713e14;
+}
+
+#enquiry [role='status']:empty {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #enquiry[open] {
+    animation: open-contact 0.26s var(--ease);
+  }
+  #enquiry[open]::backdrop {
+    animation: shade-contact 0.24s ease;
+  }
+}
+
+html:has(#enquiry[open]) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (transition-behavior: allow-discrete) {
+    #enquiry,
+    #enquiry[open] {
+      animation: none;
+      transition:
+        opacity 0.22s ease,
+        transform 0.24s var(--ease),
+        display 0.24s allow-discrete,
+        overlay 0.24s allow-discrete;
+    }
+    #enquiry {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    #enquiry[open] {
+      opacity: 1;
+      transform: none;
+    }
+    #enquiry::backdrop,
+    #enquiry[open]::backdrop {
+      animation: none;
+      opacity: 0;
+      transition:
+        opacity 0.22s ease,
+        display 0.24s allow-discrete,
+        overlay 0.24s allow-discrete;
+    }
+    #enquiry[open]::backdrop {
+      opacity: 1;
+    }
+    @starting-style {
+      #enquiry[open] {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      #enquiry[open]::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (transition-behavior: allow-discrete) {
+    #enquiry,
+    #enquiry[open] {
+      animation: none;
+      transition:
+        opacity 0.32s ease,
+        transform 0.38s cubic-bezier(0.2, 0.7, 0.2, 1),
+        display 0.38s allow-discrete,
+        overlay 0.38s allow-discrete;
+    }
+    #enquiry::backdrop {
+      animation: none;
+      transition:
+        opacity 0.33s ease,
+        display 0.38s allow-discrete,
+        overlay 0.38s allow-discrete;
+      opacity: 0;
+    }
+    #enquiry[open]::backdrop {
+      opacity: 1;
+    }
+    @starting-style {
+      #enquiry[open] {
+        opacity: 0;
+        transform: translateY(9px);
+      }
+      #enquiry[open]::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+}

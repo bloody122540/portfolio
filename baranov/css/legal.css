@@ -1,0 +1,250 @@
+.notice-law {
+  padding: 1.55rem 1.8rem;
+  background: var(--paper);
+  font: 1.17rem/1.5 Sans;
+  border-left: 2px solid #908575;
+  margin-top: 2rem;
+}
+
+.notice-law p {
+  max-width: none;
+  margin-top: 0.55rem;
+}
+
+.legal {
+  max-width: 74rem;
+}
+
+.legal h1 {
+  font-size: clamp(2rem, 4vw, 3.7rem);
+  max-width: 23em;
+  text-wrap: balance;
+}
+
+.legal h2 {
+  font-size: 1.95rem;
+  margin: 2.6rem 0 0.85rem;
+}
+
+.legal p,
+.legal li {
+  max-width: 49rem;
+  font: 1.25rem/1.63 Sans;
+}
+
+.legal a,
+.legal button {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.legal a {
+  overflow-wrap: anywhere;
+}
+
+.legal .draft {
+  font: 1.02rem/1.5 Sans;
+  background: var(--paper);
+  padding: 1rem 1.3rem;
+  margin-bottom: 2rem;
+}
+
+.legal ul {
+  padding-left: 1.4rem;
+}
+
+.legal li + li {
+  margin-top: 0.55rem;
+}
+
+@media (min-width: 901px) {
+  .sheet.legal {
+    max-width: 66rem;
+  }
+  .legal h1 {
+    font-size: 3.15rem;
+  }
+  .legal h2 {
+    font-size: 1.85rem;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1150px) {
+  .legal p,
+  .legal li {
+    font-size: 1.37rem;
+  }
+  .legal .draft {
+    font-size: 1.2rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .legal p,
+  .legal li,
+  .notice-law {
+    font-size: 1rem;
+  }
+  .legal h1 {
+    font-size: 2rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+.wrap .notice-law {
+  padding: 1.45rem 0 0;
+  border: 0;
+  border-top: 1px solid #b7b5ab;
+  margin-top: 2.6rem;
+  background: transparent;
+  color: #3d474c;
+  font: 1.06rem/1.55 Sans;
+}
+
+.wrap .notice-law strong {
+  font: 1.36rem Book;
+  color: var(--ink);
+}
+
+@media (min-width: 901px) and (max-width: 1100px) {
+  .wrap .notice-law {
+    font-size: 1.19rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .wrap .notice-law {
+    font-size: 0.94rem;
+    margin-top: 2rem;
+  }
+}
+
+.inner .sheet.legal {
+  max-width: 64rem;
+  min-height: 55vh;
+  overflow-wrap: anywhere;
+  padding-block: clamp(32px, 5vw, 78px);
+}
+
+.inner .sheet.legal h1 {
+  font: clamp(30px, 3.6vw, 58px) / 1.12 Book;
+  letter-spacing: -0.032em;
+  margin: 1.3rem 0 2rem;
+  text-wrap: balance;
+}
+
+.inner .sheet.legal h2 {
+  margin: 2.2rem 0 0.7rem;
+  font: clamp(22px, 2vw, 32px) / 1.25 Book;
+}
+
+.inner .sheet.legal :is(p, li) {
+  font: clamp(16px, 1.17vw, 19px) / 1.65 Sans;
+}
+
+.inner .sheet.legal .draft {
+  padding: 1rem 1.25rem;
+  background: var(--paper);
+  border: 0;
+  border-left: 2px solid #a18964;
+  font: 15px/1.55 Sans;
+}
+
+.missing {
+  background: var(--night);
+  color: #faf6ed;
+}
+
+.missing-in {
+  min-height: 60svh;
+  max-width: 88rem;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 43% 1fr;
+  align-items: center;
+  padding: 6rem var(--pad);
+}
+
+.error-number {
+  font: clamp(112px, 16vw, 260px) / 1 Book;
+  letter-spacing: -0.055em;
+  font-variant-numeric: lining-nums;
+}
+
+.missing-copy {
+  border-left: 1px solid #b9a481;
+  padding: 1rem 0 1rem 4rem;
+}
+
+.missing h1 {
+  font: clamp(34px, 3.3vw, 56px) / 1.1 Book;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+
+.missing p {
+  margin: 1.4rem 0 2rem;
+  max-width: 39ch;
+  font: clamp(16px, 1.2vw, 20px) / 1.55 Sans;
+  color: #d1d9e0;
+}
+
+.missing-links {
+  display: flex;
+  gap: 1.7rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.missing-links .button,
+.missing-links .line {
+  margin: 0;
+  font: 18px Book;
+}
+
+.missing-links .button {
+  padding: 12px 26px;
+  min-height: 48px;
+}
+
+.missing-links .line:hover {
+  color: #e5d0aa;
+}
+
+@media (max-width: 760px) {
+  .missing-in {
+    display: block;
+    padding-block: 3rem 4rem;
+  }
+  .missing-copy {
+    border: 0;
+    border-top: 1px solid #b9a481;
+    margin-top: 2rem;
+    padding: 2rem 0 0;
+  }
+  .missing-links {
+    gap: 18px;
+  }
+  .missing-links :is(.line, .button) {
+    font-size: 16px;
+  }
+  .missing-links .button {
+    padding-inline: 17px;
+  }
+}
+
+body.error404 {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+.error404 .missing {
+  flex: 1;
+  display: grid;
+  align-items: center;
+}
+
+.error404 .missing-in {
+  width: 100%;
+}

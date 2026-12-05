@@ -1,0 +1,313 @@
+.foot {
+  max-width: 90rem;
+  margin: auto;
+  padding-inline: var(--pad);
+}
+
+.foot,
+.sign {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.reach a {
+  text-decoration: underline;
+  text-underline-offset: 0.36rem;
+  text-decoration-thickness: 1px;
+  text-decoration-skip-ink: auto;
+}
+
+.reach a {
+  text-decoration-color: transparent;
+}
+
+.reach a:hover {
+  text-decoration-color: currentColor;
+}
+
+footer {
+  background: var(--navy);
+  color: white;
+}
+
+.foot {
+  min-height: 13.875rem;
+  padding-block: 2.125rem;
+}
+
+.sign {
+  gap: 3rem;
+}
+
+.sign > div {
+  border-left: 1px solid #ffffff73;
+  padding-left: 3rem;
+  font-size: 2.125rem;
+  line-height: 1.2;
+}
+
+.sign small {
+  display: block;
+  font-size: 1.3125rem;
+  margin-top: 0.5rem;
+}
+
+.reach {
+  max-width: 32.8125rem;
+  border-left: 1px solid #ffffff73;
+  padding-left: 3.25rem;
+}
+
+.reach a {
+  display: block;
+  width: fit-content;
+  font-size: 1.5625rem;
+}
+
+.reach p {
+  font: 1.0625rem/1.45 Sans;
+  color: #dfe5ea;
+  margin-top: 0.8125rem;
+}
+
+@media (max-width: 1100px) and (min-width: 901px) {
+  .reach p {
+    font-size: 1.36rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .foot {
+    display: block;
+    padding-block: 2.2rem;
+  }
+  .sign {
+    justify-content: flex-start;
+    gap: 1.2rem;
+  }
+  .sign > div {
+    padding-left: 1.2rem;
+    font-size: 1.42rem;
+  }
+  .sign small {
+    font-size: 1rem;
+  }
+  .reach {
+    margin-top: 1.7rem;
+    padding: 0;
+    border: 0;
+  }
+  .reach a {
+    font-size: 1.23rem;
+    overflow-wrap: anywhere;
+  }
+  .reach p {
+    font-size: 1rem;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 900px) {
+  .foot {
+    display: flex;
+    gap: 2rem;
+  }
+  .reach {
+    margin: 0;
+    max-width: 45%;
+  }
+}
+
+@media (min-width: 901px) {
+  .foot .reach p {
+    max-width: 29.5rem;
+  }
+}
+
+.messengers,
+.legalbar {
+  display: flex;
+  align-items: center;
+}
+
+.messengers {
+  gap: 1.1rem;
+  flex-wrap: wrap;
+}
+
+.legalbar a:hover,
+.legalbar button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.channels {
+  font: 1rem/1.35 Sans;
+}
+
+.legalbar {
+  width: 100%;
+  max-width: 90rem;
+  margin: auto;
+  gap: 1.1rem 1.9rem;
+  flex-wrap: wrap;
+  padding: 1.45rem var(--pad) 1.8rem;
+  font: 1rem/1.4 Sans;
+  color: #dbe1e5;
+  position: relative;
+}
+
+.legalbar:before {
+  content: '';
+  position: absolute;
+  inset: 0 var(--pad) auto;
+  height: 1px;
+  background: #ffffff32;
+}
+
+.legalbar small {
+  font: inherit;
+  margin-right: auto;
+}
+
+@media (min-width: 901px) {
+  .foot,
+  .legalbar {
+    max-width: 88rem;
+  }
+  .foot {
+    gap: 2rem;
+    min-height: 11rem;
+    padding-block: 2rem;
+  }
+  .sign {
+    gap: 1.6rem;
+  }
+  .sign > div {
+    font-size: 1.7rem;
+    padding-left: 1.6rem;
+  }
+  .sign small {
+    font-size: 1.12rem;
+  }
+  .reach {
+    max-width: 28rem;
+    padding-left: 2.1rem;
+  }
+  .reach a {
+    font-size: 1.35rem;
+  }
+  .reach p {
+    font-size: 1rem;
+  }
+  .channels {
+    min-width: 18rem;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1150px) {
+  .channels,
+  .legalbar,
+  .reach p {
+    font-size: 1.16rem;
+  }
+  .sign .ram {
+    width: 4.6rem;
+  }
+  .foot {
+    gap: 1.4rem;
+  }
+  .reach {
+    max-width: 25rem;
+    padding-left: 1.4rem;
+  }
+  .sign > div {
+    font-size: 1.52rem;
+    padding-left: 1rem;
+  }
+  .sign {
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .foot {
+    display: block;
+    padding-bottom: 1.1rem;
+  }
+  .reach {
+    max-width: none;
+    margin-top: 1.5rem;
+  }
+  .channels {
+    margin-top: 1rem;
+  }
+  .legalbar {
+    font-size: 0.91rem;
+    align-items: flex-start;
+    gap: 1rem;
+    flex-direction: column;
+  }
+  .legalbar small {
+    order: 5;
+  }
+}
+
+@media (max-width: 359px) {
+  .messengers {
+    gap: 0.7rem;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1150px) {
+  .messengers {
+    gap: 0.65rem;
+  }
+  .channels {
+    min-width: 19rem;
+  }
+}
+
+.legalbar .up {
+  white-space: nowrap;
+}
+
+@media print {
+  .legalbar {
+    display: none !important;
+  }
+}
+
+.messengers a.service {
+  border-radius: 6px;
+  transition:
+    background-color 0.26s ease,
+    color 0.26s ease;
+  text-decoration: none;
+}
+
+.messengers a.service {
+  padding: 0 9px;
+  margin-inline: -5px;
+}
+
+.messengers a.service:is(:hover, :focus-visible) {
+  background: #ffffff13;
+  color: #f2dfbe;
+  text-decoration: none;
+}
+
+.sign .ram {
+  transform-origin: center;
+  transition: transform 0.28s var(--ease);
+}
+
+@media (hover: hover) {
+  .sign a:hover .ram {
+    transform: scale(1.2);
+  }
+}
+
+.sign a:focus-visible .ram {
+  transform: scale(1.2);
+}

@@ -1,0 +1,93 @@
+.profile-img {
+  width: 100%;
+  height: auto;
+  max-height: 37rem;
+  object-fit: cover;
+  object-position: 50% 28%;
+  filter: grayscale(1);
+}
+
+@media (max-width: 900px) {
+  .profile-img {
+    max-height: 28rem;
+  }
+}
+
+@media (min-width: 901px) {
+  .profile-img {
+    max-height: 29rem;
+  }
+}
+
+.practice-band {
+  background: var(--paper);
+}
+
+.practice-grid {
+  display: grid;
+  grid-template-columns: 35% 1fr;
+  gap: 6.4%;
+  align-items: start;
+}
+
+.work-portrait {
+  overflow: hidden;
+  background: #dfdcd5;
+}
+
+.work-portrait .profile-img {
+  height: auto;
+  width: 100%;
+  max-height: none;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  object-position: 50% 27%;
+}
+
+.areas h3 {
+  margin-bottom: 1.45rem;
+}
+
+.areas details:first-of-type {
+  border-top: 1px solid var(--line);
+}
+
+.areas summary {
+  font: 1.45rem/1.35 Book;
+  padding-block: 1.12rem;
+}
+
+.areas details > div {
+  color: #314352;
+}
+
+.areas details > div {
+  padding-bottom: 1.35rem;
+}
+
+@media (max-width: 900px) {
+  .areas summary {
+    font-size: 1.18rem;
+    padding-block: 1rem;
+  }
+}
+
+@media (max-width: 700px) {
+  .practice-grid {
+    grid-template-columns: 1fr;
+    gap: 1.8rem;
+  }
+  .work-portrait .profile-img {
+    aspect-ratio: 1.35;
+    object-position: 50% 26%;
+  }
+  .areas h3 {
+    margin-bottom: 1.2rem;
+  }
+}
+
+@media (max-width: 700px) {
+  .work-portrait .profile-img {
+    object-position: 50% 18%;
+  }
+}

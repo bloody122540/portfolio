@@ -1,0 +1,20 @@
+.meeting {
+  display: grid;
+  grid-template-columns: 35% 1fr;
+  gap: 6.4%;
+}
+
+@media (max-width: 700px) {
+  .meeting {
+    grid-template-columns: 1fr;
+    gap: 1.8rem;
+  }
+  .meeting {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .meeting > div:first-child {
+    display: contents;
+  }
+}
