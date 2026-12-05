@@ -29,8 +29,8 @@
         : title.offsetHeight + parseFloat(getComputedStyle(item).borderBottomWidth);
       item.style.overflow = 'hidden';
       running = item.animate([{ height: from + 'px' }, { height: to + 'px' }], {
-        duration: 360,
-        easing: 'cubic-bezier(.33,0,.2,1)',
+        duration: 480,
+        easing: 'cubic-bezier(.3,.08,.22,1)',
       });
       running.onfinish = () => {
         item.open = opening;
@@ -62,4 +62,22 @@
   document.addEventListener('pointercancel', clear);
   document.addEventListener('close', clear, true);
   document.addEventListener('keydown', clear);
+})();
+
+/* При перелистывании согласуем появление нового листа с загрузкой изображения. */
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const seen = new WeakSet();
+
+  document.addEventListener('load', (event) => {
+    const image = event.target;
+    if (!(image instanceof HTMLImageElement) || !image.matches('#viewer img, #act-reader img, .folio img')) return;
+    const first = !seen.has(image);
+    seen.add(image);
+    if (first || reduced.matches || !image.animate || !image.getClientRects().length) return;
+    image.animate([{ opacity: .55 }, { opacity: 1 }], {
+      duration: 340,
+      easing: 'ease-out',
+    });
+  }, true);
 })();
