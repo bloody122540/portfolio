@@ -8,18 +8,6 @@
 
 <table>
   <tr>
-    <td colspan="2" align="center">
-      <h3>Виктор Баранов</h3>
-      <p>Сайт арбитражного управляющего с описанием услуг и разбором судебных дел.</p>
-      <p>
-        <a href="https://bloody122540.github.io/portfolio/baranov/"><strong>Открыть сайт</strong></a> ·
-        <a href="https://bloody122540.github.io/portfolio/baranov/cases.html">Завершённые дела</a> ·
-        <a href="https://github.com/bloody122540/portfolio/tree/main/baranov">Исходный код</a>
-      </p>
-      <code>HTML5</code> <code>CSS3</code> <code>JavaScript</code>
-    </td>
-  </tr>
-  <tr>
     <!-- 1. Leader Classic -->
     <td width="50%" valign="top" align="center">
       <h3>Leader Classic</h3>
@@ -84,6 +72,19 @@
       </p>
       <code>HTML5</code> <code>CSS3</code> <code>JavaScript</code> <code>GSAP</code>
     </td>
+  </tr>
+  <tr>
+    <!-- 7. Виктор Баранов -->
+    <td width="50%" valign="top" align="center">
+      <h3>Виктор Баранов</h3>
+      <p>Сайт арбитражного управляющего с услугами, документами и судебной практикой.</p>
+      <p>
+        <a href="https://bloody122540.github.io/portfolio/baranov/">🌐 Посмотреть вживую</a> <br>
+        <a href="https://github.com/bloody122540/portfolio/tree/main/baranov">💻 Исходный код</a>
+      </p>
+      <code>HTML5</code> <code>CSS3</code> <code>JavaScript</code> <code>WordPress</code>
+    </td>
+    <td width="50%" valign="top" align="center"></td>
   </tr>
 </table>
 
