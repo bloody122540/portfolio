@@ -62,7 +62,16 @@
       </p>
       <code>HTML5</code> <code>CSS3</code> <code>JavaScript</code> <code>Bootstrap</code> <code>jQuery</code> <code>WordPress</code>
     </td>
-    <td width="50%" valign="top" align="center"></td>
+    <!-- 6. Транспортная компания ФМ -->
+    <td width="50%" valign="top" align="center">
+      <h3>Транспортная компания ФМ</h3>
+      <p>Адаптивный сайт с анимацией заезда автомобилей, каталогом автопарка с фильтрами и интерактивными карточками машин. Отдельные разделы для арендаторов и водителей.</p>
+      <p>
+        <a href="https://bloody122540.github.io/portfolio/fm/">🌐 Посмотреть вживую</a> <br>
+        <a href="https://github.com/bloody122540/portfolio/tree/main/%D0%98%D1%81%D1%85%D0%BE%D0%B4%D0%BD%D0%B8%D0%BA%D0%B8">💻 Исходный код</a>
+      </p>
+      <code>HTML5</code> <code>CSS3</code> <code>JavaScript</code> <code>GSAP</code>
+    </td>
   </tr>
 </table>
 
