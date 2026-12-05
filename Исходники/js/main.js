@@ -294,6 +294,15 @@
     marker.className = 'selection';
     marker.setAttribute('aria-hidden', 'true');
     group.prepend(marker);
+    // Reveal the white lettering only where the teal capsule covers the label.
+    const fleet = group.matches('.fleet-filters') && getComputedStyle(group).getPropertyValue('--fleet-active');
+    if (fleet) {
+      for (const button of options) {
+        const label = document.createElement('span');
+        label.textContent = button.textContent;
+        marker.append(label);
+      }
+    }
     let preview = null;
     function move(target, instant = false) {
       if (!target) return;
@@ -305,6 +314,17 @@
         width: box.width,
         height: box.height,
       };
+      if (fleet) {
+        const right = base.width - rect.x - rect.width;
+        const bottom = base.height - rect.y - rect.height;
+        if (instant) marker.style.transition = 'none';
+        marker.style.clipPath = `inset(${rect.y}px ${right}px ${bottom}px ${rect.x}px round 99px)`;
+        if (instant) {
+          void marker.offsetWidth;
+          marker.style.removeProperty('transition');
+        }
+        return;
+      }
       if (!window.gsap) {
         Object.assign(marker.style, {
           left: rect.x + 'px',
@@ -320,6 +340,19 @@
       }
     }
     function refresh() {
+      if (fleet) {
+        const base = group.getBoundingClientRect();
+        options.forEach((button, i) => {
+          const box = button.getBoundingClientRect();
+          Object.assign(marker.children[i].style, {
+            left: box.left - base.left + 'px',
+            top: box.top - base.top + 'px',
+            width: box.width + 'px',
+            height: box.height + 'px',
+            font: getComputedStyle(button).font,
+          });
+        });
+      }
       move(preview || selected(), true);
     }
     refresh();
