@@ -485,6 +485,7 @@
     const passenger = card.dataset.kind === 'passenger';
     const tractor = card.dataset.vehicle === 'tractor';
     const box = cloneTemplate('vehicle-detail');
+    $('.detail-photo', box).dataset.vehicle = card.dataset.vehicle;
     $('.detail-photo', box).src = $('.fleet-photo', card).src;
     $('.eyebrow', box).textContent = passenger ? 'Легковой автопарк' : 'Грузовой автопарк';
     $('h2', box).textContent = name;
