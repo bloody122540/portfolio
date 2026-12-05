@@ -11,7 +11,7 @@
     <title>Транспортная компания ФМ | Грузоперевозки, такси и аренда авто</title>
     <meta
       name="description"
-      content="Грузовые перевозки по России, такси и доставка через Яндекс. Автопарк ФМ в Москве. Аренда автомобилей от 1 800 ₽ с возможностью выкупа. Приглашаем водителей всех категорий."
+      content="Грузовые перевозки по России, такси и доставка через Яндекс. Автопарк ФМ в Москве. Аренда автомобилей от 1 000 ₽ с возможностью выкупа. Приглашаем водителей всех категорий."
     />
     <meta name="theme-color" content="#faf9f5" />
     <meta property="og:locale" content="ru_RU" />
@@ -31,7 +31,7 @@
         "name": "Транспортная компания ФМ",
         "legalName": "Общество с ограниченной ответственностью \"ФМЕНЕДЖМЕНТ\"",
         "taxID": "7736317440",
-        "email": "Levon4983@gmail.com",
+        "email": "tkfmauto@gmail.com",
         "logo": "https://tkfm.ru/assets/fm.png"
       }
     </script>
@@ -87,7 +87,7 @@
         <div
           class="stage"
           role="img"
-          aria-label="Автопарк ФМ. Бирюзовый CHERY Tiggo, магистральный тягач и серебристый Volkswagen Polo с шашечкой такси"
+          aria-label="Автопарк ФМ. CHERY Tiggo, бирюзовый магистральный тягач и Volkswagen Polo с лаймовой шашечкой такси"
         >
           <div class="studio"></div>
           <div class="lineup" aria-hidden="true">
@@ -139,6 +139,20 @@
                 />
               </div>
             </div>
+            <svg class="vehicle-filters" width="0" height="0" aria-hidden="true" focusable="false">
+              <defs>
+                <filter id="fm-taxi-lime" color-interpolation-filters="sRGB">
+                  <!-- Светлые участки принимают цвет кнопок, тени и клетки сохраняют яркость. -->
+                  <feColorMatrix type="matrix" values="
+                    0.25 0.83 0.085 0 0
+                    0.25 0.83 0.085 0 0
+                    0.25 0.83 0.085 0 0
+                    0 0 0 1 0" result="shade" />
+                  <feFlood class="taxi-lime" result="lime" />
+                  <feComposite in="shade" in2="lime" operator="arithmetic" k1="1" />
+                </filter>
+              </defs>
+            </svg>
             <div class="vehicle taxi">
               <div class="bodywork">
                 <img
@@ -303,7 +317,7 @@
             <h2>
               Аренда авто
               <br />
-              от 1 800 ₽
+              от 1 000 ₽
             </h2>
             <p>С возможностью выкупа</p>
           </div>
@@ -524,8 +538,8 @@
           <div data-reveal>
             <h2>Контакты</h2>
             <p>По вопросам перевозок, аренды, работы в парке и содержания сайта</p>
-            <a class="email" href="mailto:Levon4983@gmail.com">Levon4983@gmail.com</a>
-            <button class="text-link copy" data-copy="Levon4983@gmail.com">
+            <a class="email" href="mailto:tkfmauto@gmail.com">tkfmauto@gmail.com</a>
+            <button class="text-link copy" data-copy="tkfmauto@gmail.com">
               <img class="ico" src="assets/icons/copy.svg" alt="" width="24" height="24" />
               <span>Скопировать почту</span>
             </button>
@@ -559,8 +573,6 @@
                   <dd>ООО «ФМ»</dd>
                   <dt>Место нахождения</dt>
                   <dd>Россия, Москва</dd>
-                  <dt>Адрес по ЕГРЮЛ</dt>
-                  <dd>125212, г. Москва, Ленинградское шоссе, д. 37, корп. 1, кв. 30</dd>
                   <dt>ИНН</dt>
                   <dd>7736317440</dd>
                   <dt>КПП</dt>
@@ -638,7 +650,7 @@
         <h2>
           Аренда авто
           <br />
-          от 1 800 ₽
+          от 1 000 ₽
         </h2>
         <p>Легковой автомобиль можно взять в аренду с возможностью последующего выкупа.</p>
         <h3>Как выбрать автомобиль</h3>
