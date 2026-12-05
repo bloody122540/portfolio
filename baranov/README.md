@@ -2,8 +2,6 @@
 
 [Открыть сайт](https://bloody122540.github.io/portfolio/baranov/) · [Завершённые дела](https://bloody122540.github.io/portfolio/baranov/cases.html)
 
-Ссылки заработают после публикации папки `baranov` в корне репозитория `portfolio` через GitHub Pages.
-
 Для просмотра на компьютере откройте `index.html`. Сборка не нужна.
 
 ## Структура
