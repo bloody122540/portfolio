@@ -317,11 +317,26 @@ h1 span {
   z-index: 2;
   transform-origin: center bottom;
 }
+.vehicle.chery,
+.vehicle.taxi .car-photo,
+.vehicle.taxi .rolling-wheels,
+.vehicle.taxi .reflection img,
+.fleet-photo,
+.vehicle-detail .detail-photo {
+  filter: grayscale(1);
+}
+.vehicle-filters {
+  position: absolute;
+  pointer-events: none;
+}
+.taxi-lime {
+  flood-color: var(--lime);
+}
 .beacon {
   position: absolute;
   inset: 0;
   clip-path: polygon(34.8% 7.9%, 37% 0, 52.6% 0, 54.8% 7.9%);
-  filter: sepia(1) saturate(8) hue-rotate(23deg) brightness(1.08);
+  filter: url(#fm-taxi-lime);
 }
 .vehicle:before,
 .vehicle:after {
@@ -1547,16 +1562,13 @@ dialog {
   --fill: var(--lime);
 }
 .btn.primary {
-  --fill: #9ce3d7;
+  --fill: var(--paper);
 }
 .btn.dark {
   --fill: var(--teal);
 }
 .offer .offer-action {
   --fill: #fff;
-}
-.fleet-caption {
-  --fill: #dff3bd;
 }
 .copy {
   padding: 9px 14px;
