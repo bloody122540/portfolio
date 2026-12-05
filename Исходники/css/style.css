@@ -1568,6 +1568,38 @@ dialog {
   color: #10181d;
 }
 
+/* Only the vehicle filters use the header palette. */
+.modes.fleet-filters {
+  --fleet-active: #016366;
+  background: var(--silver);
+  color: var(--ink);
+}
+.fleet-filters:not(.sliding) [aria-pressed='true'] {
+  background: var(--fleet-active);
+  color: #fff;
+}
+.fleet-filters.sliding [aria-pressed='true'] {
+  color: inherit;
+}
+.fleet-filters .selection:has(span) {
+  inset: 0;
+  z-index: 1;
+  background: var(--fleet-active);
+  color: #fff;
+  clip-path: inset(50% round 99px);
+  transition: clip-path 0.39s cubic-bezier(0.65, 0, 0.35, 1);
+  user-select: none;
+}
+.fleet-filters .selection span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+}
+@media (forced-colors: active), print {
+  .fleet-filters .selection { display: none; }
+  .fleet-filters [aria-pressed='true'] { text-decoration: underline; }
+}
+
 /* Independent actions use the same horizontal movement without shifting text. */
 :is(.btn, .replay, .close, .menu, .copy, .fleet-caption) {
   position: relative;
