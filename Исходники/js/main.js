@@ -6,6 +6,11 @@
   const animate = () => !!window.gsap && !reduce.matches;
   const replay = $('.replay');
   const root = document.documentElement;
+  const glide = getComputedStyle(root).getPropertyValue('--glide').trim() || 'cubic-bezier(.4,0,.18,1)';
+  const settle = 'cubic-bezier(.22,.68,.22,1)';
+  const motion = () => !reduce.matches && typeof Element.prototype.animate === 'function';
+  // A delayed frame during image decoding must not skip half the approach.
+  window.gsap?.ticker.lagSmoothing(100, 33);
   let intro;
   const vehicles = window.makeArrivalScene?.($('.lineup')) || [];
 
@@ -35,7 +40,7 @@
       const motion = { t: 0 };
       render(approach);
       gsap.set(car, { opacity: 0 });
-      intro.to(car, { opacity: 1, duration: 0.16 }, delay + at).to(
+      intro.to(car, { opacity: 1, duration: 0.38 }, delay + at).to(
         motion,
         {
           t: 1,
@@ -53,10 +58,19 @@
         delay + at,
       );
     }
-    intro.from('.hero-controls', { opacity: 0, duration: 0.35 }, delay + 2.66);
+    intro.from('.hero-controls', { opacity: 0, duration: 0.35 }, delay + 2.56);
   }
   replay.hidden = !animate() || !vehicles.length;
-  replay.addEventListener('click', () => arrival());
+  replay.addEventListener('click', () => {
+    if (!animate() || intro?.isActive()) return;
+    gsap.to('.vehicle', {
+      opacity: 0, duration: 0.26, ease: 'power1.inOut', overwrite: true,
+      onComplete: () => {
+        if (animate()) arrival();
+        else gsap.set('.vehicle', { clearProps: 'opacity' });
+      },
+    });
+  });
   if (animate() && root.classList.contains('arriving')) {
     const decoded = all('.car-photo').map((img) => img.decode().catch(() => {}));
     Promise.race([
@@ -69,11 +83,16 @@
     if (reduce.matches) {
       intro?.progress(1);
       window.gsap?.globalTimeline.getChildren().forEach((t) => t.progress(1));
+      for (const el of all('.fold, .is-swapping, dialog')) {
+        for (const animation of el.getAnimations()) {
+          if (animation.playState === 'running' && animation.playbackRate) animation.finish();
+        }
+      }
     }
   });
 
   const steps = $('.steps');
-  function enter(nodes, from, duration = 0.52, stagger = 0.065, delay = 0) {
+  function enter(nodes, from, duration = 0.7, stagger = 0.075, delay = 0) {
     if (!animate()) return;
     gsap.fromTo(nodes, from, {
       opacity: 1,
@@ -83,7 +102,7 @@
       duration,
       stagger,
       delay,
-      ease: 'power3.out',
+      ease: 'power2.out',
       overwrite: true,
       clearProps: 'opacity,transform,clipPath',
     });
@@ -92,37 +111,42 @@
     if (el === steps) el.classList.add('traced');
     if (!animate()) return;
     if (el.matches('.service-list')) {
-      enter(all('.service', el), { x: 16, opacity: 0.1 }, 0.55, 0.09);
+      enter(all('.service', el), { x: 16, opacity: 0.1 }, 0.7, 0.085);
     } else if (el.matches('.offer')) {
       enter(el, { clipPath: 'inset(0% 0% 15% 0%)', opacity: 0.4 }, 0.64);
       enter($('.offer-action', el), { y: 10, opacity: 0 }, 0.36, 0, 0.16);
     } else if (el.matches('.fleet-card')) {
-      enter(el, { y: 14, opacity: 0.18 }, 0.47, 0, delay);
-      enter($('.fleet-caption h3', el), { y: 9, opacity: 0.1 }, 0.36, 0, delay + 0.09);
+      enter(el, { y: 14, opacity: 0.18 }, 0.68, 0, delay);
+      enter($('.fleet-caption h3', el), { y: 9, opacity: 0.1 }, 0.52, 0, delay + 0.07);
     } else if (el.matches('.about-copy')) {
-      enter(all('h2,p,a', el), { y: 15, opacity: 0.12 }, 0.52, 0.055);
+      enter(all('h2,p,a', el), { y: 15, opacity: 0.12 }, 0.68, 0.07);
     } else if (el.matches('.highway')) {
       enter(el, { clipPath: 'inset(0% 0% 0% 16%)', opacity: 0.4 }, 0.8);
     } else if (el === steps) {
-      enter(all('li', steps), { y: 12, opacity: 0.12 }, 0.5, 0.11);
+      enter(all('li', steps), { y: 12, opacity: 0.12 }, 0.64, 0.095);
     } else {
       enter(el, { y: 14, opacity: 0.22 });
     }
   };
+  let observer;
   if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(
+    observer = new IntersectionObserver(
       (entries) => {
         let cardIndex = 0;
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           const el = entry.target;
           observer.unobserve(el);
+          el.classList.remove('awaiting-reveal');
           reveal(el, el.matches('.fleet-card') ? Math.min(cardIndex++ * 0.065, 0.2) : 0);
         }
       },
-      { threshold: 0.08 },
+      { threshold: 0, rootMargin: '0px 0px 48px' },
     );
-    [...all('[data-reveal],.highway'), steps].forEach((el) => observer.observe(el));
+    [...all('[data-reveal],.highway'), steps].forEach((el) => {
+      if (animate() && el.getBoundingClientRect().top > innerHeight + 48) el.classList.add('awaiting-reveal');
+      observer.observe(el);
+    });
   }
   const menu = $('.menu'),
     nav = $('#nav');
@@ -191,10 +215,10 @@
   function setMenu(open) {
     const opening = open && !nav.classList.contains('open');
     nav.classList.toggle('open', open);
+    nav.inert = !open && mobileMenu.matches;
     if (opening) {
       hovered = null;
       positionHighlight(true);
-      enter([nav], { opacity: 0, y: -5 }, 0.22, 0);
     }
     menu.setAttribute('aria-expanded', String(open));
     menu.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
@@ -209,57 +233,69 @@
   document.addEventListener('focusin', (e) => {
     if (!e.target.closest('.bar')) setMenu(false);
   });
-  matchMedia('(max-width:780px)').addEventListener('change', () => setMenu(false));
+  const mobileMenu = matchMedia('(max-width:780px)');
+  mobileMenu.addEventListener('change', () => setMenu(false));
+  setMenu(false);
 
-  // В старых браузерах оставляем details открытым до конца сворачивания.
-  // В остальных синхронизацией группы и высотой управляют HTML и CSS.
-  if (!CSS.supports('selector(details::details-content) and (transition-behavior: allow-discrete)')) {
-    const services = all('.service');
-    const expanded = (item) => item.open && !item.classList.contains('closing');
-    function setExpanded(item, show) {
-      const body = $('.fold', item);
-      window.gsap?.killTweensOf(body);
-      const height = item.open ? body.getBoundingClientRect().height : 0;
-      const opacity = item.open ? getComputedStyle(body).opacity : 0;
-      item.open = true;
-      item.classList.toggle('closing', !show);
-      body.inert = !show;
-      const finish = () => {
-        item.open = show;
-        item.classList.remove('closing');
-        body.inert = false;
-        body.style.removeProperty('height');
-        body.style.removeProperty('opacity');
-      };
-      if (!animate()) return finish();
-      body.style.height = 'auto';
-      const target = show ? body.getBoundingClientRect().height : 0;
-      gsap.fromTo(
-        body,
-        { height, opacity },
-        {
-          height: target,
-          opacity: show ? 1 : 0,
-          duration: 0.36,
-          ease: 'power2.out',
-          onComplete: finish,
-        },
-      );
+  // Keep native details semantics. Close only after the last visible frame.
+  const services = all('.service');
+  const folds = new WeakMap();
+  const expanded = (item) => item.open && !item.classList.contains('closing');
+  function setExpanded(item, show) {
+    const fold = $('.fold', item);
+    const summary = $('summary', item);
+    const running = folds.get(item);
+    item.open = true;
+    item.classList.toggle('closing', !show);
+    summary.setAttribute('aria-expanded', String(show));
+    fold.inert = !show;
+    const finish = () => {
+      const open = expanded(item);
+      item.open = open;
+      item.classList.remove('closing');
+      fold.inert = false;
+      folds.get(item)?.cancel();
+      folds.delete(item);
+      delete fold.dataset.moving;
+    };
+    if (!motion()) return finish();
+    // Reverse in place on repeated taps.
+    if (running) {
+      running.reverse();
+      return;
     }
-    for (const item of [...services, $('.requisites')]) {
-      item.removeAttribute('name');
-      $('summary', item).addEventListener('click', (event) => {
-        event.preventDefault();
-        const show = !expanded(item);
-        if (show && services.includes(item)) {
-          for (const other of services) if (expanded(other)) setExpanded(other, false);
-        }
-        setExpanded(item, show);
-      });
+    fold.dataset.moving = '';
+    const height = fold.getBoundingClientRect().height;
+    const easing = getComputedStyle(item).getPropertyValue('--fold-ease').trim() || 'ease-in-out';
+    const animation = fold.animate(
+      [
+        { height: '0px', opacity: 0, transform: 'translateY(-5px)' },
+        { height: height + 'px', opacity: 1, transform: 'translateY(0)' },
+      ],
+      { duration: 520, easing, fill: 'both' },
+    );
+    folds.set(item, animation);
+    animation.onfinish = finish;
+    if (!show) {
+      animation.currentTime = animation.effect.getTiming().duration;
+      animation.reverse();
     }
   }
+  for (const item of [...services, $('.requisites')]) {
+    // A native exclusive group would hide the previous panel before it can shrink.
+    item.removeAttribute('name');
+    const summary = $('summary', item);
+    summary.setAttribute('aria-expanded', String(item.open));
+    summary.addEventListener('click', (event) => {
+      event.preventDefault();
+      const show = !expanded(item);
+      if (show && services.includes(item)) {
+        for (const other of services) if (expanded(other)) setExpanded(other, false);
+      }
+      setExpanded(item, show);
+    });
+  }
 
-  // Содержимое этапов берём из разметки. Черновики писем задаются ниже.
   const readSteps = (parent) =>
     all('li', parent).map((li) => [$('h3', li).textContent.trim(), $('p', li).textContent.trim()]);
   const modes = {
@@ -336,7 +372,7 @@
         gsap.killTweensOf(marker);
         gsap.set(marker, rect);
       } else {
-        gsap.to(marker, { ...rect, duration: 0.39, ease: 'power2.inOut', overwrite: true });
+        gsap.to(marker, { ...rect, duration: 0.46, ease: 'power2.inOut', overwrite: true });
       }
     }
     function refresh() {
@@ -400,62 +436,137 @@
       if (!control) return;
       control.classList.add('tapped');
       clearTimeout(control.tapTimer);
-      control.tapTimer = setTimeout(() => control.classList.remove('tapped'), 420);
+      control.tapTimer = setTimeout(() => control.classList.remove('tapped'), 540);
     },
     { passive: true },
   );
 
+  // Fade the previous content before changing it, then ease to its natural height.
+  // A new choice takes over at the current opacity and height, even mid-transition.
+  const swaps = new WeakMap();
+  function stopSwap(el) {
+    for (const animation of swaps.get(el) || []) {
+      animation.onfinish = null;
+      animation.cancel();
+    }
+    swaps.delete(el);
+    el.classList.remove('is-swapping');
+  }
+  function swap(el, update) {
+    const height = el.getBoundingClientRect().height + 'px';
+    const opacity = getComputedStyle(el).opacity;
+    stopSwap(el);
+    if (!motion()) return update();
+    el.classList.add('is-swapping');
+    const out = el.animate(
+      [{ opacity, height }, { opacity: 0, height }],
+      { duration: 145, easing: 'ease-in', fill: 'both' },
+    );
+    swaps.set(el, [out]);
+    out.onfinish = () => {
+      out.cancel();
+      update();
+      const target = el.getBoundingClientRect().height + 'px';
+      const resize = el.animate([{ height }, { height: target }], {
+        duration: 440, easing: glide,
+      });
+      const fade = el.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 360, easing: settle,
+      });
+      swaps.set(el, [resize, fade]);
+      resize.onfinish = () => stopSwap(el);
+    };
+  }
   all('[data-mode]').forEach((b) =>
     b.addEventListener('click', () => {
       const mode = modes[b.dataset.mode];
       if (b.getAttribute('aria-pressed') === 'true') return;
       all('[data-mode]').forEach((btn) => btn.setAttribute('aria-pressed', String(btn === b)));
-      all('li', steps).forEach((li, i) => {
-        $('h3', li).textContent = mode.steps[i][0];
-        $('p', li).textContent = mode.steps[i][1];
-      });
       const action = $('#process-action');
-      action.dataset.letter = b.dataset.mode;
-      $('span', action).textContent = mode.action;
-      steps.classList.remove('traced');
-      requestAnimationFrame(() => requestAnimationFrame(() => reveal(steps)));
+      swap($('span', action), () => {
+        action.dataset.letter = b.dataset.mode;
+        $('span', action).textContent = mode.action;
+      });
+      swap(steps, () => {
+        all('li', steps).forEach((li, i) => {
+          $('h3', li).textContent = mode.steps[i][0];
+          $('p', li).textContent = mode.steps[i][1];
+        });
+      });
     }),
   );
 
   const panel = $('#panel'),
     body = $('.panel-body'),
     mail = $('.contacts .email').textContent.trim();
-  let origin;
+  let origin, panelMotion;
+  const closeButton = $('.close', panel);
   function show(content, from) {
-    if (!panel.open)
-      origin = from.closest('nav') && getComputedStyle(menu).display !== 'none' ? menu : from;
-    body.replaceChildren(content);
-    $('h2', body).id = 'panel-title';
-    if (!panel.open) panel.showModal();
-    panel.scrollTop = 0;
-    $('.close', panel).focus({ preventScroll: true });
-    if (animate())
-      gsap.fromTo(
-        body,
-        { y: 10, opacity: 0.15 },
-        { y: 0, opacity: 1, duration: 0.28, clearProps: 'transform,opacity', overwrite: true },
-      );
+    const opening = !panel.open;
+    if (opening) origin = from.closest('nav') && mobileMenu.matches ? menu : from;
+    function renderPanel() {
+      body.replaceChildren(content);
+      $('h2', body).id = 'panel-title';
+      panel.scrollTop = 0;
+    }
+    if (opening) {
+      panelMotion?.cancel();
+      stopSwap(body);
+      renderPanel();
+      panel.showModal();
+      // Establish the transparent backdrop before fading it in.
+      void getComputedStyle(panel, '::backdrop').opacity;
+      panel.classList.add('is-visible');
+      if (motion()) {
+        panelMotion = panel.animate(
+          [{ opacity: 0, transform: 'translateY(18px) scale(.985)' },
+           { opacity: 1, transform: 'none' }],
+          { duration: 390, easing: settle },
+        );
+      }
+    } else if (panel.classList.contains('is-visible')) {
+      swap(body, renderPanel);
+    }
+    closeButton.focus({ preventScroll: true });
   }
-  $('.close', panel).addEventListener('click', () => panel.close());
+  function closePanel() {
+    if (!panel.open || !panel.classList.contains('is-visible')) return;
+    panel.classList.remove('is-visible');
+    if (!motion()) return panel.close();
+    const style = getComputedStyle(panel);
+    const start = { opacity: style.opacity, transform: style.transform };
+    panelMotion?.cancel();
+    panelMotion = panel.animate(
+      [start, { opacity: 0, transform: 'translateY(12px) scale(.99)' }],
+      { duration: 300, easing: 'cubic-bezier(.32,0,.4,1)', fill: 'forwards' },
+    );
+    panelMotion.onfinish = () => panel.close();
+  }
+  closeButton.addEventListener('click', closePanel);
+  panel.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    closePanel();
+  });
   panel.addEventListener('click', (e) => {
     const r = panel.getBoundingClientRect();
     if (
       e.target === panel &&
       (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
-    )
-      panel.close();
+    ) closePanel();
   });
   panel.addEventListener('close', () => {
+    if (panel.open) return;
+    panelMotion?.cancel();
+    panelMotion = null;
+    panel.classList.remove('is-visible');
+    stopSwap(body);
     body.replaceChildren();
     origin?.focus({ preventScroll: true });
   });
   window.addEventListener('pagehide', () => {
+    panelMotion?.cancel();
     if (panel.open) panel.close();
+    stopSwap(body);
     body.replaceChildren();
   });
   const cards = all('.fleet-card');
@@ -465,17 +576,16 @@
       const kind = button.dataset.filter;
       if (button.getAttribute('aria-pressed') === 'true') return;
       filters.forEach((f) => f.setAttribute('aria-pressed', String(f === button)));
-      $('.fleet-grid').dataset.view = kind;
-      cards.forEach((card) => {
-        card.hidden = kind !== 'all' && card.dataset.kind !== kind;
+      const grid = $('.fleet-grid');
+      swap(grid, () => {
+        grid.dataset.view = kind;
+        for (const card of cards) {
+          observer?.unobserve(card);
+          card.classList.remove('awaiting-reveal');
+          card.hidden = kind !== 'all' && card.dataset.kind !== kind;
+        }
+        $('.fleet-status').textContent = 'Показано карточек: ' + cards.filter((c) => !c.hidden).length;
       });
-      enter(
-        cards.filter((card) => !card.hidden),
-        { opacity: 0.32, y: 8 },
-        0.32,
-        0.026,
-      );
-      $('.fleet-status').textContent = 'Показано карточек: ' + cards.filter((c) => !c.hidden).length;
     }),
   );
   const cloneTemplate = (name) =>

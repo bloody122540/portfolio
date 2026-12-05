@@ -87,7 +87,9 @@ window.makeArrivalScene = function (lineup) {
 
   // Dry ridges leave an uneven print on the polished floor. Grooves stay clear.
   // Generate once, then expose only the section already crossed by the wheel.
+  const treadCache = new Map();
   function tread(seed, heavy) {
+    if (treadCache.has(heavy)) return treadCache.get(heavy);
     const tile = canvas(160, 640),
       ctx = tile.getContext('2d');
     let state = seed;
@@ -95,6 +97,10 @@ window.makeArrivalScene = function (lineup) {
     const pixels = ctx.createImageData(tile.width, tile.height);
     const clamp = (n) => Math.min(1, Math.max(0, n));
     const stripes = Array.from({ length: 160 }, () => 0.68 + rand() * 0.54);
+    const grooves = stripes.map((_, x) => {
+      const u = x / 159;
+      return Math.min(Math.abs(u - 0.18), Math.abs(u - 0.39), Math.abs(u - 0.61), Math.abs(u - 0.82));
+    });
     for (let y = 0; y < 640; y++) {
       const z = y / 639;
       const v = (34 * z) / (1 + 0.65 * z);
@@ -103,7 +109,7 @@ window.makeArrivalScene = function (lineup) {
         const u = x / 159,
           edge = Math.min(u, 1 - u),
           noise = rand();
-        const groove = Math.min(...[0.18, 0.39, 0.61, 0.82].map((g) => Math.abs(u - g)));
+        const groove = grooves[x];
         const rib = Math.min(4, Math.floor(u * 5));
         const phase = v + (rib % 2) * 0.39 + Math.abs(u - 0.5) * (heavy ? 2.1 : 1.6);
         const gap = Math.abs(phase - Math.round(phase));
@@ -133,6 +139,7 @@ window.makeArrivalScene = function (lineup) {
       }
     }
     ctx.putImageData(pixels, 0, 0);
+    treadCache.set(heavy, tile);
     return tile;
   }
 
@@ -186,14 +193,14 @@ window.makeArrivalScene = function (lineup) {
   // elliptical boundary fixed while the photographed spokes rotate.
   function makeRim(photo, spec, [cx, cy, rx, ry, hub, tilt], surface) {
     const [W, H] = spec.size,
-      N = 240,
+      N = Math.max(72, Math.min(240, 2 * Math.ceil(ry * surface.canvas.width / W * 1.25))),
       R = N / 2;
     const face = canvas(N, N),
-      fc = face.getContext('2d'),
+      fc = face.getContext('2d', { willReadFrequently: true }),
       spin = canvas(N, N),
-      sc = spin.getContext('2d');
+      sc = spin.getContext('2d', { willReadFrequently: true });
     const original = canvas(N, N),
-      oc = original.getContext('2d');
+      oc = original.getContext('2d', { willReadFrequently: true });
     oc.setTransform(
       R / rx,
       0,
@@ -215,8 +222,8 @@ window.makeArrivalScene = function (lineup) {
         return [center - width / 2, R - half, width, 2 * half, i, 0, 1, N];
       });
     }
-    const projected = canvas(Math.ceil(2 * rx) * 2, N),
-      pc = projected.getContext('2d');
+    const projected = canvas(Math.max(16, Math.ceil(2 * rx * N / ry)), N),
+      pc = projected.getContext('2d', { willReadFrequently: true });
     const inverse = columns(projected.width, -offset);
     for (const strip of columns(N, offset)) fc.drawImage(original, ...strip);
     const light = sc.createLinearGradient(0, 0, 0, N);
@@ -271,12 +278,18 @@ window.makeArrivalScene = function (lineup) {
       photo = car.querySelector('.car-photo');
     if (!photo.naturalWidth) return null;
     const top = Math.floor(H * 0.49);
+    // Match the display resolution on small screens while keeping the original
+    // coordinate system for the wheel centres, tread and reflected highlights.
+    const scale = matchMedia('(max-width: 780px)').matches
+      ? Math.min(1, Math.max(0.45, car.offsetWidth * devicePixelRatio / W))
+      : 1;
     const contexts = ['.bodywork', '.reflection'].map((target, i) => {
-      const layer = canvas(W, H - top);
+      const layer = canvas(W * scale, (H - top) * scale);
       layer.className = 'rolling-wheels';
       layer.style[i ? 'bottom' : 'top'] = (100 * top) / H + '%';
       car.querySelector(target).append(layer);
       const ctx = layer.getContext('2d');
+      ctx.scale(layer.width / W, layer.height / (H - top));
       ctx.translate(0, -top);
       return ctx;
     });
@@ -317,7 +330,7 @@ window.makeArrivalScene = function (lineup) {
       if (Math.abs(angle) < 0.001) return;
       rims.forEach((paint) => paint(angle, blur));
       rubber(contexts[0], -Math.abs(angle));
-      contexts[1].drawImage(contexts[0].canvas, 0, top);
+      contexts[1].drawImage(contexts[0].canvas, 0, top, W, H - top);
     };
   }
 
