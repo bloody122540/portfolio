@@ -126,9 +126,76 @@
   }
   const menu = $('.menu'),
     nav = $('#nav');
+  const links = all('a', nav);
+  const sections = links
+    .map(link => ({ link, section: document.getElementById(link.hash.slice(1)) }))
+    .filter(item => item.section)
+    .sort((a, b) => a.section.compareDocumentPosition(b.section) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+  const highlight = document.createElement('span');
+  highlight.className = 'nav-highlight';
+  highlight.setAttribute('aria-hidden', 'true');
+  for (const link of links) {
+    const label = document.createElement('span');
+    label.textContent = link.textContent;
+    highlight.append(label);
+  }
+  nav.append(highlight);
+  let current = null, hovered = null;
+  function positionHighlight(instant = false) {
+    const target = hovered || $('a:focus-visible', nav) || current || links[0];
+    if (!target || !nav.clientWidth) return;
+    const x = target.offsetLeft, y = target.offsetTop;
+    const right = nav.clientWidth - x - target.offsetWidth;
+    const bottom = nav.clientHeight - y - target.offsetHeight;
+    if (instant) highlight.style.transition = 'none';
+    highlight.style.clipPath = `inset(${y}px ${right}px ${bottom}px ${x}px round 99px)`;
+    if (instant) {
+      void highlight.offsetWidth;
+      highlight.style.removeProperty('transition');
+    }
+  }
+  function trackSection() {
+    const line = nav.closest('.bar').getBoundingClientRect().bottom + 48;
+    const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+    let next = null;
+    for (const { link, section } of sections) {
+      if (atEnd || section.getBoundingClientRect().top <= line) next = link;
+    }
+    if (next === current) return;
+    current?.removeAttribute('aria-current');
+    current = next;
+    current?.setAttribute('aria-current', 'location');
+    positionHighlight();
+  }
+  for (const link of links) {
+    link.addEventListener('pointerenter', () => { hovered = link; positionHighlight(); });
+  }
+  function clearPreview() {
+    hovered = null;
+    positionHighlight();
+  }
+  nav.addEventListener('pointerleave', clearPreview);
+  nav.addEventListener('pointercancel', clearPreview);
+  nav.addEventListener('focusin', clearPreview);
+  nav.addEventListener('focusout', () => requestAnimationFrame(() => positionHighlight()));
+  window.addEventListener('scroll', trackSection, { passive: true });
+  function fitMenu() {
+    trackSection();
+    positionHighlight(true);
+  }
+  if (window.ResizeObserver) new ResizeObserver(fitMenu).observe(nav);
+  window.addEventListener('resize', fitMenu);
+  window.addEventListener('load', fitMenu);
+  document.fonts?.ready.then(fitMenu);
+  fitMenu();
   function setMenu(open) {
-    if (open && !nav.classList.contains('open')) enter(all('a', nav), { opacity: 0, y: -5 }, 0.25, 0.03);
+    const opening = open && !nav.classList.contains('open');
     nav.classList.toggle('open', open);
+    if (opening) {
+      hovered = null;
+      positionHighlight(true);
+      enter([nav], { opacity: 0, y: -5 }, 0.22, 0);
+    }
     menu.setAttribute('aria-expanded', String(open));
     menu.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
   }
