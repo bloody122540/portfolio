@@ -36,6 +36,8 @@
   --bar: clamp(72px, 6vw, 94px);
   --type: Montserrat, Arial, sans-serif;
   --ease: cubic-bezier(0.2, 0.72, 0.21, 1);
+  --glide: cubic-bezier(0.4, 0, 0.18, 1);
+  --switch-motion: 460ms var(--glide);
   --scene: min(100vw, 1530px, max(1050px, 133svh));
 }
 * {
@@ -206,7 +208,7 @@ footer,
   background: var(--truck-teal);
   color: #fff;
   clip-path: inset(50% round 99px);
-  transition: clip-path 0.39s cubic-bezier(0.65, 0, 0.35, 1);
+  transition: clip-path var(--switch-motion);
 }
 @media (forced-colors: active), print {
   .nav-highlight { display: none; }
@@ -538,15 +540,17 @@ summary::-webkit-details-marker {
   width: max(2px, 8%);
   height: 66%;
   transform-origin: center;
-  transition: transform 300ms cubic-bezier(0.32, 0, 0.16, 1);
+  transition: transform var(--fold-motion);
 }
 details[open]:not(.closing) > summary .toggle::after {
-  transform: scaleY(0);
+  transform: rotate(90deg);
 }
 
-/* Высоту задаёт сам текст. При смене услуги обе строки движутся в одном темпе. */
+/* Keep the indicator and the measured panel height on the same curve. */
 :is(.service, .requisites) {
-  --fold-motion: 380ms cubic-bezier(0.28, 0, 0.18, 1);
+  --fold-ease: cubic-bezier(0.42, 0, 0.58, 1);
+  --fold-motion: 520ms var(--fold-ease);
+  overflow-anchor: none;
 }
 .fold {
   display: flow-root;
@@ -554,25 +558,21 @@ details[open]:not(.closing) > summary .toggle::after {
   overflow: hidden;
   overflow: clip;
 }
-@supports selector(details::details-content) and (transition-behavior: allow-discrete) {
-  :is(.service, .requisites)::details-content {
-    display: grid;
-    grid-template-rows: 0fr;
+.service-list, .requisites, .fleet-grid, .steps {
+  overflow-anchor: none;
+}
+.is-swapping {
+  overflow: clip;
+  align-content: start;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .awaiting-reveal:not(:focus-within) {
     opacity: 0;
-    transition:
-      grid-template-rows var(--fold-motion),
-      opacity 220ms ease-out,
-      content-visibility var(--fold-motion) allow-discrete;
   }
-  :is(.service, .requisites)[open]::details-content {
-    grid-template-rows: 1fr;
-    opacity: 1;
-    transition-duration: 380ms, 300ms, 380ms;
-  }
-  :is(.service, .requisites):not([open])::details-content {
-    pointer-events: none;
-    interactivity: inert;
-  }
+}
+/* Let the expanding section move the page, without compensating scroll jumps. */
+html:has(.is-swapping, .fold[data-moving]) {
+  overflow-anchor: none;
 }
 .answer {
   padding: 0 7% 1.55em calc(var(--sym) + var(--space));
@@ -873,6 +873,14 @@ dialog {
 dialog::backdrop {
   background: #0e1c24a3;
   backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+dialog.is-visible::backdrop {
+  opacity: 1;
+}
+dialog[open]:not(.is-visible) {
+  pointer-events: none;
 }
 body:has(dialog[open]) {
   overflow: hidden;
@@ -1103,13 +1111,19 @@ html:not(.js) .copy {
   .menu .ico {
     width: 26px;
     height: 26px;
+    transition: opacity 220ms ease, transform 340ms var(--ease);
+  }
+  .menu .ico:last-child {
+    position: absolute;
   }
   .menu[aria-expanded='false'] img:last-child,
   .menu[aria-expanded='true'] img:first-child {
-    display: none;
+    opacity: 0;
+    transform: rotate(-45deg) scale(0.78);
   }
   .bar nav {
-    display: none;
+    display: grid;
+    font-size: 18px;
     position: absolute;
     left: var(--gutter);
     right: var(--gutter);
@@ -1118,9 +1132,22 @@ html:not(.js) .copy {
     border-radius: 28px;
     box-shadow: 0 22px 40px #0c1d2326;
   }
-  .bar nav.open {
-    display: grid;
-    font-size: 18px;
+  .js .bar nav {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-10px);
+    pointer-events: none;
+    transition:
+      opacity 240ms ease,
+      transform 340ms var(--ease),
+      visibility 0s 340ms;
+  }
+  .js .bar nav.open {
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+    transition-delay: 0s;
   }
   .bar nav a,
   .nav-highlight span {
@@ -1492,7 +1519,7 @@ dialog {
   background: var(--teal);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.38s var(--ease);
+  transition: transform var(--fold-motion);
 }
 .service[open]:not(.closing):after {
   transform: scaleX(1);
@@ -1586,7 +1613,7 @@ dialog {
   background: var(--fleet-active);
   color: #fff;
   clip-path: inset(50% round 99px);
-  transition: clip-path 0.39s cubic-bezier(0.65, 0, 0.35, 1);
+  transition: clip-path var(--switch-motion);
   user-select: none;
 }
 .fleet-filters .selection span {
@@ -1605,7 +1632,7 @@ dialog {
   isolation: isolate;
   overflow: hidden;
   --fill: var(--lime);
-  --slide: 0.38s cubic-bezier(0.55, 0, 0.2, 1);
+  --slide: var(--switch-motion);
 }
 .btn.primary {
   --fill: var(--paper);
@@ -1679,7 +1706,7 @@ dialog {
   background:
     linear-gradient(currentColor, currentColor) left var(--line-y) / 0 2px no-repeat,
     linear-gradient(currentColor, currentColor) left var(--line-y) / 100% 1px no-repeat;
-  transition: background-size 0.38s cubic-bezier(0.55, 0, 0.2, 1);
+  transition: background-size var(--switch-motion);
 }
 :is(.text-link:not(.copy), .email):is(:focus-visible, :active, .tapped) {
   background-size:
@@ -1704,7 +1731,7 @@ dialog {
 
 /* Режим уменьшения движения */
 @media (prefers-reduced-motion: reduce) {
-  details::details-content {
+  dialog::backdrop {
     transition: none !important;
   }
   .replay {
