@@ -1605,30 +1605,31 @@ dialog {
   isolation: isolate;
   overflow: hidden;
   --fill: var(--lime);
+  --slide: 0.38s cubic-bezier(0.55, 0, 0.2, 1);
 }
 .btn.primary {
   --fill: var(--paper);
 }
-/* Keep the label legible on both sides of the moving colour boundary. */
+/* Slide the same rounded shape as the offer buttons across a stationary label. */
 @media screen and (forced-colors: none) {
   .bar .btn.primary {
     --fill: var(--truck-teal);
-    --wipe: 100%;
-    color: transparent;
-    background-image:
-      linear-gradient(to right, #fff 50%, var(--ink) 50%),
-      linear-gradient(to right, var(--fill) 50%, var(--lime) 50%);
-    background-size: 200% 100%;
-    background-position: var(--wipe) center;
-    background-repeat: no-repeat;
-    -webkit-background-clip: text, border-box;
-    background-clip: text, border-box;
-    transition:
-      background-position 0.38s cubic-bezier(0.55, 0, 0.2, 1),
-      transform 0.24s;
+    --wipe: 102%;
   }
-  .bar .btn.primary::before {
+  .bar .btn.primary[aria-label]::before {
     content: none;
+  }
+  .bar .btn.primary[aria-label]::after {
+    content: attr(aria-label);
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    background: var(--fill);
+    pointer-events: none;
+    clip-path: inset(0 var(--wipe) 0 calc(-1 * var(--wipe)) round 100px);
+    transition: clip-path var(--slide);
   }
   .bar .btn.primary:is(:focus-visible, :active, .tapped) {
     --wipe: 0%;
@@ -1665,7 +1666,7 @@ dialog {
   border-radius: inherit;
   background: var(--fill);
   transform: translateX(-102%);
-  transition: transform 0.38s cubic-bezier(0.55, 0, 0.2, 1);
+  transition: transform var(--slide);
 }
 :is(.btn, .replay, .close, .menu, .copy):is(:focus-visible, :active, .tapped)::before,
 .offer:is(:focus-visible, :active, .tapped) .offer-action::before,
