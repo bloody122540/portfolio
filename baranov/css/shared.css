@@ -740,3 +740,112 @@ details.is-closing > summary::after {
     }
   }
 }
+
+/* Общий ритм для навигации, кнопок и раскрывающихся блоков. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root {
+    --glide: cubic-bezier(.3, .08, .22, 1);
+    --fade: cubic-bezier(.32, 0, .28, 1);
+  }
+
+  #navigation[data-motion] a,
+  .band .qual a[href],
+  .cookie-actions button,
+  .legalbar :is(a, button),
+  .tools button, .paging button, .find-toggle, .menu, details summary {
+    transition: color .34s ease, background-color .4s ease,
+      border-color .34s ease, box-shadow .4s ease, text-decoration-color .34s ease;
+  }
+
+  .cover .hero-actions .button .action-fill,
+  .act-actions > :is(a, button) .action-shade {
+    transition: clip-path .64s var(--glide);
+  }
+
+  .bar .brand .ram, footer .sign a .ram,
+  .gallery .certificate .paper, .folio .leaf,
+  .bar .quick a.service, footer .messengers a.service {
+    transition: transform .46s var(--glide), opacity .34s ease,
+      background-color .38s ease, color .34s ease, box-shadow .42s ease,
+      border-color .38s ease, filter .38s ease;
+  }
+
+  .gallery .certificate h3 { transition: color .34s ease; }
+  .bar .quick a.service img { transition: transform .38s var(--glide); }
+  .bar .quick a.service:is(:hover, :focus-visible) img { transform: translateY(-2px); }
+
+  .hero-actions .button, .act-actions > :is(a, button) {
+    transition: scale .28s var(--glide), color .32s ease, background-color .32s ease;
+  }
+  .hero-actions .button:active, .act-actions > :is(a, button):active { scale: .987; }
+
+  details > summary::after { transition: transform .44s var(--glide); }
+  @supports (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete) {
+    body details::details-content {
+      transition: block-size .48s var(--glide), opacity .32s ease,
+        content-visibility .48s allow-discrete;
+    }
+    #case-tools {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      overflow-clip-margin: 6px;
+      block-size: auto;
+      transition: block-size .46s var(--glide), opacity .32s ease, display .46s allow-discrete;
+    }
+    #case-tools[hidden] { block-size: 0; opacity: 0; pointer-events: none; }
+    @starting-style {
+      #case-tools:not([hidden]) { block-size: 0; opacity: 0; }
+    }
+  }
+
+  @supports (transition-behavior: allow-discrete) {
+    body dialog:is(#viewer, #enquiry, #act-reader)[id] {
+      animation: none;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity .34s var(--fade), transform .44s var(--glide),
+        display .44s allow-discrete, overlay .44s allow-discrete;
+    }
+    body dialog:is(#viewer, #enquiry, #act-reader)[open] {
+      opacity: 1;
+      transform: none;
+    }
+    body dialog:is(#viewer, #enquiry, #act-reader)[id]::backdrop {
+      animation: none;
+      opacity: 0;
+      transition: opacity .38s ease, display .44s allow-discrete, overlay .44s allow-discrete;
+    }
+    body dialog:is(#viewer, #enquiry, #act-reader)[open]::backdrop { opacity: 1; }
+    body .cookie-note {
+      transition: opacity .32s ease, translate .4s var(--glide), display .4s allow-discrete;
+    }
+    body .cookie-note[hidden] { opacity: 0; translate: 0 8px; pointer-events: none; }
+    @starting-style {
+      body dialog:is(#viewer, #enquiry, #act-reader)[open] {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      body dialog:is(#viewer, #enquiry, #act-reader)[open]::backdrop { opacity: 0; }
+      body .cookie-note:not([hidden]) { opacity: 0; translate: 0 8px; }
+    }
+  }
+
+  @media (max-width: 900px) {
+    .bar #navigation[data-motion] {
+      animation: none;
+      display: flex;
+      visibility: visible;
+      transition: opacity .3s ease, translate .38s var(--glide), visibility 0s;
+      max-height: calc(100dvh - 5rem);
+      overflow: auto;
+    }
+    .bar #navigation[data-motion].folded {
+      visibility: hidden;
+      transition-delay: 0s, 0s, .38s;
+      opacity: 0;
+      translate: 0 -7px;
+      pointer-events: none;
+    }
+
+  }
+}
