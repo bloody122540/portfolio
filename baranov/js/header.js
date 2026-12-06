@@ -124,3 +124,54 @@
     draw();
   }
 })();
+
+// Clip the same moving highlight across each label to keep the text legible.
+(() => {
+  const nav = document.querySelector('#navigation[data-motion="chapters"]');
+  if (!nav) return;
+  const links = [...nav.querySelectorAll('a')];
+  const desktop = matchMedia('(min-width: 901px)');
+  let hovered = null;
+
+  for (const link of links) {
+    const ink = document.createElement('span');
+    ink.className = 'chapter-ink';
+    ink.setAttribute('aria-hidden', 'true');
+    ink.textContent = link.textContent.trim();
+    link.append(ink);
+    link.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'touch') {
+        hovered = link;
+        paint();
+      }
+    });
+  }
+
+  function paint() {
+    const active = nav.querySelector('a:focus-visible') || hovered || nav.querySelector('[aria-current]');
+    nav.classList.toggle('has-ink', Boolean(active && desktop.matches));
+    if (!active || !desktop.matches) return;
+    const target = active.getBoundingClientRect();
+    const boxes = links.map(link => link.getBoundingClientRect());
+    links.forEach((link, i) => {
+      link.style.setProperty('--cut-left', (target.left - boxes[i].left) + 'px');
+      link.style.setProperty('--cut-right', (boxes[i].right - target.right) + 'px');
+    });
+  }
+
+  function followSection() {
+    hovered = null;
+    paint();
+  }
+  nav.addEventListener('pointerleave', followSection);
+  nav.addEventListener('focusin', paint);
+  nav.addEventListener('focusout', () => requestAnimationFrame(paint));
+  window.addEventListener('scroll', () => { if (hovered) followSection(); }, { passive: true });
+  new MutationObserver(paint).observe(nav, {
+    subtree: true, attributes: true, attributeFilter: ['aria-current']
+  });
+  const resize = new ResizeObserver(paint);
+  links.forEach(link => resize.observe(link));
+  desktop.addEventListener('change', followSection);
+  paint();
+})();
