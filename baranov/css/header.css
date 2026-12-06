@@ -580,3 +580,32 @@
       box-shadow 0.32s ease;
   }
 }
+
+#navigation .chapter-ink { display: none; }
+
+@media (min-width: 901px) {
+  #navigation[data-motion="chapters"] a:has(.chapter-ink) {
+    position: relative;
+    background: transparent;
+    color: #142739;
+  }
+  #navigation .chapter-ink {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    user-select: none;
+    background: #172f45;
+    color: white;
+    opacity: 0;
+    clip-path: inset(0 var(--cut-right, 0px) 0 var(--cut-left, 0px));
+    transition: clip-path .46s cubic-bezier(.25,.7,.25,1), opacity .18s ease;
+  }
+  #navigation.has-ink .chapter-ink { opacity: 1; }
+  #navigation a:focus-visible { outline-offset: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #navigation .chapter-ink { transition: none; }
+}
