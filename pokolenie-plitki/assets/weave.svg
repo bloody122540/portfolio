@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320">
+<defs>
+<filter id="warp" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".48 .022" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+<filter id="weft" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".018 .47" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+<pattern id="threads" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0h2v2H0zM2 2h2v2H2z" fill="#222" opacity=".19"/><path d="M2 0h2v2H2zM0 2h2v2H0z" fill="white" opacity=".2"/></pattern>
+</defs><rect width="100%" height="100%" fill="#888"/><rect width="100%" height="100%" filter="url(#warp)"/><rect width="100%" height="100%" filter="url(#weft)"/><rect width="100%" height="100%" fill="url(#threads)"/></svg>

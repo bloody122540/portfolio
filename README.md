@@ -84,7 +84,13 @@
       </p>
       <code>HTML5</code> <code>CSS3</code> <code>JavaScript</code> <code>WordPress</code>
     </td>
-    <td width="50%" valign="top" align="center"></td>
+    <td width="50%" valign="top" align="center">
+      <h3>Поколение плитки</h3>
+      <p>Интерактивная витрина салона отделочных материалов. Каталог с фильтрами, подбор оттенков и просмотр материалов в интерьере.</p>
+      <p><a href="https://bloody122540.github.io/portfolio/pokolenie-plitki/">Посмотреть сайт</a><br>
+      <a href="https://github.com/bloody122540/portfolio/tree/main/pokolenie-plitki">Исходный код</a></p>
+      <code>HTML</code> <code>CSS</code> <code>JavaScript</code>
+    </td>
   </tr>
 </table>
 

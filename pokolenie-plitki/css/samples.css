@@ -1,0 +1,391 @@
+.sampleGuide {
+  padding: clamp(20px, 2.2vw, 34px);
+  margin: 24px 0 16px;
+  background: #eff5f4;
+  border-radius: 18px;
+}
+.sampleGuide h3 {
+  margin: 0;
+  font:
+    400 clamp(23px, 2vw, 31px) / 1.2 Oranienbaum,
+    serif;
+  letter-spacing: -0.03em;
+}
+.sampleGuide ol {
+  list-style: none;
+  padding: 0;
+  margin: 22px 0;
+  counter-reset: guide;
+}
+.sampleGuide li {
+  counter-increment: guide;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  line-height: 1.45;
+  font-size: 16px;
+  margin: 12px 0;
+}
+.sampleGuide li:before {
+  content: counter(guide);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 29px;
+  height: 29px;
+  border: 1px solid #99bcbd;
+  border-radius: 50%;
+  font-size: 14px;
+  color: #005967;
+}
+.sampleGuide small {
+  display: block;
+  margin-top: 12px;
+  color: #485e67;
+  font-size: 13px;
+}
+dialog:has(#sampleOrder) {
+  width: min(920px, 94vw);
+  padding: clamp(24px, 3vw, 42px);
+  border-radius: 22px;
+}
+dialog:has(#sampleOrder) > .close {
+  width: 42px;
+  height: 42px;
+  top: 10px;
+  right: 10px;
+  text-align: center;
+  line-height: 1;
+}
+#sampleOrder {
+  gap: 24px;
+}
+#sampleOrder h2 {
+  outline: none;
+}
+.orderSteps {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 0 40px 0 0;
+  max-width: 380px;
+  color: #62757c;
+  font-size: 14px;
+}
+.orderSteps li {
+  flex: 1;
+  padding-bottom: 8px;
+  border-bottom: 3px solid #dfe8e8;
+}
+.orderSteps .reached {
+  color: #005967;
+  border-color: #005967;
+}
+.orderSteps [aria-current] {
+  font-weight: 700;
+}
+.orderColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+  gap: clamp(24px, 3vw, 40px);
+  align-items: start;
+}
+.orderColumns h3 {
+  font-size: 21px;
+  margin: 0;
+  line-height: 1.3;
+}
+.orderMain,
+.orderSide {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.orderPalette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 4px;
+}
+#sampleOrder .orderPalette button {
+  position: relative;
+  padding: 0;
+  border-radius: 7px;
+}
+.orderPalette .sampleChip {
+  display: block;
+  width: 44px;
+  height: 44px;
+}
+.orderPalette [aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px white,
+    0 0 0 4px #005967;
+}
+.orderPalette [aria-pressed="true"]:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: white url(../vendor/lucide/check.svg) center/15px no-repeat;
+}
+.orderLine {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 16px 0;
+  border-top: 1px solid #d6e0e0;
+  font-size: 16px;
+}
+.orderLine .sampleChip {
+  width: 42px;
+  height: 48px;
+}
+.orderLine strong,
+.orderLine small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.orderLine select {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  padding: 8px 4px;
+  font-size: 16px;
+  border: 1px solid #bbcdce;
+  border-radius: 7px;
+  background: white;
+}
+#sampleOrder .removeTone {
+  padding: 0;
+  width: 30px;
+  height: 40px;
+  text-align: center;
+  font-size: 24px;
+  color: #4b6469;
+}
+.orderSide {
+  background: #edf4f3;
+  padding: 24px;
+  border-radius: 16px;
+}
+.orderTotal {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.orderTotal.sum {
+  font-size: 21px;
+  border-top: 1px solid #c9dada;
+  padding-top: 14px;
+}
+#sampleOrder .sum + small {
+  margin-top: -14px;
+}
+.pickup {
+  display: grid;
+  gap: 7px;
+  margin: 6px 0;
+  font-size: 16px;
+}
+.pickup a,
+.orderAlt,
+.orderBack {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: #005967;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.orderSide button {
+  text-align: center;
+}
+.orderSide .primary {
+  width: 100%;
+  padding: 12px;
+  font-size: 17px;
+}
+#sampleOrder .orderSide small {
+  text-align: center;
+  font-size: 13px;
+}
+#sampleOrder .orderSide .sum + small {
+  text-align: left;
+}
+.demoNote {
+  padding: 16px 18px;
+  border-left: 3px solid #006372;
+  background: #f4f7f6;
+}
+#sampleOrder .demoNote p {
+  margin-top: 6px;
+}
+.visitArt {
+  aspect-ratio: 2.4;
+  background: center 58% / cover url(../assets/room2.webp);
+  border-radius: 14px;
+}
+@media (max-width: 740px) {
+  .orderColumns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  dialog:has(#sampleOrder) {
+    padding: 28px 18px 22px;
+  }
+  #sampleOrder {
+    gap: 18px;
+  }
+  .orderSide {
+    padding: 18px;
+  }
+  .orderLine {
+    grid-template-columns: 34px minmax(0, 1fr) auto auto;
+    gap: 7px;
+    font-size: 15px;
+  }
+  .orderLine .sampleChip {
+    width: 34px;
+    height: 40px;
+  }
+  .orderLine:has(select) {
+    grid-template-rows: auto auto;
+  }
+  .orderLine:has(select) > div {
+    display: contents;
+  }
+  .orderLine select {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .orderPalette {
+    gap: 12px;
+  }
+  .sampleGuide .paintActions {
+    justify-content: flex-start;
+  }
+}
+.samplePayBar {
+  display: grid;
+  gap: 8px;
+}
+@media (min-width: 741px) {
+  .orderPalette {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .orderPalette .sampleChip {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .orderSide {
+    position: sticky;
+    top: 0;
+  }
+}
+@media (max-width: 740px) {
+  #sampleOrder[data-step="0"] .orderSide {
+    display: contents;
+  }
+  #sampleOrder[data-step="0"] .orderSide > h3 {
+    margin-top: 8px;
+  }
+  #sampleOrder[data-step="0"] .pickup {
+    padding: 16px;
+    background: #edf4f3;
+    border-radius: 12px;
+  }
+  .samplePayBar {
+    position: sticky;
+    bottom: -22px;
+    z-index: 2;
+    background: white;
+    padding: 12px 0 10px;
+    border-top: 1px solid #d6e0e0;
+  }
+  dialog:has(#sampleOrder) {
+    scroll-padding-bottom: 114px;
+  }
+}
+
+/* Сравнение красок в каталоге */
+#results:not(.compact) .grid:has(.materialSpecs) { max-width:730px; }
+.materialSpecs { margin: 8px 0 12px; border-block: 1px solid #dce6e7; }
+.materialSpecs summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:54px;
+  padding:10px 2px;
+  list-style:none;
+  cursor:pointer;
+  color:#003546;
+  font-weight:600;
+  user-select:none;
+}
+.materialSpecs summary::-webkit-details-marker { display:none; }
+.materialSpecs summary::marker { content:""; }
+.materialSpecs summary::after {
+  content:"";
+  flex:0 0 30px;
+  height:30px;
+  border-radius:50%;
+  background:#edf4f4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23005967' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat;
+  transition:transform .24s ease,background-color .18s ease,box-shadow .18s ease;
+}
+.materialSpecs[open] summary::after {
+  transform:rotate(180deg);
+  background-color:#dceeee;
+  box-shadow:inset 0 0 0 1px #00596740;
+}
+.materialSpecs summary:focus-visible { outline:2px solid #005967; outline-offset:2px; border-radius:6px; }
+@media (hover:hover) {
+  .materialSpecs summary:hover::after { background-color:#cfe7e8; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .materialSpecs summary::after { transition:none; }
+}
+.materialSpecs dl { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0 0 14px; font-size:16px; }
+.materialSpecs dd { margin:0; text-align:right; }
+#results .productTile:has(.materialSpecs) { min-width:0; align-self:start; }
+#results:not(.compact) .productTile:has(.materialSpecs) .viewer { max-width:320px; margin-inline:auto; }
+#results :is(.paint,.paper) .toneRow { gap:9px; margin:10px 0; }
+#results :is(.paint,.paper) .toneRow button { width:34px; height:34px; }
+#results .productTile:has(.materialSpecs) > .orderSample { width:100%; margin-top:0; }
+#results .productTile:has(.materialSpecs) > a b { margin:4px 0; font-size:20px; }
+#results .productTile:has(.materialSpecs) > a { margin-top:8px; }
+#results .paint .tonePicker small { line-height:1.35; }
+@media(max-width:600px){
+  #results :is(.paint,.paper) .toneRow button { width:40px; height:40px; }
+}
+.paper:has([data-palette="olive"]) { --print:url(../assets/olive.svg); }
+.paper:has([data-palette="arc"]) { --print:url(../assets/arc.svg); }
+.paper:has([data-palette="stripe"]) { --print:linear-gradient(90deg,#fff5dfaa 38%,transparent 38% 44%,#563d394d 44% 46%,transparent 46% 92%,#fff5df88 92% 94%,transparent 94%); }
+.paper .wallPanel, .paper:has(.wallPanel) .materialSample:after,
+.paper:has(.wallPanel) .grain, .paper:has(.wallPanel) .toneRow button:before {
+  display:block; content:""; position:absolute; inset:0; border-radius:inherit;
+  background:var(--print) center/34% auto repeat, url(../assets/weave.svg) center/180px;
+  background-color:var(--chosen); background-blend-mode:normal,soft-light;
+  mix-blend-mode:normal;
+}
+.paper:has(.wallPanel) .materialSample:after { background-size:85% auto,320px; }
+.paper:has(.wallPanel) .grain { background-size:17% auto,130px; }
+.paper:has(.wallPanel) .toneRow button:before { background-color:var(--tone); background-size:85% auto,100px; }
+.paper .frame:has(.wallPanel) { position:relative; }
+@media(min-width:1050px){
+  #results:not(.compact) .grid:has(.materialSpecs) {max-width:730px;}
+  #results:not(.compact) .productTile:has(.materialSpecs) .viewer {max-width:none;}
+  #results .paint .toneRow {gap:8px;}
+  #results .paint .toneRow button {width:30px;height:30px;}
+}
+
+

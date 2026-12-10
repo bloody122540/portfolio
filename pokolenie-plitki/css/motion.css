@@ -1,0 +1,98 @@
+/* Shared timing for small controls, panels and photographic transitions. */
+:root {
+  --motion-soft: cubic-bezier(.32,0,.18,1);
+  --motion-flow: cubic-bezier(.4,0,.22,1);
+}
+.voices [data-slide] { display:grid; }
+.voiceSlide { grid-area:1/1; min-width:0; }
+.voiceSlide[aria-hidden=true] {opacity:0;visibility:hidden;pointer-events:none}
+.hero .scene {transition:none}
+.hero .scene[data-outgoing] {opacity:1}
+@media (prefers-reduced-motion:no-preference) {
+  body > header {
+    transition:translate .43s var(--motion-soft),box-shadow .36s ease;
+  }
+  .voiceSlide {
+    transition:opacity .55s var(--motion-flow),visibility .55s;
+  }
+  .voiceSlide[aria-hidden=false] {transition-delay:.1s}
+  .hero #pins .pin {animation:pinReveal .48s ease .28s backwards}
+  @keyframes pinReveal {from{opacity:0}}
+  .faq article > div {
+    transition:grid-template-rows .44s var(--motion-soft),opacity .34s ease,visibility .44s;
+  }
+  .faq article > div[aria-hidden=true] {opacity:0}
+  .faq article button span,.materialSpecs summary::after,#facets summary::after,
+  header #toggle svg,.stSwitch input:before,.buyerInfo summary svg {
+    transition-duration:.37s;transition-timing-function:var(--motion-soft);
+  }
+  .panels a img,.viewer .frame img,.offer img,.buyers img,.deptGrid img,
+  .materialSpecs summary,.socials a,.socials button,body .socials :is(a,button)::before,
+  .toneRow button,.voiceNav button,.deskTabs button,#mega .list button,
+  .finishPreview .frame,.finishPreview .frame::after,.finishPreview .frame::before {
+    transition-duration:.38s;transition-timing-function:var(--motion-soft);
+  }
+  .panels a img,.offer img,.viewer .frame img,.deptGrid img {transition-duration:.75s}
+  .finishPreview .frame,.finishPreview .frame::after,.finishPreview .frame::before {
+    transition-property:background-color,opacity,box-shadow;
+  }
+  .brandMark.spinning img {animation-duration:1.35s;animation-timing-function:cubic-bezier(.38,0,.24,1)}
+  .hero .catalogCTA:hover {animation-duration:1.8s}
+  .office [role=listbox],.deskSelect,.widget #chatPanel {animation-duration:.34s}
+  @supports (transition-behavior:allow-discrete) {
+    header #mega.animate__animated,header #suggest,dialog,dialog[open],
+    dialog.accountBox[open],#mobileMenu[open],.widget #chatPanel {
+      animation:none;
+      transition:opacity .29s ease,translate .38s var(--motion-soft),
+        display .38s allow-discrete,overlay .38s allow-discrete;
+    }
+    header #mega[hidden],header #suggest[hidden],dialog:not([open]),.widget #chatPanel[hidden] {
+      opacity:0;translate:0 -8px;pointer-events:none;
+    }
+    dialog:not([open]),.widget #chatPanel[hidden] {translate:0 10px}
+    #mobileMenu:not([open]) {translate:100% 0}
+    dialog::backdrop,dialog[open]::backdrop {
+      animation:none;transition:opacity .32s ease,display .32s allow-discrete,overlay .32s allow-discrete;
+    }
+    dialog:not([open])::backdrop {opacity:0;pointer-events:none}
+    @starting-style {
+      header #mega:not([hidden]),header #suggest:not([hidden]) {opacity:0;translate:0 -8px}
+      dialog[open],.widget #chatPanel:not([hidden]) {opacity:0;translate:0 10px}
+      #mobileMenu[open] {translate:100% 0}
+      dialog[open]::backdrop {opacity:0}
+    }
+  }
+  @supports (interpolate-size:allow-keywords) {
+    :is(#facets,.materialSpecs,.buyers,.office) details::details-content,
+    details.materialSpecs::details-content,.buying details::details-content {
+      interpolate-size:allow-keywords;block-size:0;overflow:clip;opacity:0;
+      transition:block-size .38s var(--motion-soft),opacity .3s ease,content-visibility .38s allow-discrete;
+    }
+    :is(#facets,.materialSpecs,.buyers,.office) details[open]::details-content,
+    details.materialSpecs[open]::details-content,.buying details[open]::details-content {
+      block-size:auto;opacity:1;
+    }
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after,dialog::backdrop {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+.finishFade {
+  position:absolute;inset:0 0 auto;overflow:hidden;border-radius:12px;
+  pointer-events:none;aspect-ratio:1;
+}
+.finishFade .frame {width:100%;height:100%}
+@media (prefers-reduced-motion:no-preference) {
+  .finishPreview .surface,.finishPreview.tinted .viewer .texture {
+    transition:background-color .48s var(--motion-soft);
+  }
+  body:has(main > .hero) > header,
+  body:has(main > .hero) > header.isFloating {
+    background:linear-gradient(180deg,rgba(6,15,18,.74),rgba(6,15,18,.45) 49%,transparent);
+  }
+  body:has(main > .hero) > header::before {
+    content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background:#003546;opacity:0;transition:opacity .38s var(--motion-soft);
+  }
+  body:has(main > .hero) > header.isFloating::before {opacity:1}
+}

@@ -1,0 +1,47 @@
+main .voices,main .visitBanner{box-sizing:border-box;width:100%;margin:0;position:relative}
+main .voices{background:linear-gradient(90deg,#061010f5,#061010b8 24%,transparent 62%),url(../assets/voices.webp) center/cover;color:white;padding:2vw 5% 2.6vw;min-height:max(330px,21vw);touch-action:pan-y pinch-zoom;user-select:none}
+.voices h2,.visitBanner h2,.salonFaq h2{margin:0;font-size:clamp(34px,3vw,72px);line-height:1.04;letter-spacing:-.03em}
+.voices h2{color:white;font-size:clamp(42px,3.35vw,76px)}
+.voices blockquote{position:relative;margin:1.2em 0 1em 2em;max-width:19em;font:italic clamp(18px,1.32vw,30px)/1.34 Georgia,serif;min-height:4.02em}
+.voices blockquote:before{content:'“';position:absolute;right:calc(100% + .18em);top:-.16em;font:3.5em/1 Georgia;color:#d1b281}
+.signature,.voiceNav,.visitBanner>div{display:flex;align-items:center}
+.signature{font-size:clamp(15px,1vw,22px);gap:1em}
+.signature span{padding:0 1em;border-inline:1px solid #ffffff99;color:#ffc654;letter-spacing:.1em}
+.voiceNav{position:absolute;right:4%;bottom:8%;gap:12px}
+.voiceNav button{display:grid;place-items:center;color:white;background:#09131255;border:1px solid white;width:44px;height:44px;border-radius:50%;transition:background .22s}
+.voiceNav button:hover{background:#005864}
+.voiceNav svg{width:19px;transform:rotate(90deg)}
+.voiceNav button+button svg{transform:rotate(-90deg)}
+main .faq.salonFaq{display:grid;grid-template-columns:34% 1fr;gap:4%;margin:0 auto;padding:clamp(24px,2vw,56px) 0}
+.salonFaq .faqMenu{display:block;position:static}
+.salonFaq .faqMenu h2{margin:0 0 26px}
+.salonFaq article[hidden]{display:none}
+.salonFaq article:first-child{border-top:none}
+.salonFaq article button{font-size:clamp(17px,1.14vw,24px);padding:10px 0;min-height:48px}
+.salonFaq .moreQuestions{display:inline-flex;width:auto;padding:12px 0 0;color:#005864;font-size:15px}
+main .visitBanner{background:#493b2c url(../assets/visit.webp) center/cover;display:flex;align-items:flex-end;min-height:max(330px,22vw);padding:1.5vw 3.7%}
+.visitBanner>div{width:100%;gap:1.6vw;border-radius:100px;background:white;padding:1vw 3%;box-shadow:0 6px 24px #0002}
+.visitBanner h2{margin-right:auto;font-size:clamp(30px,2.7vw,68px)}
+.visitBanner>div :is(button,a),.salonFaq .faqMenu .ask{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px clamp(22px,2.4vw,55px);border-radius:10px;font-size:clamp(17px,1.12vw,24px);font-weight:600}
+.visitBanner a{border:1px solid;transition:.2s}
+.visitBanner a:hover{background:#e5f1f0}
+@media(max-width:900px){
+main .voices{padding:34px 5% 90px;background-position:60% center;background-image:linear-gradient(90deg,#041011ed,#04101166),url(../assets/voices.webp)}
+.voiceNav{bottom:20px;right:5%}
+main .faq.salonFaq{grid-template-columns:1fr;gap:18px}
+.salonFaq .faqMenu h2{margin-bottom:18px}
+main .visitBanner{min-height:440px;padding:18px}
+.visitBanner>div{border-radius:24px;padding:22px;gap:12px;flex-direction:column}
+.visitBanner h2{margin:0 auto 8px;text-align:center}
+.visitBanner>div :is(a,button){width:100%}
+.signature{font-size:14px;gap:.55em;flex-wrap:wrap}
+.signature span{padding:0 .55em}
+}
+main .faq.salonFaq{width:90%;min-height:0;height:auto;padding-block:1.55vw;align-items:start}
+main .salonFaq .faqMenu,main .salonFaq>div{min-height:0;height:auto;margin:0;padding:0}
+main .salonFaq article button{min-height:46px;padding:8px 0}
+main .salonFaq article button span{width:27px;height:27px;min-width:27px;flex:none}
+main .salonFaq article button span svg{width:15px;height:15px}
+@media(max-width:900px){main .faq.salonFaq{padding-block:30px}}
+@media(min-width:901px){.visitBanner>div{padding-right:max(3%,calc(145px - 3.7vw))}}
+@media(max-width:900px){main .visitBanner{padding-bottom:85px}}

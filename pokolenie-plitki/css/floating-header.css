@@ -1,0 +1,390 @@
+/* На главной фотография продолжается под обеими строками шапки. */
+body > header {
+  --gutter: clamp(18px, 1.35vw, 36px);
+  --space: clamp(20px, 2.25vw, 52px);
+  background: #003546;
+  border: 0;
+  padding: 0 var(--gutter) 14px;
+}
+body:has(main > .hero) > header {
+  position: absolute;
+  inset: 0 0 auto;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 15, 18, 0.74),
+    rgba(6, 15, 18, 0.45) 49%,
+    transparent
+  );
+}
+header .top.wrap,
+header .bar.wrap {
+  max-width: 1920px;
+  width: 100%;
+  margin-inline: auto;
+}
+header .top.wrap {
+  padding: 0;
+  background: transparent;
+  min-height: clamp(60px, 4vw, 82px);
+  gap: clamp(14px, 1.8vw, 40px);
+  font-size: clamp(14px, 1vw, 18px);
+}
+header .top nav {
+  margin-inline: auto;
+  gap: clamp(16px, 1.8vw, 40px);
+}
+header .top .socials {
+  padding-left: var(--space);
+  border-left: 1px solid #ffffff85;
+  gap: 10px;
+}
+
+header .top .socials :is(a, button) {
+  border-color: #ffffff69;
+}
+.socials [href^="mailto:"] {
+  --channel: #005967;
+}
+.socials [href^="https://t.me/"]
+{
+  --channel: #229ed9;
+}
+.socials [href^="https://wa.me/"]
+{
+  --channel: #19b95c;
+}
+.socials [data-max] {
+  --channel: linear-gradient(145deg, #09b5f9, #4757ed 56%, #9639e8);
+}
+body .socials :is(a, button) {
+  position: relative;
+  isolation: isolate;
+  transition:
+    transform 0.18s ease,
+    border-color 0.16s ease;
+}
+body .socials :is(a, button)::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: var(--channel, #005967);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+body .socials :is(a, button):is(:hover, :active),
+body .socials:not(:has(:hover)) :is(a, button):focus-visible {
+  color: white;
+  background: transparent;
+  border-color: transparent;
+  transform: translateY(-2px);
+}
+body .socials :is(a, button):is(:hover, :active)::before,
+body .socials:not(:has(:hover)) :is(a, button):focus-visible::before {
+  opacity: 1;
+  transition-duration: 0.2s;
+}
+/* При переходе между соседними кнопками сразу гасим предыдущую. */
+.socials:has(> :hover) > :not(:hover)::before {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  body .socials :is(a, button),
+  body .socials :is(a, button)::before {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+header .bar.wrap {
+  max-width: 1920px;
+  width: 100%;
+  margin-inline: auto;
+}
+header .top.wrap {
+  padding: 0;
+  background: transparent;
+  min-height: clamp(60px, 4vw, 82px);
+  gap: clamp(14px, 1.8vw, 40px);
+  font-size: clamp(14px, 1vw, 18px);
+}
+header .top nav {
+  margin-inline: auto;
+  gap: clamp(16px, 1.8vw, 40px);
+}
+header .top .socials {
+  padding-left: var(--space);
+  border-left: 1px solid #ffffff85;
+  gap: 10px;
+}
+header .top .socials :is(a, button) {
+  border-color: #ffffff69;
+  transition:
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    transform 0.22s ease;
+}
+header .top .socials :is(a, button):is(:hover, :focus-visible) {
+  background-color: #005967;
+  border-color: #54b7bc;
+  color: white;
+  transform: translateY(-2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  header .top .socials :is(a, button):is(:hover, :focus-visible, :not(:hover)) {
+    transition: none;
+    transform: none;
+  }
+}
+header .bar.wrap {
+  background: white;
+  color: #002638;
+  border-radius: 60px;
+  padding: 10px var(--space);
+  gap: var(--space);
+  box-shadow: 0 5px 22px #00182117;
+}
+header .bar .brand {
+  font-size: clamp(17px, 1.08vw, 21px);
+  letter-spacing: 0;
+  gap: 10px;
+}
+header .bar .brand img {
+  width: clamp(42px, 2.7vw, 54px);
+  height: auto;
+}
+header .bar #toggle {
+  background: #00384a;
+  border-radius: 40px;
+  padding: 0 clamp(22px, 2.1vw, 44px);
+  min-height: clamp(46px, 2.7vw, 56px);
+  gap: 14px;
+}
+header .bar #toggle:hover,
+header .bar #toggle[aria-expanded="true"] {
+  background: #006573;
+}
+header .bar #toggle svg {
+  width: 21px;
+  height: 21px;
+}
+header .bar #search {
+  background: white;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  min-height: 44px;
+  height: 44px;
+  min-width: 0;
+}
+header .bar #search button {
+  order: -1;
+  padding: 0 12px 0 0;
+  height: 44px;
+  color: #003546;
+}
+header .bar #search input {
+  padding: 0;
+  height: 44px;
+  font-size: clamp(16px, 1vw, 18px);
+}
+header .bar #search:focus-within {
+  box-shadow: 0 2px #007280;
+}
+header #suggest,
+header #mega {
+  border-radius: 18px;
+}
+header #suggest {
+  top: calc(100% + 15px);
+}
+header #mega {
+  left: var(--gutter);
+  right: var(--gutter);
+  width: auto;
+  top: calc(100% - 6px);
+  max-height: calc(100dvh - 175px);
+}
+@media (min-width: 761px) {
+  header .bar .brand,
+  header .bar #search {
+    position: relative;
+  }
+  header .bar .brand:after,
+  header .bar #search:before,
+  header .bar #search:after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    height: 30px;
+    width: 1px;
+    background: #a2afb3;
+    transform: translateY(-50%);
+  }
+  header .bar .brand:after {
+    right: calc(var(--space) * -0.5);
+    display: none;
+  }
+  header .bar .brand {
+    padding-right: var(--space);
+    border-right: 1px solid #a2afb3;
+  }
+  header .bar #search {
+    margin-inline: var(--space);
+  }
+  header .bar #search:before {
+    left: calc(-1 * var(--space));
+  }
+  header .bar #search:after {
+    right: calc(-1 * var(--space));
+  }
+  header .bar .account:not(.staffSwitch) {
+    font-size: clamp(15px, 1vw, 18px);
+    white-space: nowrap;
+    gap: 12px;
+  }
+  main > .hero {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 580px;
+  }
+  main > .hero .intro {
+    top: 56%;
+    transform: translateY(-50%);
+  }
+}
+@media (min-width: 1021px) {
+  header .smallNav {
+    display: none;
+  }
+  header .top.wrap nav {
+    display: flex;
+  }
+  header .top.wrap > a:first-child {
+    display: flex;
+  }
+}
+@media (min-width: 1021px) and (max-width: 1250px) {
+  header .top.wrap {
+    font-size: 13px;
+    gap: 10px;
+  }
+  header .top nav {
+    gap: 13px;
+  }
+  header .top .socials {
+    padding-left: 12px;
+    gap: 5px;
+  }
+  header .top .socials :is(a, button) {
+    width: 30px;
+    height: 30px;
+  }
+}
+@media (max-width: 1020px) and (min-width: 761px) {
+  header .bar.wrap {
+    --space: 14px;
+    padding-inline: 20px;
+  }
+  header .bar .account:not(.staffSwitch) {
+    font-size: 0;
+    gap: 0;
+    display: flex;
+  }
+  header .top.wrap > a:first-child {
+    display: flex;
+  }
+}
+@media (max-width: 760px) {
+  body > header {
+    --gutter: 12px;
+  }
+  header .top.wrap {
+    min-height: 42px;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  header .top.wrap > a:first-child {
+    min-width: 0;
+    gap: 5px;
+    font-size: 11px;
+    justify-content: flex-start;
+  }
+  header .top.wrap .phone {
+    font-size: 12px;
+  }
+  header .bar.wrap {
+    border-radius: 24px;
+    padding: 10px 12px;
+    gap: 7px 5px;
+  }
+  header .bar .brand {
+    font-size: 16px;
+  }
+  header .bar .brand img {
+    width: 36px;
+  }
+  header .bar #toggle {
+    min-height: 42px;
+    padding: 0 14px;
+    gap: 7px;
+  }
+  header .bar #toggle svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+  }
+  header .bar #search {
+    background: #f2f6f6;
+    border-radius: 24px;
+    padding-inline: 12px;
+  }
+  header .bar #search button {
+    padding-right: 6px;
+  }
+  header .bar #search button svg {
+    width: 18px;
+  }
+  header .bar #search #suggest {
+    width: calc(100vw - 24px);
+    right: -12px;
+  }
+  main > .hero {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 540px;
+  }
+  main > .hero .intro {
+    top: 197px;
+    transform: none;
+  }
+}
+
+
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes storeWelcome {from{opacity:.94;transform:translateY(7px)}}
+  .firstVisit .hero .intro>* {animation:storeWelcome .42s ease-out backwards}
+}
+
+/* Keep the home photograph full height and reserve header space on inner pages. */
+body > header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  transition: translate .24s cubic-bezier(.22,.68,.26,1), box-shadow .2s;
+}
+body:has(main > .hero) > header { position: fixed; }
+body > header.isFloating,
+body:has(main > .hero) > header.isFloating {
+  background: #003546;
+  box-shadow: 0 5px 22px #00182120;
+}
+body > header.isRetracted {
+  translate: 0 calc(-100% - 24px);
+  pointer-events: none;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  body > header { transition: none; }
+}

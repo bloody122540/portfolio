@@ -1,0 +1,197 @@
+.buying {
+  color: #002139;
+  scroll-margin-top: 24px;
+  outline: none;
+}
+.buying h2 {
+  margin-bottom: clamp(22px, 1.9vw, 38px);
+}
+.buying ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(18px, 1.25vw, 28px);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.buying li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.buyPhoto {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #eeeae2;
+}
+.buyPhoto img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.55s ease;
+}
+.buying li h3 {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(12px, 1.5vw, 30px);
+  margin: 14px 0 12px;
+  font-size: clamp(21px, 1.67vw, 34px);
+  line-height: 1.18;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+
+.buying p {
+  margin: 0;
+  font-size: clamp(16px, 1vw, 20px);
+  line-height: 1.47;
+  color: inherit;
+}
+.buying li p {
+  margin-bottom: 20px;
+}
+.buying li > :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: auto;
+  border-radius: 40px;
+  border: 1.5px solid #005967;
+  padding: 11px clamp(18px, 2.4vw, 48px);
+  min-height: 50px;
+  min-width: min(100%, 15vw);
+  max-width: 100%;
+  font-size: clamp(16px, 1.06vw, 21px);
+  line-height: 1.3;
+  font-weight: 700;
+  color: #003546;
+  background: white;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.buying li:first-child > a,
+.buying li > :is(a, button):hover {
+  background: #005967;
+  color: white;
+}
+.buying li:first-child > a:hover {
+  background: #003546;
+}
+.buyTerms {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.14fr 1.14fr;
+  align-items: start;
+  background: #edf5f5;
+  border-radius: 19px;
+  margin: clamp(26px, 2.1vw, 42px) -1vw 0;
+}
+.buyTerms > div {
+  min-width: 0;
+  padding-inline: clamp(14px, 2.3vw, 48px);
+}
+.buyTerms button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  gap: clamp(10px, 1vw, 20px);
+  min-height: clamp(76px, 5.1vw, 100px);
+  font-size: clamp(16px, 1.12vw, 22px);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.buyTerms svg {
+  color: #005967;
+  width: clamp(26px, 1.9vw, 36px);
+  height: auto;
+  stroke-width: 1.65;
+}
+.buyTerms svg:last-child {
+  margin-left: auto;
+  width: 21px;
+  stroke-width: 2;
+  transition: transform 0.24s;
+}
+.buyTerms button:is(:hover, [aria-expanded="true"]) {
+  color: #006572;
+}
+.buyTerms button[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.termAnswer {
+  display: grid;
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows 0.26s ease,
+    visibility 0.26s;
+}
+.termAnswer[inert] {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+}
+.termAnswer > div {
+  overflow: hidden;
+}
+.termAnswer p {
+  padding-bottom: 24px;
+  font-size: 16px;
+}
+.buying :is(a, button):focus-visible {
+  outline: 2px solid #007580;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .buying li:hover img {
+    transform: scale(1.035);
+  }
+}
+@media (max-width: 1150px) {
+  .buyTerms {
+    grid-template-columns: 1fr 1fr;
+  }
+  .buyTerms button {
+    min-height: 64px;
+  }
+}
+@media (max-width: 850px) {
+  .buying ol {
+    grid-template-columns: 1fr;
+    gap: 34px;
+  }
+  .buying li h3 {
+    font-size: clamp(21px, 4vw, 28px);
+  }
+  .buying li p {
+    margin-bottom: 16px;
+  }
+  .buyTerms {
+    margin-inline: 0;
+  }
+}
+@media (max-width: 650px) {
+  .buyTerms {
+    grid-template-columns: 1fr;
+    border-radius: 14px;
+  }
+  .buyTerms > div {
+    padding-inline: 18px;
+  }
+  .buyTerms > div + div {
+    border-top: 1px solid #d6e5e6;
+  }
+  .buying li > :is(a, button) {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .buying * {
+    transition: none !important;
+  }
+}
+
