@@ -38,8 +38,8 @@ function openAccount(mode = "login") {
       "<p>В демоверсии письмо со ссылкой для восстановления не отправляется.</p>" +
       authButton("login", "Вернуться ко входу");
   else
-    body = `<form id="accountForm" autocomplete="off">${register ? '<label>Имя<input name="customerName" maxlength="90" required placeholder="Ваше имя" autocomplete="off"></label>' : ""}<label>${register || recover ? "Электронная почта" : "Логин или электронная почта"}<input name="login" type="${register || recover ? "email" : "text"}" placeholder="${register || recover ? "name@example.ru" : "Введите логин или почту"}" autocomplete="username" autocapitalize="none" required></label>${recover ? "" : `<label>Пароль<span class="passwordField"><input required name="password" type="password" placeholder="${register ? "От 8 символов" : "Введите пароль"}" autocomplete="${register ? "new-password" : "current-password"}"><button type="button" data-eye aria-label="Показать пароль" aria-pressed="false">${icon("M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0")}</button></span></label>`}${!register && !recover ? authButton("recover", "Забыли пароль?") : ""}<button class="primary">${register ? "Создать аккаунт" : recover ? "Получить ссылку" : "Войти"}</button><output role="alert"></output></form>${register || recover ? authButton("login", "Вернуться ко входу") : '<div class="signup">Нет аккаунта? ' + authButton("register", "Зарегистрироваться") + "</div>"}`;
-  accountBox.innerHTML = `<button type="button" class="dismiss" aria-label="Закрыть окно">${icon("M5 5l14 14M19 5 5 19")}</button><img class="authLogo" src="assets/logo.svg" alt="Поколение плитки"><h2 id="accountTitle" tabindex="-1">${title}</h2>${body}`;
+    body = `<form id="accountForm" autocomplete="off">${register ? '<label>Имя<input name="customerName" maxlength="90" required placeholder="Ваше имя" autocomplete="off"></label>' : ""}<label>${register || recover ? "Электронная почта" : "Логин или электронная почта"}<input name="login" type="${register || recover ? "email" : "text"}" placeholder="${register || recover ? "name@example.ru" : "Введите логин или почту"}" autocomplete="username" autocapitalize="none" required></label>${recover ? "" : `<label>Пароль<span class="passwordField"><input required name="password" type="password" placeholder="${register ? "От 8 символов" : "Введите пароль"}" autocomplete="${register ? "new-password" : "current-password"}"><button type="button" data-eye aria-label="Показать пароль" aria-pressed="false">${icon("M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0")}</button></span></label>`}${!portfolioDemo && !register && !recover ? authButton("recover", "Забыли пароль?") : ""}<button class="primary">${register ? "Создать аккаунт" : recover ? "Получить ссылку" : "Войти"}</button><output role="alert"></output></form>${portfolioDemo ? "" : register || recover ? authButton("login", "Вернуться ко входу") : '<div class="signup">Нет аккаунта? ' + authButton("register", "Зарегистрироваться") + "</div>"}`;
+  accountBox.innerHTML = `<button type="button" class="dismiss" aria-label="Закрыть окно">${icon("M5 5l14 14M19 5 5 19")}</button><img class="authLogo" src="assets/logo.svg" alt="Поколение плитки"><h2 id="accountTitle" tabindex="-1">${title}</h2>${portfolioDemo ? `<p>${demoHint}</p>` : ""}${body}`;
   if (!accountBox.open) accountBox.showModal();
   accountBox.scrollTop = 0;
   accountBox.querySelector("h2").focus({ preventScroll: true });
@@ -55,7 +55,7 @@ function openAccount(mode = "login") {
         button.disabled = true;
         status.textContent = "";
         try {
-          const r = await fetch(register ? "/api/register" : "/api/signin", {
+          const r = await accountRequest(register ? "/api/register" : "/api/signin", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -117,7 +117,7 @@ accountBox.addEventListener("click", async (e) => {
   }
   if (b.dataset.auth) {
     if (b.dataset.auth === "logout") {
-      const r = await fetch("/api/logout", {
+      const r = await accountRequest("/api/logout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: "{}",

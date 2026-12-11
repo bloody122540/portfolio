@@ -1,8 +1,70 @@
+// The public portfolio keeps each visitor's demo catalog in their own browser.
+const portfolioDemo = location.hostname === "bloody122540.github.io" &&
+  location.pathname.startsWith("/portfolio/pokolenie-plitki/");
+const demoPrefix = "pokolenie-plitki.demo.v1.";
+const demoHint = "Демовход: test / test. Изменения сохраняются в этом браузере.";
+
+function accountRequest(path, options) {
+  if (!portfolioDemo) return fetch(path, options);
+  if (path === "/api/customer") return Promise.resolve(Response.json(null));
+  if (path === "/api/logout") {
+    sessionStorage.removeItem(demoPrefix + "session");
+    return Promise.resolve(Response.json({}));
+  }
+  const credentials = JSON.parse(options.body);
+  if (["/api/signin", "/api/login"].includes(path) &&
+      credentials.login === "test" && credentials.password === "test") {
+    sessionStorage.setItem(demoPrefix + "session", "manager");
+    return Promise.resolve(Response.json({customer: null}));
+  }
+  return Promise.resolve(Response.json({error: "Для демовхода введите test / test."}, {status: 401}));
+}
+
+function demoOffice(action, data) {
+  const loggedIn = sessionStorage.getItem(demoPrefix + "session") === "manager";
+  const read = key => JSON.parse(localStorage.getItem(demoPrefix + key) || "null");
+  const save = (key, value) => {
+    try {
+      localStorage.setItem(demoPrefix + key, JSON.stringify(value));
+    } catch {
+      throw Error("Браузер не смог сохранить изменения. Попробуйте уменьшить размер фотографий.");
+    }
+  };
+  if (action === "me") return {
+    rights: {}, structure: read("structure"),
+    who: loggedIn ? {login: "test", role: "Менеджер", permissions: ["goods", "stock", "photo"]} : null
+  };
+  const rows = read("catalog") || [];
+  if (action === "catalog") return rows;
+  if (!loggedIn) throw Error("Войдите в демоверсию кабинета.");
+  if (action === "structure") {
+    if (data.rows.some(row => /[<>&"']/.test(row.name))) throw Error("Проверьте название категории.");
+    const structure = {...data, revision: (read("structure")?.revision || 0) + 1};
+    save("structure", structure);
+    return structure;
+  }
+  if (action === "save") {
+    const byId = new Map(rows.map(row => [String(row.id), row]));
+    const edited = data.rows.map(patch => {
+      const key = String(patch.id);
+      const old = byId.get(key) || item(key);
+      const product = {pic: "#edf4f4", photos: [], attrs: {}, ...old, ...patch, id: old?.id ?? patch.id};
+      byId.set(key, product);
+      return product;
+    });
+    save("catalog", [...byId.values()]);
+    savedCatalogs.clear();
+    return edited;
+  }
+  throw Error("Это действие доступно на сервере салона.");
+}
+
 let office = {},
   section = sessionStorage.getItem("deskSection") || "Товары",
   pendingRows = [];
 const allowed = (k) => office.who?.permissions.includes(k);
 async function requestOffice(action, data) {
+  if (portfolioDemo) return demoOffice(action, data);
   const r = await fetch(
     "/api/office/" + action,
     data
@@ -25,7 +87,7 @@ async function restoreCatalog(initialHome = false) {
       const [me, rows, customer] = await Promise.all([
         requestOffice("me"),
         requestOffice("catalog"),
-        fetch("/api/customer").then((r) => r.json()),
+        accountRequest("/api/customer").then((r) => r.json()),
       ]);
       office = me;
       applyStructure(me.structure);
@@ -44,7 +106,7 @@ const staffLogin = () =>
   page(
     "Кабинет менеджера",
     office.rights
-      ? `<form class="deskForm" data-job="login"><label>Логин<input name="login" required autocomplete="username"></label><label>Пароль<input name="password" type="password" required autocomplete="current-password"></label><button class="primary">Войти</button><output role="status"></output></form>`
+      ? `<form class="deskForm" data-job="login">${portfolioDemo ? `<small>${demoHint}</small>` : ""}<label>Логин<input name="login" required autocomplete="username"></label><label>Пароль<input name="password" type="password" required autocomplete="current-password"></label><button class="primary">Войти</button><output role="status"></output></form>`
       : '<a class="primary" href="http://127.0.0.1:4886/#manager">Открыть кабинет на локальном сервере</a>',
   );
 const opts = (list) =>
@@ -104,7 +166,7 @@ document.addEventListener("submit", async (e) => {
   data.permissions = fd.getAll("permissions");
   try {
     if (job === "login") {
-      const r = await fetch("/api/login", {
+      const r = await accountRequest("/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
@@ -271,7 +333,7 @@ document.addEventListener("click", async (e) => {
     render();
   }
   if (b.hasAttribute("data-signout")) {
-    await fetch("/api/logout", {
+    await accountRequest("/api/logout", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: "{}",
