@@ -4,20 +4,26 @@ const portfolioDemo = location.hostname === "bloody122540.github.io" &&
 const demoPrefix = "pokolenie-plitki.demo.v1.";
 const demoHint = "Демовход: test / test. Изменения сохраняются в этом браузере.";
 
-function accountRequest(path, options) {
+function demoResponse(value, status = 200) {
+  return new Response(JSON.stringify(value), {
+    status, headers: {"Content-Type": "application/json"}
+  });
+}
+
+async function accountRequest(path, options) {
   if (!portfolioDemo) return fetch(path, options);
-  if (path === "/api/customer") return Promise.resolve(Response.json(null));
+  if (path === "/api/customer") return demoResponse(null);
   if (path === "/api/logout") {
     sessionStorage.removeItem(demoPrefix + "session");
-    return Promise.resolve(Response.json({}));
+    return demoResponse({});
   }
   const credentials = JSON.parse(options.body);
   if (["/api/signin", "/api/login"].includes(path) &&
       credentials.login === "test" && credentials.password === "test") {
     sessionStorage.setItem(demoPrefix + "session", "manager");
-    return Promise.resolve(Response.json({customer: null}));
+    return demoResponse({customer: null});
   }
-  return Promise.resolve(Response.json({error: "Для демовхода введите test / test."}, {status: 401}));
+  return demoResponse({error: "Для демовхода введите test / test."}, 401);
 }
 
 function demoOffice(action, data) {
