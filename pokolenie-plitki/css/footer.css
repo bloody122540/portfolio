@@ -65,3 +65,15 @@ footer .salonDetails .socials svg {width:52%;height:52%}
 @media(min-width:1151px){.projectCall h2{font-size:4.8vw}}
 @media(max-width:640px){footer.wrap small{padding-right:56px}}
 footer .salonDetails .socials :is(a,button){grid-template:100% / 100%}
+@media (prefers-reduced-motion: no-preference) {
+  footer .projectCall button {
+    transition: transform 200ms ease-out, background-color 200ms ease-out;
+  }
+  footer .projectCall button:focus-visible { transform: scale(1.1); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  footer .projectCall button:hover { transform: scale(1.1); }
+}
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  footer .projectCall button:active { transform: scale(1.1); }
+}
