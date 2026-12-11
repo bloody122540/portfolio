@@ -9,6 +9,39 @@ function readList(key) {
 function addToBasketButton(p) {
   return `<button type="button" class="basketAdd" data-basket-add="${esc(p.id)}">${bagIcon}В корзину</button>`;
 }
+function flyBasketSample(button, product) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !Element.prototype.animate) return;
+  const bag = document.querySelector(".basketLink");
+  const card = button.closest(".productTile,.detail,.quickView");
+  const picture = card?.querySelector(".frames, .viewer, .finishPreview");
+  const photo = picture?.querySelector("img");
+  const target = bag?.getBoundingClientRect();
+  const bounds = picture?.getBoundingClientRect();
+  const source = bounds && bounds.top + bounds.height / 2 > 0 &&
+    bounds.top + bounds.height / 2 < innerHeight ? bounds : button.getBoundingClientRect();
+  const x = source.left + source.width / 2, y = source.top + source.height / 2;
+  const visible = target && target.width && target.top >= 0 && target.bottom <= innerHeight;
+  const dx = visible ? target.left + target.width / 2 - x : 0;
+  const dy = visible ? target.top + target.height / 2 - y : -16;
+  const chip = document.createElement("span");
+  chip.className = "basketFlight";
+  chip.setAttribute("aria-hidden", "true");
+  const swatch = card?.querySelector('[data-tone][aria-pressed=true], [data-variant][aria-pressed=true]');
+  const image = swatch?.querySelector("img")?.currentSrc || photo?.currentSrc || slidesFor(product)[0]?.src;
+  Object.assign(chip.style, {position:"fixed",pointerEvents:"none",zIndex:"2147483647",
+    left:(x-11)+"px",top:(y-11)+"px",width:"22px",height:"22px",borderRadius:"4px",
+    background:"center / cover #c1b59f",border:"1px solid #ffffff99"});
+  if (image) chip.style.backgroundImage = "url(" + JSON.stringify(image) + ")";
+  document.querySelector(".basketFlight")?.remove();
+  document.body.append(chip);
+  if (chip.showPopover) {chip.popover="manual";chip.style.margin="0";chip.style.padding="0";chip.style.inset="auto";chip.style.left=(x-11)+"px";chip.style.top=(y-11)+"px";chip.showPopover();}
+  const animation = chip.animate([
+    {transform:"translate(0,0)",opacity:.95},
+    {transform:`translate(${dx*.5}px,${dy*.5-(visible?12:0)}px) scale(.8)`,opacity:.9},
+    {transform:`translate(${dx}px,${dy}px) scale(.35)`,opacity:0}
+  ],{duration:visible?400:200,easing:"ease-in-out"});
+  animation.onfinish = animation.oncancel = () => chip.remove();
+}
 function refreshBag() {
   const count = readList(basketKey).length;
   const bag = document.querySelector(".basketLink");
@@ -54,7 +87,7 @@ document.addEventListener("click", event => {
   localStorage.setItem(basketKey,JSON.stringify(rows));
   refreshBag();
   if (remove) render();
-  if (add) { add.textContent = "Добавлено ✓"; setTimeout(()=>{add.innerHTML=bagIcon+"В корзину"},1100); }
+  if (add) { flyBasketSample(add, item(add.dataset.basketAdd)); add.textContent = "Добавлено ✓"; setTimeout(()=>{add.innerHTML=bagIcon+"В корзину"},1100); }
 });
 document.addEventListener("change", event => {
   const field = event.target.closest("[data-basket-qty]");
