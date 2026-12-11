@@ -28,7 +28,7 @@ const card = (p) =>
           .map(([key, value]) => `<dt>${esc(key)}</dt><dd>${esc(value)}</dd>`)
           .join("")}</dl></details>`
       : ""
-  }${sampleButton(p)}</article>`;
+  }${sampleButton(p)}${addToBasketButton(p)}</article>`;
 const cards = (items) =>
   '<div class="grid">' + items.slice(0,12).map(card).join("") + '</div>' +
   (items.length>12 ? '<button class="moreProducts" type="button" data-items="'+items.slice(12).map(p=>encodeURIComponent(p.id)).join(" ")+'">Показать ещё</button>' : "");

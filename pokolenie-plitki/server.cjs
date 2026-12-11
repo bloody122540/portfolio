@@ -300,9 +300,9 @@ http
       const phone = sms.phone(room);
       if (phone && (!staff || !who.permissions.includes("sms")))
         return send(403, {});
-      if (route === "/api/send") {
+      if (route === "/api/send" || (route === "/api/basket" && !staff)) {
         const body = String(data.body || "").trim();
-        if (!body || body.length > 2000) return send(400, {});
+        if (!body || body.length > (route === "/api/basket" ? 14000 : 2000)) return send(400, {});
         if (phone && !(await sms.reply(phone, body))) return send(502, {});
         db.prepare(
           "INSERT INTO messages(room,staff,body,stamp) VALUES(?,?,?,?)",

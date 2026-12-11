@@ -1,0 +1,13 @@
+.basketLink,.basketAdd{display:inline-flex;align-items:center;justify-content:center;gap:8px;color:#005865}
+.basketLink{min-width:42px;height:44px;position:relative;text-decoration:none}
+.basketLink svg,.basketAdd svg,.basketThumb svg{width:22px;height:22px}
+.basketLink b:not(:empty){position:absolute;top:0;right:0;background:#005865;color:white;border-radius:20px;min-width:17px;text-align:center;font:600 11px/17px "Golos Text",sans-serif}
+.basketAdd{border:1px solid #aac5c8;border-radius:24px;padding:8px 18px;min-height:42px;background:#fff;margin:12px 0 4px;justify-self:start;transition:background .22s}
+.basketAdd:hover{background:#e8f1f0}
+.basketLayout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(280px,1fr);gap:clamp(20px,4vw,70px);margin:24px 0 48px}
+.basketRow{display:grid;grid-template-columns:84px minmax(0,1fr) auto;align-items:center;gap:18px;border-top:1px solid #cfdddd;padding:18px 0}
+.basketThumb{width:100%;aspect-ratio:1;display:grid;place-items:center;background:#edf3f2;border-radius:12px;overflow:hidden}.basketThumb img{width:100%;height:100%;object-fit:cover}
+.basketName{font-weight:600}.basketRow small,.basketRow label{display:block;color:#42636b;font-size:14px;margin-top:6px}.basketRow input{width:78px;border:1px solid #adc4c6;border-radius:6px;padding:6px}.basketPrice{text-align:right}.basketPrice button{display:block;margin:10px 0 0 auto;background:none;border:0;text-decoration:underline;color:#476368}
+.basketSummary{align-self:start;background:#edf4f3;padding:clamp(20px,3vw,42px);border-radius:16px}.basketSummary h2,#basketForm h2,.basketSuccess h2{margin:0 0 16px}.basketSummary p{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #cadad9;padding-bottom:12px}.basketSummary .primary{display:block;margin-top:20px}
+#basketForm,.basketSuccess{display:grid;gap:15px}.basketSuccess{padding:10px}.basketSuccess a{justify-self:start}#basketForm label{display:grid;gap:6px}#basketForm :is(input:not([type=checkbox]),textarea){width:100%;padding:11px 13px;border:1px solid #b6cccd;border-radius:8px;font:inherit}#basketForm .basketConsent{display:flex;align-items:center;font-size:14px}.basketConsent input{width:18px;height:18px}.basketInquiry{padding:16px;border-bottom:1px solid #c9dada}.basketInquiry summary{cursor:pointer}
+@media(max-width:760px){header .bar.wrap:has(.basketLink){grid-template-columns:auto minmax(0,1fr) 36px 36px 36px;grid-template-areas:"logo logo bag account burger" "catalog search search search search"}.basketLink{grid-area:bag;min-width:36px}.basketLayout{grid-template-columns:1fr}.basketRow{grid-template-columns:58px minmax(0,1fr);gap:12px}.basketPrice{grid-column:2;display:flex;align-items:center;text-align:left}.basketPrice button{margin:0 0 0 auto}}

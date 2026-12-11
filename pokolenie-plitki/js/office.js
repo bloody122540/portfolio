@@ -136,6 +136,7 @@ function manager() {
     "Товары",
     allowed("goods") && "Категории и фильтры",
     allowed("chat") && "Сообщения",
+    portfolioDemo && "Заявки",
     "Роли и права",
     "Выгрузка",
     allowed("files") && "Обмен файлами",
@@ -145,6 +146,7 @@ function manager() {
   if (!tabs.includes(section)) section = tabs[0];
   let body = "";
   if (section === "Категории и фильтры") body = structureEditor();
+  if (section === "Заявки") body = demoInquiries();
   if (section === "Товары") body = inventory();
   if (section === "Сообщения")
     body =

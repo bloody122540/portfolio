@@ -28,7 +28,7 @@ const pages = {
 function product(p) {
   return page(
     p.name,
-    `<div class="detail">${gallery(p)}<div>${allowed("goods") ? link("edit/" + p.id, "Изменить товар") : ""}<p class="description">${esc(p.description || "")}</p><div class="eyebrow">${brandLink(p.brand)} · ${categories[p.cat]}</div><h2>${money(p)}</h2>${stockLabel(p)}<p>${p.sample ? "Образец в шоуруме" : "Уточните наличие образца"}</p>${p.cat === 5 ? sampleGuide(p) : formButton("Уточнить у менеджера", p.id)}<p></p><small>Цена и наличие для примера. ${!p.attrs.Артикул ? "Демонстрационная позиция." : ""}</small>${Object.entries(
+    `<div class="detail">${gallery(p)}<div>${allowed("goods") ? link("edit/" + p.id, "Изменить товар") : ""}<p class="description">${esc(p.description || "")}</p><div class="eyebrow">${brandLink(p.brand)} · ${categories[p.cat]}</div><h2>${money(p)}</h2>${stockLabel(p)}${addToBasketButton(p)}<p>${p.sample ? "Образец в шоуруме" : "Уточните наличие образца"}</p>${p.cat === 5 ? sampleGuide(p) : formButton("Уточнить у менеджера", p.id)}<p></p><small>Цена и наличие для примера. ${!p.attrs.Артикул ? "Демонстрационная позиция." : ""}</small>${Object.entries(
       fields(p),
     )
       .filter(([k, v]) => v && k !== "Образец")
@@ -60,7 +60,8 @@ function render() {
   id = decodeURIComponent(id);
   letter = "";
   search.value = new URLSearchParams(query).get("q") || "";
-  if (route === "questions") main.innerHTML = faq();
+  if (route === "basket") main.innerHTML = basketPage();
+  else if (route === "questions") main.innerHTML = faq();
   else if (route === "manager") main.innerHTML = manager();
   else if (route === "edit") {
     main.innerHTML = !office.who?staffLogin():allowed("goods")||id&&(allowed("photo")||allowed("stock"))?editor(id):page("Нет доступа",link("manager","В кабинет"));
