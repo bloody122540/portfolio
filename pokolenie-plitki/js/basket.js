@@ -15,16 +15,30 @@ function flyBasketSample(button, product) {
   const card = button.closest(".productTile,.detail,.quickView");
   const picture = card?.querySelector(".frames, .viewer, .finishPreview");
   const photo = picture?.querySelector("img");
-  const target = bag?.getBoundingClientRect();
+  if (!bag) return;
+  document.querySelector(".basketFlightTarget")?.remove();
+  let target = bag.getBoundingClientRect();
+  let floatingBag;
+  if (target.top < 0 || target.bottom > innerHeight || button.closest("dialog[open]")) {
+    floatingBag = document.createElement("span");
+    floatingBag.className = "basketFlightTarget";
+    floatingBag.setAttribute("aria-hidden", "true");
+    floatingBag.innerHTML = bagIcon;
+    floatingBag.style.cssText = "position:fixed;inset:14px 16px auto auto;margin:0;padding:8px;box-sizing:border-box;width:44px;height:44px;border:0;border-radius:50%;background:white;color:#005865;box-shadow:0 2px 9px #00252d24;pointer-events:none;z-index:2147483646";
+    document.body.append(floatingBag);
+    if (floatingBag.showPopover) { floatingBag.popover = "manual"; floatingBag.showPopover(); }
+    target = floatingBag.getBoundingClientRect();
+    setTimeout(() => floatingBag.remove(), 480);
+  }
   const bounds = picture?.getBoundingClientRect();
   const source = bounds && bounds.top + bounds.height / 2 > 0 &&
     bounds.top + bounds.height / 2 < innerHeight ? bounds : button.getBoundingClientRect();
-  const x = source.left + source.width / 2, y = source.top + source.height / 2;
-  const visible = target && target.width && target.top >= 0 && target.bottom <= innerHeight;
+  const x = source.left + source.width / 2;
+  const y = Math.max(source.top + source.height / 2, target.bottom + 35);
   const width = Math.min(108, innerWidth * .24);
   const height = width * .76;
-  const dx = visible ? target.left + target.width / 2 - x : 0;
-  const dy = visible ? target.top + target.height / 2 - y : -22;
+  const dx = target.left + target.width / 2 - x;
+  const dy = target.top + target.height / 2 - y;
   const chip = document.createElement("span");
   chip.className = "basketFlight";
   chip.setAttribute("aria-hidden", "true");
@@ -48,11 +62,12 @@ function flyBasketSample(button, product) {
   // Ease continuously into the bag, keeping the card visible until the final frames.
   const frames = Array.from({length:13}, (_,index) => {
     const t = index / 12;
-    const rise = visible ? 12 * Math.sin(Math.PI * t) : 0;
-    return {transform:`translate3d(${dx*t}px,${dy*t-rise}px,0) scale(${1-.97*t})`,
+    const rise = Math.min(20, -dy / 5) * Math.sin(Math.PI * t);
+    const fold = Math.max(0, (t - .62) / .38);
+    return {transform:`translate3d(${dx*t}px,${dy*t-rise}px,0) scale(${1-.94*fold})`,
       opacity:Math.min(1,(1-t)*6)};
   });
-  const animation = chip.animate(frames,{duration:visible ? 300 : 260,easing:"cubic-bezier(.36,.08,.28,1)",fill:"both"});
+  const animation = chip.animate(frames,{duration:300,easing:"cubic-bezier(.36,.08,.28,1)",fill:"both"});
   animation.onfinish = animation.oncancel = () => chip.remove();
 }
 function refreshBag() {
