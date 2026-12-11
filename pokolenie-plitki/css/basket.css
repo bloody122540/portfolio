@@ -1,6 +1,7 @@
 .basketLink,.basketAdd{display:inline-flex;align-items:center;justify-content:center;gap:8px;color:#005865}
 .basketLink{min-width:42px;height:44px;position:relative;text-decoration:none}
-.basketLink svg,.basketAdd svg,.basketThumb svg{width:22px;height:22px}
+.bar .basketLink svg{width:32px;height:32px;flex-shrink:0}
+.basketAdd svg,.basketThumb svg{width:22px;height:22px}
 .basketLink b:not(:empty){position:absolute;top:0;right:0;background:#005865;color:white;border-radius:20px;min-width:17px;text-align:center;font:600 11px/17px "Golos Text",sans-serif}
 .basketAdd{border:1px solid #aac5c8;border-radius:24px;padding:8px 18px;min-height:42px;background:#fff;margin:12px 0 4px;justify-self:start;transition:background .22s}
 .basketAdd:hover{background:#e8f1f0}
