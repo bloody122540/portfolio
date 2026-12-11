@@ -12,3 +12,11 @@
 .basketSummary{align-self:start;background:#edf4f3;padding:clamp(20px,3vw,42px);border-radius:16px}.basketSummary h2,#basketForm h2,.basketSuccess h2{margin:0 0 16px}.basketSummary p{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #cadad9;padding-bottom:12px}.basketSummary .primary{display:block;margin-top:20px}
 #basketForm,.basketSuccess{display:grid;gap:15px}.basketSuccess{padding:10px}.basketSuccess a{justify-self:start}#basketForm label{display:grid;gap:6px}#basketForm :is(input:not([type=checkbox]),textarea){width:100%;padding:11px 13px;border:1px solid #b6cccd;border-radius:8px;font:inherit}#basketForm .basketConsent{display:flex;align-items:center;font-size:14px}.basketConsent input{width:18px;height:18px}.basketInquiry{padding:16px;border-bottom:1px solid #c9dada}.basketInquiry summary{cursor:pointer}
 @media(max-width:760px){header .bar.wrap:has(.basketLink){grid-template-columns:auto minmax(0,1fr) 36px 36px 36px;grid-template-areas:"logo logo bag account burger" "catalog search search search search"}.basketLink{grid-area:bag;min-width:36px}.basketLayout{grid-template-columns:1fr}.basketRow{grid-template-columns:58px minmax(0,1fr);gap:12px}.basketPrice{grid-column:2;display:flex;align-items:center;text-align:left}.basketPrice button{margin:0 0 0 auto}}
+header .bar [data-account] { min-width:44px; min-height:44px; }
+header .bar [data-account] svg { width:32px; height:32px; flex:none; }
+@media(min-width:1021px) {
+  header .bar .account:not(.staffSwitch) { font-size:clamp(19px,1.35vw,22px); font-weight:550; }
+}
+@media(max-width:760px) {
+  header .bar.wrap:has(.basketLink) { grid-template-columns:auto minmax(0,1fr) 36px 44px 36px; }
+}
