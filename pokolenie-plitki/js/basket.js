@@ -21,25 +21,38 @@ function flyBasketSample(button, product) {
     bounds.top + bounds.height / 2 < innerHeight ? bounds : button.getBoundingClientRect();
   const x = source.left + source.width / 2, y = source.top + source.height / 2;
   const visible = target && target.width && target.top >= 0 && target.bottom <= innerHeight;
+  const width = Math.min(108, innerWidth * .24);
+  const height = width * .76;
   const dx = visible ? target.left + target.width / 2 - x : 0;
-  const dy = visible ? target.top + target.height / 2 - y : -16;
+  const dy = visible ? target.top + target.height / 2 - y : -22;
   const chip = document.createElement("span");
   chip.className = "basketFlight";
   chip.setAttribute("aria-hidden", "true");
   const swatch = card?.querySelector('[data-tone][aria-pressed=true], [data-variant][aria-pressed=true]');
   const image = swatch?.querySelector("img")?.currentSrc || photo?.currentSrc || slidesFor(product)[0]?.src;
-  Object.assign(chip.style, {position:"fixed",pointerEvents:"none",zIndex:"2147483647",
-    left:(x-11)+"px",top:(y-11)+"px",width:"22px",height:"22px",borderRadius:"4px",
-    background:"center / cover #c1b59f",border:"1px solid #ffffff99"});
-  if (image) chip.style.backgroundImage = "url(" + JSON.stringify(image) + ")";
+  Object.assign(chip.style, {position:"fixed", inset:"auto", left:(x-width/2)+"px",
+    top:(y-height/2)+"px", width:width+"px", height:height+"px", pointerEvents:"none",
+    boxSizing:"border-box", margin:"0", padding:"3px", border:"0", borderRadius:"7px",
+    zIndex:"2147483647", display:"grid", gridTemplateRows:"1fr auto", gap:"3px",
+    overflow:"hidden", background:"#fff", color:"#003641", boxShadow:"0 2px 9px #00252d24"});
+  const cover = document.createElement("span");
+  cover.style.cssText = "border-radius:4px;background:center/cover #c1b59f";
+  if (image) cover.style.backgroundImage = "url(" + JSON.stringify(image) + ")";
+  const caption = document.createElement("span");
+  caption.style.cssText = "font:600 10px/13px 'Golos Text',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left";
+  caption.textContent = product.name;
+  chip.append(cover, caption);
   document.querySelector(".basketFlight")?.remove();
   document.body.append(chip);
-  if (chip.showPopover) {chip.popover="manual";chip.style.margin="0";chip.style.padding="0";chip.style.inset="auto";chip.style.left=(x-11)+"px";chip.style.top=(y-11)+"px";chip.showPopover();}
-  const animation = chip.animate([
-    {transform:"translate(0,0)",opacity:.95},
-    {transform:`translate(${dx*.5}px,${dy*.5-(visible?12:0)}px) scale(.8)`,opacity:.9},
-    {transform:`translate(${dx}px,${dy}px) scale(.35)`,opacity:0}
-  ],{duration:visible?400:200,easing:"ease-in-out"});
+  if (chip.showPopover) {chip.popover = "manual";chip.showPopover();}
+  // Ease continuously into the bag, keeping the card visible until the final frames.
+  const frames = Array.from({length:13}, (_,index) => {
+    const t = index / 12;
+    const rise = visible ? 12 * Math.sin(Math.PI * t) : 0;
+    return {transform:`translate3d(${dx*t}px,${dy*t-rise}px,0) scale(${1-.97*t})`,
+      opacity:Math.min(1,(1-t)*6)};
+  });
+  const animation = chip.animate(frames,{duration:visible ? 300 : 260,easing:"cubic-bezier(.36,.08,.28,1)",fill:"both"});
   animation.onfinish = animation.oncancel = () => chip.remove();
 }
 function refreshBag() {
