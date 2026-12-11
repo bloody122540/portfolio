@@ -20,3 +20,24 @@ header .bar [data-account] svg { width:32px; height:32px; flex:none; }
 @media(max-width:760px) {
   header .bar.wrap:has(.basketLink) { grid-template-columns:auto minmax(0,1fr) 36px 44px 36px; }
 }
+
+@supports (grid-template-rows: subgrid) {
+  .grid:has(> .productTile) { row-gap: 0; }
+  .grid > .productTile,
+  #results .grid > .productTile:has(.materialSpecs) {
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    align-self: stretch;
+    min-width: 0;
+    row-gap: 0;
+    margin-bottom: clamp(32px, 3.5vw, 56px);
+  }
+  .grid > .productTile > :first-child { grid-row: 1; }
+  .grid > .productTile > a { grid-row: 2; align-self: end; }
+  .grid > .productTile > details { grid-row: 3; }
+  .grid > .productTile > .orderSample { grid-row: 4; }
+  .grid > .productTile > .basketAdd { grid-row: 5; align-self: end; }
+  .grid > .productTile > .tilePreview { display: flex; flex-direction: column; }
+  .grid > .productTile > .tilePreview > small:last-child { margin-top: auto; }
+}

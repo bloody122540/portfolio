@@ -16,23 +16,21 @@ function flyBasketSample(button, product) {
   const picture = card?.querySelector(".frames, .viewer, .finishPreview");
   const photo = picture?.querySelector("img");
   if (!bag) return;
-  document.querySelector(".basketFlightTarget")?.remove();
-  let target = bag.getBoundingClientRect();
-  let floatingBag;
-  if (target.top < 0 || target.bottom > innerHeight || button.closest("dialog[open]")) {
-    floatingBag = document.createElement("span");
-    floatingBag.className = "basketFlightTarget";
-    floatingBag.setAttribute("aria-hidden", "true");
-    floatingBag.innerHTML = bagIcon;
-    floatingBag.style.cssText = "position:fixed;inset:14px 16px auto auto;margin:0;padding:8px;box-sizing:border-box;width:44px;height:44px;border:0;border-radius:50%;background:white;color:#005865;box-shadow:0 2px 9px #00252d24;pointer-events:none;z-index:2147483646";
-    document.body.append(floatingBag);
-    if (floatingBag.showPopover) { floatingBag.popover = "manual"; floatingBag.showPopover(); }
-    target = floatingBag.getBoundingClientRect();
-    setTimeout(() => floatingBag.remove(), 480);
-  }
-  const bounds = picture?.getBoundingClientRect();
+  // Expose the actual header before the sample arrives at its resting position.
+  const header = bag.closest("header");
+  const modal = button.closest("dialog[open]");
+  const buttonBounds = button.getBoundingClientRect();
+  const boundsBeforeClose = picture?.getBoundingClientRect();
+  if (modal) modal.close();
+  header.classList.remove("isRetracted");
+  const iconBounds = bag.querySelector("svg").getBoundingClientRect();
+  const headerTop = header.getBoundingClientRect().top;
+  const target = {left:iconBounds.left, top:iconBounds.top - Math.min(0, headerTop),
+    width:iconBounds.width, height:iconBounds.height};
+  target.bottom = target.top + target.height;
+  const bounds = boundsBeforeClose;
   const source = bounds && bounds.top + bounds.height / 2 > 0 &&
-    bounds.top + bounds.height / 2 < innerHeight ? bounds : button.getBoundingClientRect();
+    bounds.top + bounds.height / 2 < innerHeight ? bounds : buttonBounds;
   const x = source.left + source.width / 2;
   const y = Math.max(source.top + source.height / 2, target.bottom + 35);
   const width = Math.min(108, innerWidth * .24);
