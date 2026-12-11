@@ -41,3 +41,37 @@ header .bar [data-account] svg { width:32px; height:32px; flex:none; }
   .grid > .productTile > .tilePreview { display: flex; flex-direction: column; }
   .grid > .productTile > .tilePreview > small:last-child { margin-top: auto; }
 }
+/* Catalogue density is controlled by the view switch and the available screen width. */
+.layout #results { --catalog-columns: 2; min-width: 0; }
+.layout #results.compact { --catalog-columns: 3; }
+.layout #results:is(.compact, :not(.compact)) .grid:has(> .productTile) {
+  grid-template-columns: repeat(var(--catalog-columns), minmax(0, 1fr));
+  max-width: none;
+  column-gap: clamp(16px, 2vw, 32px);
+  row-gap: 0;
+}
+.layout #results .grid > .productTile,
+.layout #results:not(.compact) .grid > .productTile:only-child {
+  grid-column: auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  align-items: stretch;
+  max-width: none;
+  row-gap: 0;
+}
+.layout #results .grid > .productTile > :first-child { grid-row: 1; grid-column: 1; }
+.layout #results .productTile :is(.finishPreview,.viewer),
+.layout #results:not(.compact) .productTile:has(.materialSpecs) .viewer {
+  float: none; width: 100%; max-width: none; margin-inline: 0;
+}
+.layout #results .productTile .frames { aspect-ratio: 1; }
+.layout #results .productTile .frames > .frame { height: 100%; aspect-ratio: auto; }
+.grid > .productTile > .basketAdd {
+  min-height: 44px;
+  min-width: 144px;
+  justify-self: start;
+  align-self: end;
+  margin: 12px 0 0;
+}
+@media (max-width: 1100px) { .layout #results.compact { --catalog-columns: 2; } }
+@media (max-width: 700px) { .layout #results, .layout #results.compact { --catalog-columns: 1; } }
