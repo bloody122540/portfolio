@@ -757,3 +757,22 @@ main {
     overflow-wrap: anywhere;
   }
 }
+/* A consistent, touch-friendly checkbox across customer and manager forms. */
+input[type="checkbox"] {
+  min-width: 24px;
+  min-height: 24px;
+  flex-shrink: 0;
+  vertical-align: middle;
+  accent-color: #005967;
+  cursor: pointer;
+}
+form .requestConsent, #basketForm .basketConsent {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  min-height: 36px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.requestConsent input, .basketConsent input { margin: 0; }
