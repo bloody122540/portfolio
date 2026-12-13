@@ -4,17 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#100d0b">
-  <title>Антон Власов · Дизайн и разработка сайтов</title>
+  <title>Кузница Антона · Дизайн и разработка сайтов</title>
   <meta name="description" content="Портфолио Антона Власова. Дизайн и разработка сайтов на WordPress и Tilda, интерактивные каталоги, интернет-магазины и веб-сервисы. Примеры работ и цены.">
   <meta property="og:title" content="Антон Власов · Кую сайты вручную">
   <meta property="og:description" content="Дизайн и разработка сайтов. Посмотрите работы и узнайте стоимость своего проекта.">
-  <meta property="og:image" content="https://bloody122540.github.io/portfolio/forge/master.webp">
+  <meta property="og:image" content="https://bloody122540.github.io/portfolio/forge/anton.webp">
   <link rel="canonical" href="https://bloody122540.github.io/portfolio/business-card/">
-  <link rel="icon" href="../forge/crest.webp">
-  <link rel="preload" href="../forge/master.webp?v=2" as="image" fetchpriority="high">
+  <link rel="icon" href="../forge/sickle.webp">
+  <link rel="preload" href="../forge/anton.webp" as="image" fetchpriority="high">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="../forge/fonts/playfairdisplay-cyrillic.woff2">
-  <link rel="stylesheet" href="../forge/site.css?v=2">
-  <script defer src="../forge/smith.js?v=2"></script>
+  <link rel="stylesheet" href="../forge/site.css?v=3">
+  <script defer src="../forge/vendor/gsap.min.js"></script>
+  <script defer src="../forge/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="../forge/smith.js?v=3"></script>
 </head>
 <body>
   <main>
@@ -22,23 +24,23 @@
       <section class="hero" aria-label="Портфолио Антона Власова">
         <div class="scene" aria-hidden="true">
           <div class="frame">
-            <img id="master" src="../forge/master.webp?v=2" width="1672" height="941" alt="" fetchpriority="high">
-            <video id="strike" width="1672" height="942" muted playsinline disablepictureinpicture preload="none" aria-hidden="true"></video>
-            <canvas id="embers" width="1100" height="680"></canvas>
+            <img id="master" src="../forge/anton.webp" width="1672" height="941" alt="" fetchpriority="high">
+            <canvas id="press" width="420" height="580"></canvas>
+            <canvas id="embers" width="900" height="650"></canvas>
           </div>
         </div>
         <header>
-          <a class="brand" href="#workshop"><img src="../forge/crest.webp" width="72" height="72" alt="">Антон Власов</a>
+          <a class="brand" href="#workshop"><img src="../forge/sickle.webp" width="72" height="72" alt="">Кузница Антона</a>
           <nav aria-label="Навигация">
             <a href="#works"><span>Все </span>работы</a>
-            <a href="#workshop">Кузница</a>
+            <a href="#workshop">Обо мне</a>
             <a href="#prices">Цены</a>
             <a href="#contact">Связаться</a>
           </nav>
         </header>
         <div class="intro">
-          <h1>Кую сайты<br>вручную<span>.</span></h1>
-          <p>Дизайн и разработка.</p>
+          <h1>Кую сайты <br>вручную<span>.</span></h1>
+          <p>Антон Власов<span>·</span>Дизайн и разработка</p>
         </div>
         <div class="showcase" aria-live="polite" aria-atomic="true">
           <a class="current" href="../hazze/" target="_blank" rel="noopener">
@@ -50,6 +52,7 @@
             </span>
           </a>
         </div>
+        <div class="pick" role="group" aria-label="Выбрать проект"></div>
         <div class="controls">
           <button type="button" class="action prev" hidden>Назад</button>
           <button type="button" class="action next" hidden>Следующая работа</button>
@@ -62,9 +65,9 @@
         <div class="coal-light" aria-hidden="true"></div>
       </div>
       <div class="story">
-        <img class="seal" loading="lazy" src="../forge/stamp.webp" width="128" height="128" alt="">
-        <h2 id="workshop-title">Кузница <br>Власова<span>.</span></h2>
-        <p>Я Антон. Сам веду проект от первого эскиза до запуска. Показываю, как меняется сайт на каждом этапе, и остаюсь на связи после сдачи.</p>
+        <img class="seal" loading="lazy" src="../forge/av.webp" width="128" height="128" alt="">
+        <h2 id="workshop-title">Кузница <br>Антона<span>.</span></h2>
+        <p>Я Антон Власов. Сам рисую макеты и пишу код. Показываю первую страницу в деле, пока ещё легко поменять детали. После запуска остаюсь на связи.</p>
         <a class="action" href="#works">Смотреть работы</a>
       </div>
     </section>
@@ -77,50 +80,78 @@
         <li>
           <a href="../hazze/" target="_blank" rel="noopener">
             <div class="shot"><img loading="lazy" decoding="async" src="../forge/work/hazze.webp" width="1088" height="612" alt="Главная страница проекта Hazze"></div>
-            <div class="info"><span class="no">01</span><h3>Hazze</h3><span class="status">Студия моды</span></div>
-            <p>Перенёс с WordPress 22 страницы, включая портфолио, услуги и блог. Адаптировал их для телефонов.</p>
+            <div class="details">
+              <div class="info"><span class="no">01</span><span class="status">Студия моды</span></div>
+              <h3>Hazze</h3>
+              <p>Перенёс с WordPress 22 страницы, включая портфолио, услуги и блог. Адаптировал их для телефонов.</p>
+              <span class="action">Открыть сайт</span>
+            </div>
           </a>
         </li>
         <li>
           <a href="../pokolenie-plitki/" target="_blank" rel="noopener">
             <div class="shot"><img loading="lazy" decoding="async" src="../forge/work/pokolenie-plitki.webp" width="1088" height="612" alt="Главная страница проекта Поколение плитки"></div>
-            <div class="info"><span class="no">02</span><h3>Поколение плитки</h3><span class="status">В разработке</span></div>
-            <p>Собрал витрину салона. Можно подобрать оттенок и посмотреть, как материал выглядит в интерьере.</p>
+            <div class="details">
+              <div class="info"><span class="no">02</span><span class="status">В разработке</span></div>
+              <h3>Поколение плитки</h3>
+              <p>Собрал витрину салона. Можно подобрать оттенок и посмотреть, как материал выглядит в интерьере.</p>
+              <span class="action">Открыть сайт</span>
+            </div>
           </a>
         </li>
         <li>
           <a href="../fm/" target="_blank" rel="noopener">
             <div class="shot"><img loading="lazy" decoding="async" src="../forge/work/fm.webp" width="1088" height="612" alt="Главная страница проекта ФМ"></div>
-            <div class="info"><span class="no">03</span><h3>ФМ</h3><span class="status">Демо</span></div>
-            <p>Сделал каталог автопарка с фильтрами и карточками машин. Для водителей и арендаторов собрал отдельные разделы.</p>
+            <div class="details">
+              <div class="info"><span class="no">03</span><span class="status">Демо</span></div>
+              <h3>ФМ</h3>
+              <p>Сделал каталог автопарка с фильтрами и карточками машин. Для водителей и арендаторов собрал отдельные разделы.</p>
+              <span class="action">Открыть сайт</span>
+            </div>
           </a>
         </li>
         <li>
           <a href="../baranov/" target="_blank" rel="noopener">
             <div class="shot"><img loading="lazy" decoding="async" src="../forge/work/baranov.webp" width="1088" height="612" alt="Главная страница проекта Виктор Баранов"></div>
-            <div class="info"><span class="no">04</span><h3>Виктор Баранов</h3><span class="status">Демо</span></div>
-            <p>Разделил услуги арбитражного управляющего по задачам клиентов. Оформил судебную практику и документы.</p>
+            <div class="details">
+              <div class="info"><span class="no">04</span><span class="status">Демо</span></div>
+              <h3>Виктор Баранов</h3>
+              <p>Разделил услуги арбитражного управляющего по задачам клиентов. Оформил судебную практику и документы.</p>
+              <span class="action">Открыть сайт</span>
+            </div>
           </a>
         </li>
         <li>
           <a href="../nike-air-mag/" target="_blank" rel="noopener">
             <div class="shot"><img loading="lazy" decoding="async" src="../forge/work/nike-air-mag.webp" width="1088" height="612" alt="Главная страница проекта Nike Air Mag"></div>
-            <div class="info"><span class="no">05</span><h3>Nike Air Mag</h3><span class="status">Промостраница</span></div>
-            <p>Собрал страницу одной модели. Добавил галерею, видеообзор, выбор размера и форму заказа.</p>
+            <div class="details">
+              <div class="info"><span class="no">05</span><span class="status">Промостраница</span></div>
+              <h3>Nike Air Mag</h3>
+              <p>Собрал страницу одной модели. Добавил галерею, видеообзор, выбор размера и форму заказа.</p>
+              <span class="action">Открыть сайт</span>
+            </div>
           </a>
         </li>
         <li>
           <a href="../fit-studio/" target="_blank" rel="noopener">
             <div class="shot"><img loading="lazy" decoding="async" src="../forge/work/fit-studio.webp" width="1088" height="612" alt="Главная страница проекта Fit Studio"></div>
-            <div class="info"><span class="no">06</span><h3>Fit Studio</h3><span class="status">Фитнес-клуб</span></div>
-            <p>Сверстал главную и статью. Добавил видеоэкскурсию по залу и раскрывающиеся ответы на вопросы.</p>
+            <div class="details">
+              <div class="info"><span class="no">06</span><span class="status">Фитнес-клуб</span></div>
+              <h3>Fit Studio</h3>
+              <p>Сверстал главную и статью. Добавил видеоэкскурсию по залу и раскрывающиеся ответы на вопросы.</p>
+              <span class="action">Открыть сайт</span>
+            </div>
           </a>
         </li>
         <li>
           <a href="../leader-classic/" target="_blank" rel="noopener">
             <div class="shot"><img loading="lazy" decoding="async" src="../forge/work/leader-classic.webp" width="1088" height="612" alt="Главная страница проекта Leader Classic"></div>
-            <div class="info"><span class="no">07</span><h3>Leader Classic</h3><span class="status">Лендинг</span></div>
-            <p>Адаптировал страницу под разные экраны, настроил анимации и интерактивные элементы.</p>
+            <div class="details">
+              <div class="info"><span class="no">07</span><span class="status">Лендинг</span></div>
+              <h3>Leader Classic</h3>
+              <p>Адаптировал страницу под разные экраны, настроил анимации и интерактивные элементы.</p>
+              <span class="action">Открыть сайт</span>
+            </div>
           </a>
         </li>
       </ol>
@@ -196,7 +227,7 @@
     </section>
   </main>
   <footer class="page" id="contact">
-    <img class="stamp" src="../forge/crest.webp" alt="" width="130" height="130" loading="lazy">
+    <img class="stamp" src="../forge/av.webp" alt="" width="130" height="130" loading="lazy">
     <h2>Обсудим проект<span>?</span></h2>
     <p>Напишите в Telegram, какой сайт нужен и когда планируете запуск.</p>
     <a class="message action" href="https://t.me/EasyStylee" target="_blank" rel="noopener">@EasyStylee</a>

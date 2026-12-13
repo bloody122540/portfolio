@@ -20,15 +20,15 @@
       </p>
       <code>HTML5</code> <code>CSS3</code> <code>JavaScript</code> <code>WordPress</code>
     </td>
-    <!-- 2. Кузница Власова -->
+    <!-- 2. Кузница Антона -->
     <td width="50%" valign="top" align="center">
-      <h3>Кузница Власова</h3>
-      <p>Интерактивное портфолио Антона Власова. Удар молота меняет проект при прокрутке. Семейная мастерская, семь сайтов, услуги и цены.</p>
+      <h3>Кузница Антона</h3>
+      <p>Интерактивное портфолио Антона Власова. Семь работ в кузнице Антона. Удар рычажного молота меняет проект. Мастерская, услуги и цены.</p>
       <p>
         <a href="https://bloody122540.github.io/portfolio/business-card/">🌐 Посмотреть вживую</a> <br>
         <a href="https://github.com/bloody122540/portfolio/tree/main/business-card">💻 Исходный код</a>
       </p>
-      <code>HTML5</code> <code>CSS3</code> <code>JavaScript</code> <code>Blender</code> <code>Canvas</code>
+      <code>HTML5</code> <code>CSS3</code> <code>JavaScript</code> <code>Blender</code> <code>Canvas</code> <code>GSAP</code>
     </td>
   </tr>
   <tr>
