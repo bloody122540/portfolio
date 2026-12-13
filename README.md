@@ -2,6 +2,8 @@
 
 # 👨‍💻 Мое Портфолио
 
+[Антон Власов · Интерактивное портфолио](https://bloody122540.github.io/portfolio/) · [Цены](https://bloody122540.github.io/portfolio/#prices) · [Связаться](https://bloody122540.github.io/portfolio/#contact)
+
 ---
 
 ## 🚀 Проекты
