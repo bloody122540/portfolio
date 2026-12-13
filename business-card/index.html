@@ -13,10 +13,11 @@
   <link rel="icon" href="../forge/sickle.webp">
   <link rel="preload" href="../forge/anton.webp" as="image" fetchpriority="high">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="../forge/fonts/playfairdisplay-cyrillic.woff2">
-  <link rel="stylesheet" href="../forge/site.css?v=3">
+  <link rel="stylesheet" href="../forge/site.css?v=4">
   <script defer src="../forge/vendor/gsap.min.js"></script>
   <script defer src="../forge/vendor/ScrollTrigger.min.js"></script>
-  <script defer src="../forge/smith.js?v=3"></script>
+  <script defer src="../forge/smith.js?v=4"></script>
+  <script defer src="../forge/seal.js?v=4"></script>
 </head>
 <body>
   <main>
@@ -31,16 +32,17 @@
         </div>
         <header>
           <a class="brand" href="#workshop"><img src="../forge/sickle.webp" width="72" height="72" alt="">Кузница Антона</a>
-          <nav aria-label="Навигация">
-            <a href="#works"><span>Все </span>работы</a>
+          <nav id="navigation" aria-label="Навигация">
+            <a href="#works">Все работы</a>
             <a href="#workshop">Обо мне</a>
             <a href="#prices">Цены</a>
-            <a href="#contact">Связаться</a>
           </nav>
+          <a href="#contact" class="discuss" aria-label="Обсудить проект"><span>Обсудить<span> проект</span></span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+          <button class="toggle" type="button" aria-expanded="false" aria-label="Меню" aria-controls="navigation"><i></i><i></i></button>
         </header>
         <div class="intro">
-          <h1>Кую сайты <br>вручную<span>.</span></h1>
-          <p>Антон Власов<span>·</span>Дизайн и разработка</p>
+          <h1>Кую сайты<br> <em>вручную</em><span>.</span></h1>
+          <p>Антон Власов<span></span>Дизайн и разработка</p>
         </div>
         <div class="showcase" aria-live="polite" aria-atomic="true">
           <a class="current" href="../hazze/" target="_blank" rel="noopener">
@@ -52,23 +54,32 @@
             </span>
           </a>
         </div>
-        <div class="pick" role="group" aria-label="Выбрать проект"></div>
         <div class="controls">
-          <button type="button" class="action prev" hidden>Назад</button>
-          <button type="button" class="action next" hidden>Следующая работа</button>
+          <button type="button" class="prev" hidden aria-label="Предыдущая работа"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+          <div class="pick" role="group" aria-label="Выбрать проект"></div>
+          <button type="button" class="next" hidden aria-label="Следующая работа"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
         </div>
+        <button class="hint" type="button" hidden>Листайте работы <span></span></button>
       </section>
     </div>
     <section id="workshop" aria-labelledby="workshop-title">
-      <div class="homestead">
-        <img src="../forge/family.webp" width="1672" height="941" loading="lazy" decoding="async" alt="Молодой кузнец и его семья работают над подковой у деревянного дома">
-        <div class="coal-light" aria-hidden="true"></div>
-      </div>
-      <div class="story">
-        <img class="seal" loading="lazy" src="../forge/av.webp" width="128" height="128" alt="">
-        <h2 id="workshop-title">Кузница <br>Антона<span>.</span></h2>
-        <p>Я Антон Власов. Сам рисую макеты и пишу код. Показываю первую страницу в деле, пока ещё легко поменять детали. После запуска остаюсь на связи.</p>
-        <a class="action" href="#works">Смотреть работы</a>
+      <div class="bench">
+        <div class="story">
+          <div class="signature">Антон Власов</div>
+          <h2 id="workshop-title">Кузница<br> <em>Антона</em><span>.</span></h2>
+          <p>Сам рисую макеты и пишу код. Первую страницу показываю в браузере, пока легко поменять детали. После запуска остаюсь на связи.</p>
+          <a class="action" href="#works">Смотреть работы</a>
+        </div>
+        <div class="medal">
+          <button class="turn" type="button" aria-label="Печать AV с семейным рельефом на обороте" aria-pressed="false">
+            <span class="coin">
+              <img src="../forge/obverse.webp" width="920" height="920" loading="lazy" alt="Медная печать с монограммой AV" decoding="async">
+              <img src="../forge/reverse.webp" width="920" height="920" loading="lazy" alt="Семья в кузнице у деревянного дома" decoding="async">
+            </span>
+            <canvas width="920" height="920" aria-hidden="true"></canvas>
+          </button>
+          <button class="flip" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5 2 9l4 4M2 9h12a5 5 0 0 1 0 10H9m11-8 2-2-2-2"/></svg> Перевернуть печать</button>
+        </div>
       </div>
     </section>
     <section class="works page" id="works">
@@ -227,7 +238,7 @@
     </section>
   </main>
   <footer class="page" id="contact">
-    <img class="stamp" src="../forge/av.webp" alt="" width="130" height="130" loading="lazy">
+    <img class="stamp" src="../forge/obverse.webp" alt="" width="130" height="130" loading="lazy">
     <h2>Обсудим проект<span>?</span></h2>
     <p>Напишите в Telegram, какой сайт нужен и когда планируете запуск.</p>
     <a class="message action" href="https://t.me/EasyStylee" target="_blank" rel="noopener">@EasyStylee</a>

@@ -30,6 +30,17 @@
     img.src=p.cover;
     return img;
   });
+  const hint=$('.hint'), toggle=$('.toggle');
+  const menuOpen=open=>{
+    $('header').classList.toggle('open',open);
+    toggle.setAttribute('aria-expanded',String(open));
+  };
+  toggle.onclick=()=>menuOpen(!$('header.open'));
+  document.addEventListener('click',e=>{ if(!toggle.contains(e.target)) menuOpen(false) });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && $('header.open')) {menuOpen(false);toggle.focus()}
+  });
+  hint.onclick=()=>step(1);
   let wipe;
   function show(n,animate=true) {
     const forward=n>active;
@@ -40,8 +51,10 @@
     $('.count').textContent=pad(n+1)+' / '+pad(projects.length);
     $('.caption strong').textContent=item.name;
     next.hidden=false;
-    prev.hidden=n===0;
-    next.textContent=n===last?'В кузницу':'Следующая работа';
+    prev.hidden=hint.hidden=false;
+    prev.disabled=n===0;
+    next.setAttribute('aria-label',n===last?'В кузницу':'Следующая работа');
+    hint.firstChild.nodeValue=n===last?'В кузницу ':'Листайте работы ';
     menu.forEach((b,i)=>b.setAttribute('aria-current',String(i===n)));
     wipe?.progress(1);
     const img=covers[n], old=preview.lastElementChild;
@@ -49,32 +62,36 @@
       preview.replaceChildren(img);
       return;
     }
-    preview.append(img);
-    const left='inset(0% 100% 0% 0%)', right='inset(0% 0% 0% 100%)';
-    wipe=gs.timeline({defaults:{duration:.48,ease:'power3.out'},onComplete:()=>{
-      old.remove(); img.style.removeProperty('clip-path');
+    const light=document.createElement('i'), sign=forward?1:-1;
+    preview.append(img,light);
+    wipe=gs.timeline({defaults:{duration:.56,ease:'power3.out'},onComplete:()=>{
+      old.remove(); light.remove();
+      for(const node of [img,old,label]) node.removeAttribute('style');
     }});
-    wipe.fromTo(img,{clipPath:forward?left:right},{clipPath:'inset(0% 0% 0% 0%)'},0)
-      .fromTo(preview,{'--edge-x':forward?'0%':'100%','--light':1},{'--edge-x':forward?'100%':'0%','--light':0},0)
-      .fromTo(label,{y:forward?10:-10,opacity:.35},{y:0,opacity:1,clearProps:'transform,opacity'},0);
+    wipe.to(old,{yPercent:24*sign,rotationX:sign*-28,z:-92,opacity:0,duration:.36},0)
+      .fromTo(img,{rotationX:sign*21,z:-62,yPercent:-19*sign,opacity:.08},
+        {rotationX:0,z:0,yPercent:0,opacity:1,ease:'back.out(1.05)'},0)
+      .fromTo(light,{'--shine':forward?'100%':'0%',opacity:.83},
+        {'--shine':forward?'0%':'100%',opacity:0,ease:'power1.inOut'},.02)
+      .fromTo(label,{y:sign*-15,opacity:.12},{y:0,opacity:1},0);
   }
   if(gs && window.ScrollTrigger){
     gs.registerPlugin(window.ScrollTrigger);
     gs.matchMedia().add('(prefers-reduced-motion: no-preference)',()=>{
       document.querySelectorAll('.gallery li').forEach(row=>{
-        // Reveal the original screen without stretching the image or hijacking scrolling.
-        const tl=gs.timeline({scrollTrigger:{trigger:row,start:'top 94%',once:true}});
-        tl.from(row.querySelector('.shot'),{clipPath:'inset(0% 0% 48% 0%)',opacity:.28,duration:.72,ease:'power3.out',clearProps:'clipPath,opacity'})
-          .from(row.querySelector('.details'),{opacity:.15,y:22,duration:.58,ease:'power2.out',clearProps:'transform,opacity'},.04);
+        const tl=gs.timeline({scrollTrigger:{trigger:row,start:'top 93%',once:true}});
+        tl.from(row.querySelector('.shot'),{rotationX:10,y:46,transformPerspective:1250,
+          transformOrigin:'50% 100%',opacity:.36,duration:.87,ease:'power3.out',clearProps:'transform,opacity,transformOrigin'})
+          .from(row.querySelector('.details'),{opacity:.15,y:25,duration:.68,ease:'power2.out',clearProps:'transform,opacity'},.09);
         row.addEventListener('focusin',()=>tl.progress(1));
       });
     });
   }
 
   // The face, hands, tongs and workpiece are a single fixed photograph.
-  // Only the rigid lever is animated. These are 42 independent Cycles renders.
+  // Only the rigid hammer is animated. These are 42 independent Cycles renders.
   const press=$('#press'), ctx=press.getContext('2d'), atlas=new Image();
-  const idle=5/41;
+  const idle=0;
   let ready=false, lastPose=-1;
   function pose(a) {
     if(!ready) return;
@@ -97,7 +114,7 @@
         resume();
       }
     };
-    atlas.src='../forge/lever.webp';
+    atlas.src='../forge/hammer.webp';
   }
   function stop(){
     play=null;
@@ -138,7 +155,7 @@
     fx.lineWidth=w*1.44; fx.strokeStyle='#ff5a0b'; fx.stroke();
     fx.lineWidth=w*.59; fx.strokeStyle='#ffd067'; fx.stroke();
   }
-  function draw(now,lift){
+  function draw(now){
     const t=(now-hit)/1000, flash=Math.exp(-t*12);
     if(!play && t>1 && now-painted<45) return;
     painted=now;
@@ -196,17 +213,13 @@
         if(u>=188 && !play.rebound) {play.rebound=true;burst(now,.19)}
         if(u>=271 && !play.settle) {play.settle=true;burst(now,.055)}
         const bounce=x=>4*x*(1-x);
-        if(u<188) lift=.245*bounce(u/188);
-        else if(u<271) lift=.053*bounce((u-188)/83);
-        else {
-          const settle=bound((u-271)/156);
-          lift=idle*settle*(2-settle);
-          if(settle===1) play=null;
-        }
+        if(u<188) lift=.216*bounce(u/188);
+        else if(u<271) lift=.044*bounce((u-188)/83);
+        else {lift=idle;play=null}
       }
       pose(lift);
     }
-    draw(now,lift);
+    draw(now);
     frameId=requestAnimationFrame(tick);
   }
   function resume() {
@@ -217,9 +230,12 @@
     if(motion.matches || !visible || document.hidden) {
       if(play) stop();
       if(active!==target) show(target,false);
-    } else resume();
+    } else {
+      if(play?.struck && target!==active && performance.now()-play.start>750) play=null;
+      resume();
+    }
   }
-  function step(dir) {jump(active+dir)}
+  function step(dir) {jump(target+dir)}
   function jump(n) {
     if(n>last) {location.hash='workshop';return}
     if(n<0) return;
@@ -228,6 +244,7 @@
   }
   function sync() {
     if(span) seek(Math.round(bound(window.scrollY/span)*last));
+    if($('header.open') && window.scrollY>span+20) menuOpen(false);
   }
   function measure() {
     const newSpan=Math.max(0,track.offsetHeight-hero.offsetHeight);
