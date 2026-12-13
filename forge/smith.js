@@ -25,7 +25,7 @@
     $('.caption strong').textContent = item.name;
     next.hidden = false;
     prev.hidden = n === 0;
-    next.textContent = n === last ? 'Все работы' : 'Следующая работа';
+    next.textContent = n === last ? 'В кузницу' : 'Следующая работа';
     if (projects[n+1]) new Image().src = projects[n+1].cover;
     if (n > 1) new Image().src = projects[n-1].cover;
     if (!motion.matches && visible && image.animate) {
@@ -35,42 +35,50 @@
     }
   }
 
-  // The sleeve is stationary. Two textured joints share an overlapping wrist.
-  const scene = $('.frame'), rig = $('.rig'), elbow = $('#elbow'), grip = $('#grip');
-  let ready = false;
-  const base = $('#master'), plate = new Image();
-  function texture(canvas, image, outline, feather, full) {
-    const c = canvas.getContext('2d');
-    c.filter = 'blur(' + feather + 'px)';
-    c.translate(-512,-350);
-    c.fill(new Path2D(outline));
-    c.filter = 'none';
-    c.globalCompositeOperation = 'source-in';
-    c.drawImage(image,full ? 0 : 512,full ? 0 : 350);
+  // One camera, one continuous Blender render. Both encodings share the same 50 fps timeline.
+  const scene = $('.frame'), film = $('#strike');
+  const contact = 31/50;
+  let intro = !location.hash && window.scrollY < 2 && !motion.matches;
+  const formats = [
+    ['video/mp4; codecs="avc1.64002a"', '../forge/strike.mp4'],
+    ['video/webm; codecs="vp9"', '../forge/strike.webm']
+  ].filter(([mime])=>film.canPlayType(mime));
+  function prepare() {
+    if (motion.matches || film.hasAttribute('src') || !formats.length) return;
+    film.muted=true;
+    film.preload='auto';
+    film.src=formats.shift()[1];
   }
-  async function prepare() {
-    if (motion.matches || ready) return;
-    plate.src = 'forge/apron.webp';
-    try {
-      await Promise.all([base.decode(),plate.decode()]);
-      texture($('#back'),plate,
-        'M572 529 Q635 478 785 491 L895 570 L1126 575 L1136 876 L1050 895 L954 890 L900 831 L652 811 L601 704 Z',7,false);
-      texture($('#arm'),base,
-        'M574 510 Q582 473 635 447 Q705 382 756 424 Q774 438 794 522 Q851 564 870 616 L851 680 L783 702 L745 654 Q699 625 662 618 Q596 593 574 510Z',1.45,true);
-      texture(grip,base,
-        'M714 555 Q764 508 822 550 Q858 582 873 619 Q925 662 930 709 L993 717 L1018 621 Q1025 597 1041 599 L1087 606 Q1111 610 1110 639 L1106 707 L1074 865 Q1071 887 1029 877 L970 856 L982 788 L917 778 Q906 801 883 797 Q859 812 839 792 Q818 805 802 785 Q779 788 774 775 Q750 777 741 747 L681 736 Q653 730 663 689 Q668 658 696 663 L736 670 L747 653 Q730 644 703 631Z',1.25,true);
-      ready = true;
-    } catch { rig.hidden = true; }
+  film.addEventListener('error',()=>{
+    film.classList.remove('loaded');
+    if (!formats.length) return;
+    film.removeAttribute('src');
+    prepare();
+  });
+  film.addEventListener('loadeddata',()=>{
+    if (!motion.matches) film.classList.add('loaded');
+    if (intro && visible && !document.hidden && !active && !target && !play) begin(performance.now());
+    intro=false;
+  });
+  function begin(now) {
+    intro=false;
+    const run=play={start:now,struck:false,skip:film.readyState<2};
+    if (run.skip) return;
+    film.currentTime=0;
+    film.playbackRate=1.12;
+    film.play().catch(()=>{run.skip=true});
   }
-  function pose(lift, lag) {
-    if (!ready || lift < .002) {
-      rig.style.visibility = 'hidden';
-      return;
-    }
-    rig.style.visibility = 'visible';
-    elbow.style.transform = 'rotateZ(' + (-27*lift) + 'deg) rotateY(' + (11*lift) + 'deg) rotateX(' + (9*lift) + 'deg)';
-    grip.style.transform = 'rotateZ(' + (-11*lag) + 'deg) rotateY(' + (-4*lag) + 'deg)';
-    grip.style.filter = 'brightness(' + (1 - .16*lift) + ')';
+  function stop() {
+    play=null;
+    film.pause();
+    if (film.readyState>=1 && film.currentTime) film.currentTime=0;
+  }
+  function impact(now) {
+    play.struck=true;
+    burst(now);
+    if(active!==target) show(target);
+    if (scene.animate) scene.animate([{translate:'0 0'},{translate:'0 2px',offset:.12},
+      {translate:'1px -1px',offset:.35},{translate:'0 0'}],{duration:154,easing:'ease-out'});
   }
 
   // Particle coordinates are measured on the original 1672 by 941 frame.
@@ -149,31 +157,19 @@
   function tick(now) {
     frameId = 0;
     if(!visible || motion.matches || document.hidden) return;
-    if(!play && target!==active) play={start:now,struck:false};
-    let lift=0, lag=0;
+    if(!play && target!==active) begin(now);
+    let lift=0;
     if(play) {
-      const ms=now-play.start;
-      if(ms<300) {
-        lift=.5-.5*Math.cos(Math.PI*ms/300);
-        lag=bound(ms/285)**2;
-      } else if(ms<445) {
-        const t=(ms-300)/145;
-        lift=1-t*t;
-        lag=1-t*t*t;
-      } else {
-        if(!play.struck) {
-          play.struck=true;
-          burst(now);
-          if(active!==target) show(target);
-          scene.animate([{translate:'0 0'},{translate:'0 3px',offset:.12},
-            {translate:'1px -1px',offset:.35},{translate:'0 0'}],{duration:174,easing:'ease-out'});
-        }
-        const t=bound((ms-445)/180);
-        lift=.087*Math.sin(t*Math.PI)*(1-t);
-        lag=lift*.8;
-        if(t>=1) play=null;
+      // Trigger particles and project change at the actual contact frame, even on a slow device.
+      const stalled=now-play.start>1500;
+      const t=film.currentTime;
+      const fallback=play.skip || stalled || film.error;
+      if(!play.struck && (fallback || t>=contact-.006 || film.ended)) impact(now);
+      if(fallback) stop();
+      else {
+        lift=bound(Math.min(t/.32,(contact-t)/.18));
+        if(film.ended || (play.struck && t>=.84)) play=null;
       }
-      pose(lift,lag);
     }
     draw(now,lift);
     frameId=requestAnimationFrame(tick);
@@ -183,15 +179,14 @@
   }
   function seek(n) {
     target=bound(n,last);
-    if(motion.matches || !visible) {
-      play=null;
-      pose(0,0);
+    if(motion.matches || !visible || document.hidden) {
+      if(play) stop();
       if(active!==target) show(target);
     } else resume();
   }
   function step(dir) {
     const n=active+dir;
-    if(n>last) {location.hash='works';return}
+    if(n>last) {location.hash='workshop';return}
     if(n<0) return;
     if(span) window.scrollTo(0, Math.round(n*span/last));
     seek(n);
@@ -225,7 +220,10 @@
   },{passive:true});
   motion.addEventListener('change',()=>{
     measure();
+    film.classList.toggle('loaded',!motion.matches && film.readyState>=2);
     if (motion.matches) {
+      intro=false;
+      stop();
       seek(target);
       fx.clearRect(0,0,1100,680);
     } else {prepare();resume()}
@@ -235,10 +233,13 @@
     if (visible) resume();
     else seek(target);
   }).observe(hero);
-  document.addEventListener('visibilitychange',resume);
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden) { stop(); seek(target); }
+    else resume();
+  });
   measure();
   show(target);
   prepare();
-  burst(performance.now()-116);
+  if (!intro && !motion.matches) burst(performance.now()-116);
   resume();
 })();

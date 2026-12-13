@@ -2,7 +2,7 @@
 
 # 👨‍💻 Мое Портфолио
 
-[Антон Власов · Интерактивное портфолио](https://bloody122540.github.io/portfolio/) · [Цены](https://bloody122540.github.io/portfolio/#prices) · [Связаться](https://bloody122540.github.io/portfolio/#contact)
+[Антон Власов · Интерактивное портфолио](https://bloody122540.github.io/portfolio/business-card/) · [Цены](https://bloody122540.github.io/portfolio/business-card/#prices) · [Связаться](https://bloody122540.github.io/portfolio/business-card/#contact)
 
 ---
 
@@ -20,15 +20,15 @@
       </p>
       <code>HTML5</code> <code>CSS3</code> <code>JavaScript</code> <code>WordPress</code>
     </td>
-    <!-- 2. Business Card -->
+    <!-- 2. Кузница Власова -->
     <td width="50%" valign="top" align="center">
-      <h3>Business Card</h3>
-      <p>Сайт-визитка веб-разработчика: 3D-визитка за курсором, попап, слайдер портфолио, анимированные счётчики и прейскурант.</p>
+      <h3>Кузница Власова</h3>
+      <p>Интерактивное портфолио Антона Власова. Удар молота меняет проект при прокрутке. Семейная мастерская, семь сайтов, услуги и цены.</p>
       <p>
         <a href="https://bloody122540.github.io/portfolio/business-card/">🌐 Посмотреть вживую</a> <br>
         <a href="https://github.com/bloody122540/portfolio/tree/main/business-card">💻 Исходный код</a>
       </p>
-      <code>HTML5</code> <code>CSS3</code> <code>JavaScript</code> <code>Swiper</code> <code>WordPress</code> <code>ELEMENTOR</code>
+      <code>HTML5</code> <code>CSS3</code> <code>JavaScript</code> <code>Blender</code> <code>Canvas</code>
     </td>
   </tr>
   <tr>
