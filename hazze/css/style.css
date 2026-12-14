@@ -2054,19 +2054,3 @@ iframe {
         display: none;
     }
 }
-
-/* Editorial pages */
-body,.header-section,.footer-section{background-color:#0b0a0d}
-.header-section{border-bottom:1px solid #ffffff24}
-.header-section .logo img{width:112px;height:auto}
-.main-menu .header-menu>li>a{font-weight:500;transition:color .25s}
-.primary-btn{border-radius:40px}
-.breadcrumb-section{background-color:#100f13}
-.section-title h2,.blog-hero-text h2,.contact-title h2{letter-spacing:-.055em;line-height:1.04}
-.bi-pic,.member-item{transition:filter .55s}
-.bi-pic:hover,.member-item:hover{filter:contrast(1.05) saturate(1.2)}
-@media(prefers-reduced-motion:no-preference){
- main{animation:editorial-in .85s cubic-bezier(.16,.76,.32,1) both}
- @keyframes editorial-in{from{opacity:0;translate:0 12px}}
-}
-@media(max-width:767px){.header-section .logo img{width:94px}}
