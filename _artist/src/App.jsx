@@ -1,20 +1,17 @@
 import {useEffect, useRef, useState} from 'react';
 import {ArrowLeft} from '@phosphor-icons/react/dist/csr/ArrowLeft';
 import {ArrowRight} from '@phosphor-icons/react/dist/csr/ArrowRight';
-import {X} from '@phosphor-icons/react/dist/csr/X';
 import {Services,readSelection} from './Services';
 import {Drawing} from './Drawing';
 import {Header,Studio,Contact} from './Stationery';
-import {projects} from './content';
-import {catalog,price} from './catalog';
+import {projects,telegram} from './content';
+import {Devices} from './Devices';
 import '@fontsource/prata';
 import '@fontsource-variable/golos-text';
 import '@fontsource/bad-script';
 
 
 const length=projects.length;
-const offers={hazze:'layout','pokolenie-plitki':'catalogue',fm:'company',baranov:'company','nike-air-mag':'landing','fit-studio':'layout','leader-classic':'landing'};
-const offerFor=item=>catalog.find(s=>s.id===offers[item.slug]);
 const asset=path=>window.portfolioAssets?.[path] || path;
 const art=name=>asset('./art/'+name+'.webp');
 const screen=(item,mobile=false)=>asset('./screens/'+(mobile?'phone-':'')+item.slug+'.webp');
@@ -54,7 +51,6 @@ function Sketchbook({show,openQuote,hasQuote}){
     return ()=>{removeEventListener('scroll',sync);removeEventListener('keydown',arrows);removeEventListener('resize',sync)};
   },[]);
   const item=projects[current];
-  const offer=offerFor(item);
   function swipe(e){
     if(!start.current)return;
     const p=e.changedTouches[0],x=p.clientX-start.current.clientX,y=p.clientY-start.current.clientY;
@@ -68,7 +64,6 @@ function Sketchbook({show,openQuote,hasQuote}){
       <div className="copy">
         <div aria-live="polite" aria-atomic="true" key={item.slug} className="legend">
           <h1 className={'title '+item.slug}>{item.name}</h1>
-          <a className="sketch-fee" aria-label={offer.name+', '+price(offer.amount)} href={offerLink(offer)}>{price(offer.amount)}</a>
         </div>
         <button className="stroke" onClick={()=>show(current)}>Открыть проект{ink}</button>
       </div>
@@ -104,14 +99,11 @@ function WorkIndex({show}){
   </section>
 }
 
-function offerLink(offer){
-  return ['landing','company','shop'].includes(offer.id)?'#plan-'+offer.id:'#service-'+offer.id;
-}
 function Case({index,change,close}){
   const ref=useRef();
-  const [mobile,setMobile]=useState(false);
+  const [device,setDevice]=useState(0);
+  const [zoom,setZoom]=useState(false);
   const item=projects[index];
-  const offer=offerFor(item);
   useEffect(()=>{
     const dialog=ref.current;
     dialog.showModal();
@@ -120,32 +112,21 @@ function Case({index,change,close}){
     return ()=>{dialog.close();document.documentElement.style.overflow=before};
   },[]);
   function turn(direction){
+    setZoom(false);
     change((index+length+direction)%length);
     ref.current.scrollTop=0;
   }
-  return <dialog aria-labelledby="case-name" ref={ref} onCancel={close} onClick={e=>{if(e.target===ref.current)close()}} onKeyDown={e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))turn(e.key==='ArrowLeft'?-1:1)}}>
+  return <dialog className={zoom?'project zoomed':'project'} aria-labelledby="case-name" ref={ref} onCancel={e=>{if(zoom){e.preventDefault();setZoom(false)}else close()}} onClick={e=>{if(e.target===ref.current)close()}} onKeyDown={e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))turn(e.key==='ArrowLeft'?-1:1)}}>
     <article>
-      <div className="case-bar">
-        <div className="switch">
-          <button aria-pressed={!mobile} onClick={()=>setMobile(false)}>Компьютер</button>
-          <button aria-pressed={mobile} onClick={()=>setMobile(true)}>Телефон</button>
-        </div>
-        <button aria-label="Закрыть проект" onClick={close}><X weight="light"/></button>
-      </div>
-      <div className="case-main">
-        <div className="case-visual" key={item.slug}>
-          <img className={mobile?'phone':''} key={screen(item,mobile)} src={screen(item,mobile)} alt={item.name+(mobile?' на телефоне':' на компьютере')}/>
-        </div>
+      <Devices item={item} device={device} setDevice={setDevice} zoom={zoom} setZoom={setZoom} close={close}>
         <div className="case-copy" aria-live="polite">
           {item.status&&<small>{item.status}</small>}
           <h2 id="case-name">{item.name}</h2>
           <p>{item.description}</p>
-          <a className="case-fee" href={offerLink(offer)} onClick={e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)close()}}>
-            {offer.name} {price(offer.amount)}
-          </a>
+          <a className="discuss" href={telegram+'?text='+encodeURIComponent('Антон, здравствуйте! Понравился проект '+item.name+'. Хочу обсудить похожий сайт.')} {...external}>Стоимость обсудим индивидуально</a>
           <a className="stroke" href={'https://bloody122540.github.io/portfolio/'+item.slug+'/'} {...external}>{item.status?'Смотреть демо':'Открыть сайт'}{ink}</a>
         </div>
-      </div>
+      </Devices>
       <div className="case-nav">
         <button onClick={()=>turn(-1)}><ArrowLeft weight="light"/> Назад</button>
         <button onClick={()=>turn(1)}>Следующий проект <ArrowRight weight="light"/></button>

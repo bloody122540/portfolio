@@ -31,11 +31,7 @@
 .route-options button[aria-pressed=true]:after{transform:scaleX(1)}
 .route-options button[aria-pressed=true]{color:var(--wine);font-weight:500}
 .route-controls a{margin-left:auto;font-weight:500;padding:.7em 0}
-#top .sketch-fee{display:inline-block;color:var(--wine);font-family:'Bad Script',cursive;font-size:clamp(18px,1.59vw,33px);line-height:1.36;rotate:-2deg;letter-spacing:-.035em;margin-top:.7em;scroll-margin-top:27svh}
-#top .sketch-fee:hover{text-decoration:underline;text-underline-offset:.26em}
 #top .copy .stroke{margin-top:4.1svh}
-.case-fee{display:block;width:fit-content;color:var(--wine);font-size:clamp(15px,1.15vw,24px);text-underline-offset:.3em;margin:1.1em 0 .3em}
-.case-fee:hover{text-decoration:underline}
 #sections{gap:2.6vw}
 @media(min-aspect-ratio:19/10){.coast{width:min(65vw,135svh);right:0}.chapter p{max-width:40ch}}
 @media(min-width:761px) and (min-aspect-ratio:1/1) and (max-aspect-ratio:7/5){
@@ -69,7 +65,6 @@
  .route-controls a{position:absolute;bottom:calc(var(--spread) * .514 - 1.84em);right:0;color:var(--wine)}
  .route-controls>button{min-width:36px;font-size:1.7em}
  .chapter-no{font-size:15px}
- #top .sketch-fee{font-size:clamp(17px,2.4svh,26px);margin-top:.45em;scroll-margin-top:48svh}
  #top .copy .stroke{margin-top:2.75svh;scroll-margin-top:58svh}
 }
 @media(max-aspect-ratio:1/1) and (min-width:610px){
@@ -105,9 +100,7 @@
  .chapter h2{font-size:clamp(44px,8.35svh,63px)}
  .chapter p{font-size:15px}
  .chapter-buttons{margin-top:10px}
- #top .sketch-fee{font-size:17px}
 }
-@media(max-height:500px) and (min-aspect-ratio:6/5){#top .sketch-fee{display:none}}
 @media(prefers-reduced-motion:reduce),(max-height:620px){
  #tariffs{--distance:0px}
  .journey{position:relative}

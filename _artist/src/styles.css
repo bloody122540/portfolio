@@ -71,7 +71,7 @@ section:not(.hero),footer{border-top:1px solid var(--rule)}
 .layouts img+img{aspect-ratio:auto 360/812}
 .studio>img{aspect-ratio:auto 1}
 .layouts span{display:block;position:relative;width:100%;padding:0 6% 5% 0;animation:legend .45s ease}
-.layouts img,.case-visual img{box-shadow:0 .55vw 1.7vw #50261022,0 1px 5px #66301924;border-radius:4px}
+.layouts img{box-shadow:0 .55vw 1.7vw #50261022,0 1px 5px #66301924;border-radius:4px}
 .layouts img+img{position:absolute;right:0;bottom:0;width:21%}
 .layouts em{font:400 clamp(17px,1.32vw,28px) 'Bad Script',cursive;display:block;margin:1.1em 0 0;border:0;text-align:center;color:#742513}
 /* Studio */
@@ -93,9 +93,6 @@ article{padding:0 3vw}
 .switch button{padding:.5em 0}
 .switch [aria-pressed=true]{color:var(--wine);text-decoration:underline;text-underline-offset:.35em}
 .case-main{display:grid;grid-template-columns:57% 1fr;gap:3.5vw;align-items:center;margin:3vw 0}
-.case-visual{display:grid;place-items:center;aspect-ratio:16/9}
-.case-visual img{max-height:56svh;width:100%;object-fit:contain;animation:legend .36s}
-.case-visual img.phone{height:min(55svh,34vw);width:auto}
 html:has(dialog[open]){scrollbar-gutter:stable}
 .case-copy h2{font-size:clamp(36px,3.8vw,82px);margin:.35em 0 .45em}
 .case-nav{border-top:1px solid var(--rule)}
@@ -158,8 +155,6 @@ html:has(dialog[open]){scrollbar-gutter:stable}
  .studio>div{width:100%}
  .studio p{max-width:55ch}
  .case-main{display:block;margin:20px 0 32px}
- .case-visual img.phone{height:min(40svh,85vw)}
- .case-visual{margin:0 auto 25px;max-width:440px}
  .case-copy h2{font-size:clamp(30px,7vw,42px)}
  .case-copy .stroke{margin-top:1.1em}
  .case-nav button,.switch{font-size:14px}
