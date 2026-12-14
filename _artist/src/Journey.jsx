@@ -44,7 +44,12 @@ export function Journey({items,choose,show}){
       const length=span();
       if(length<1)return;
       const progress=-area.current.getBoundingClientRect().top/length;
-      setActive(progress<.25?0:progress<.75?1:2);
+      // Small dead bands prevent flickering between two chapters on a trackpad.
+      setActive(old=>{
+        if(progress<(old===0 ? .275 : .225))return 0;
+        if(progress>(old===2 ? .725 : .775))return 2;
+        return 1;
+      });
     }
     const sync=()=>{if(!frame)frame=requestAnimationFrame(read)};
     const handle=e=>{
@@ -65,10 +70,8 @@ export function Journey({items,choose,show}){
     const direction=Math.sign(active-previous.current);
     previous.current=active;
     if(quiet()||!direction){gsap.set(el,{xPercent});return}
-    const pan=gsap.to(el,{xPercent,duration:.97,ease:'power3.inOut',overwrite:true});
-    const reveal=gsap.fromTo(stage.current.querySelectorAll('.chapter-body>*'),{opacity:0,y:direction*15},
-      {opacity:1,y:0,duration:.45,stagger:.07,ease:'power2.out',clearProps:'transform,opacity'});
-    return ()=>{pan.kill();reveal.kill()};
+    const pan=gsap.to(el,{xPercent,duration:1.38,ease:'sine.inOut',overwrite:true});
+    return ()=>pan.kill();
   },[active]);
   function swipe(e){
     if(!start.current)return;
@@ -84,11 +87,13 @@ export function Journey({items,choose,show}){
       </div>
       <Flight stage={active}/>
       <div className="chapter">
-        <div className="chapter-no">Тарифы <span>0{active+1} / 03</span></div>
-        <div className="chapter-body" key={stop.id} aria-live="polite" aria-atomic="true">
-          <h2 aria-label={service.name}><span>{stop.title}</span><span>{service.name}</span></h2>
-          <p>{stop.text}</p>
-          <strong>{price(service.amount)}<img src="./art/stroke.webp" alt=""/></strong>
+        <div className="chapter-no">Тарифы</div>
+        <div className="chapter-stack" aria-live="polite" aria-atomic="true">
+          {stops.map((s,i)=><div key={s.id} className="chapter-body" aria-hidden={active!==i}>
+            <h2 aria-label={s.service.name}><span>{s.title}</span><span>{s.service.name}</span></h2>
+            <p>{s.text}</p>
+            <strong>{price(s.service.amount)}<img src="./art/stroke.webp" alt=""/></strong>
+          </div>)}
         </div>
         <div className="chapter-buttons">
           <button className="quote-it" onClick={()=>choose(service)} aria-haspopup="dialog">{items.includes(service)?'В моей смете':'Добавить в смету'}</button>
@@ -101,7 +106,7 @@ export function Journey({items,choose,show}){
           {stops.map((s,i)=><button key={s.id} aria-pressed={i===active} onClick={()=>move(i)}>{s.short}</button>)}
         </div>
         <button aria-label="Следующий тариф" onClick={()=>move(active+1)}><ArrowRight weight="light"/></button>
-        <a href="#prices">Все услуги <sup>{catalog.length}</sup></a>
+        <a href="#prices">Все услуги</a>
       </div>
     </div>
   </section>

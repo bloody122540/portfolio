@@ -20,6 +20,14 @@ const arc='M-20 142 C88 174 144 66 242 80 S372 187 444 120 C503 62 418 53 427 10
 export function Flight({stage}){
   const route=useRef(),pilot=useRef();
   useLayoutEffect(()=>{
+    const bird=pilot.current;
+    const observer=new IntersectionObserver(([entry])=>{
+      bird.classList.toggle('in-view',entry.isIntersecting);
+    });
+    observer.observe(bird);
+    return ()=>observer.disconnect();
+  },[]);
+  useLayoutEffect(()=>{
     const trail=route.current;
     const stop=[.225,.586,.911][stage];
     const mm=gsap.matchMedia();
@@ -38,7 +46,7 @@ export function Flight({stage}){
       const last=Number(trail.dataset.progress??stop);
       const cursor={t:last};
       draw(last);
-      const flight=gsap.to(cursor,{t:stop,duration:last===stop?0:1.13,ease:'power2.inOut',onUpdate:()=>draw(cursor.t)});
+      const flight=gsap.to(cursor,{t:stop,duration:last===stop?0:1.44,ease:'sine.inOut',onUpdate:()=>draw(cursor.t)});
       return ()=>flight.kill();
     });
     mm.add('(prefers-reduced-motion: reduce)',()=>{

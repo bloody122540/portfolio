@@ -1,19 +1,17 @@
 import {useEffect, useRef, useState} from 'react';
 import {ArrowLeft} from '@phosphor-icons/react/dist/csr/ArrowLeft';
 import {ArrowRight} from '@phosphor-icons/react/dist/csr/ArrowRight';
-import {ArrowUp} from '@phosphor-icons/react/dist/csr/ArrowUp';
-import {ArrowUpRight} from '@phosphor-icons/react/dist/csr/ArrowUpRight';
-import {List} from '@phosphor-icons/react/dist/csr/List';
 import {X} from '@phosphor-icons/react/dist/csr/X';
-import {Services} from './Services';
-import {projects, telegram} from './content';
+import {Services,readSelection} from './Services';
+import {Drawing} from './Drawing';
+import {Header,Studio,Contact} from './Stationery';
+import {projects} from './content';
 import {catalog,price} from './catalog';
 import '@fontsource/prata';
 import '@fontsource-variable/golos-text';
 import '@fontsource/bad-script';
 
 
-const number=i=>String(i+1).padStart(2,'0');
 const length=projects.length;
 const offers={hazze:'layout','pokolenie-plitki':'catalogue',fm:'company',baranov:'company','nike-air-mag':'landing','fit-studio':'layout','leader-classic':'landing'};
 const offerFor=item=>catalog.find(s=>s.id===offers[item.slug]);
@@ -24,27 +22,7 @@ const external={target:'_blank',rel:'noopener noreferrer'};
 const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
 const ink=<img className="ink" src={art('stroke')} alt="" />;
 
-function Header(){
-  const [open,setOpen]=useState(false);
-  const control=useRef();
-  useEffect(()=>{
-    if(!open)return;
-    const escape=e=>{if(e.key==='Escape'){setOpen(false);control.current.focus()}};
-    const outside=e=>{if(!e.target.closest('header'))setOpen(false)};
-    document.addEventListener('keydown',escape);
-    document.addEventListener('pointerdown',outside);
-    return ()=>{document.removeEventListener('keydown',escape); document.removeEventListener('pointerdown',outside)};
-  },[open]);
-  return <header className={open?'expanded':''}>
-    <a className="brand" href="#artist" onClick={()=>setOpen(false)}><b>Антон Власов</b><span>Дизайн и разработка</span></a>
-    <button ref={control} className="mobile-menu" onClick={()=>setOpen(!open)} aria-label={open?'Закрыть меню':'Меню'} aria-expanded={open} aria-controls="sections">{open?<X/>:<List/>}</button>
-    <nav id="sections" aria-label="Основное меню" onClick={()=>setOpen(false)}>
-      <a href="#works">Все работы</a><a className="artist-link" href="#artist">Обо мне</a><a href="#tariffs">Тарифы</a><a href="#prices">Все услуги</a><a href="#contact">Связаться</a>
-    </nav>
-  </header>
-}
-
-function Sketchbook({show}){
+function Sketchbook({show,openQuote,hasQuote}){
   const [current,update]=useState(1);
   const track=useRef(), scene=useRef(), start=useRef(), slot=useRef(0);
   // Start at the selected illustration (02). The native page scroll drives all seven spreads.
@@ -60,11 +38,13 @@ function Sketchbook({show}){
     function sync(){
       const step=unit();
       if(step<=0)return;
-      const n=Math.max(0,Math.min(length-1,Math.round((window.scrollY-track.current.offsetTop)/step)));
+      const progress=(window.scrollY-track.current.offsetTop)/step;
+      if(Math.abs(progress-slot.current)<.55)return;
+      const n=Math.max(0,Math.min(length-1,Math.round(progress)));
       if(slot.current!==n){slot.current=n;update((n+1)%length)}
     }
     function arrows(e){
-      if(e.metaKey||e.altKey||e.ctrlKey||document.querySelector('dialog[open]')||scene.current.getBoundingClientRect().top< -5)return;
+      if(e.metaKey||e.altKey||e.ctrlKey||document.querySelector('dialog[open],header.phone,header.offers')||scene.current.getBoundingClientRect().top< -5)return;
       if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();jump(e.key==='ArrowRight'?1:-1)}
     }
     sync();
@@ -83,18 +63,12 @@ function Sketchbook({show}){
   }
   return <div id="top" ref={track} style={{'--turns':length-1}}>
     <section ref={scene} className="hero" aria-label="Эскизы проектов" onTouchStart={e=>{start.current=e.touches.length===1?e.touches[0]:null}} onTouchEnd={swipe}>
-      <Header/>
-      <div className="illustrations" aria-hidden="true">
-        {projects.map(({slug},i)=><img key={slug} className={current===i?'visible':''} src={art(slug)} fetchPriority={i===1?'high':'low'} alt=""/>)}
-      </div>
+      <Header openQuote={openQuote} hasQuote={hasQuote}/>
+      <Drawing slug={item.slug} next={projects[(current+1)%length].slug}/>
       <div className="copy">
         <div aria-live="polite" aria-atomic="true" key={item.slug} className="legend">
-          <div className="count">{number(current)} / {number(length-1)}</div>
           <h1 className={'title '+item.slug}>{item.name}</h1>
-          <p>{item.type}</p>
-          <a className="sketch-fee" href={offerLink(offer)}>
-            {offer.id==='layout'?'Вёрстка':offer.id==='company'?'Сайт компании':offer.id==='landing'?'Лендинг':'Каталог'} {price(offer.amount)}
-          </a>
+          <a className="sketch-fee" aria-label={offer.name+', '+price(offer.amount)} href={offerLink(offer)}>{price(offer.amount)}</a>
         </div>
         <button className="stroke" onClick={()=>show(current)}>Открыть проект{ink}</button>
       </div>
@@ -102,7 +76,7 @@ function Sketchbook({show}){
         <button onClick={()=>jump(-1)} aria-label="Предыдущий эскиз"><ArrowLeft weight="light"/></button>
         <button onClick={()=>jump(1)} aria-label="Следующий эскиз"><ArrowRight weight="light"/></button>
       </div>
-      <div className="etch" aria-hidden="true">{projects.map((p,i)=><i key={p.slug} className={current===i?"lit":""}/>)}</div>
+      <div className="etch" aria-hidden="true">{projects.map((p,i)=><i key={p.slug} className={current===(i+1)%length?"lit":""}/>)}</div>
       <button className="hint" onClick={()=>jump(1)}>Листайте эскизы</button>
     </section>
   </div>
@@ -116,10 +90,8 @@ function WorkIndex({show}){
     <div className="archive">
       <ol>{projects.map((item,i)=><li key={item.slug}>
         <button onPointerEnter={()=>select(i)} onFocus={()=>select(i)} onClick={()=>show(i)} aria-haspopup="dialog" className={selected===i?'chosen':''}>
-          <span className="no">{number(i)}</span>
           <img className="thumb" src={screen(item)} loading="lazy" alt=""/>
-          <span>{item.name}{item.status&&<small>{item.status}</small>}</span>
-          <ArrowUpRight weight="light" aria-hidden="true"/>
+          <span>{item.name}</span>
         </button>
       </li>)}</ol>
       <button className="layouts" onClick={()=>show(selected)} aria-label={'Смотреть макеты '+p.name}>
@@ -127,34 +99,11 @@ function WorkIndex({show}){
           <img loading="lazy" src={screen(p)} alt={'Сайт '+p.name+' на компьютере'}/>
           <img loading="lazy" src={screen(p,true)} alt="Версия для телефона"/>
         </span>
-        <em>{p.type}</em>
       </button>
     </div>
   </section>
 }
 
-function Studio(){
-  return <section id="artist" className="studio">
-    <img src={art('artist')} alt="Руки художника за эскизом сайта Hazze в раскрытом альбоме" loading="lazy"/>
-    <div>
-      <h2>Я художник<br/>и разработчик</h2>
-      <p>Меня зовут Антон Власов. Я рисую сайты. Для первого эскиза мне важно понять, что человек должен заметить сразу и куда он захочет перейти.</p>
-      <p>Для салона плитки мне хотелось показать, как цвет меняет комнату. Поэтому в каталоге можно выбрать оттенок и сразу увидеть, как он выглядит в интерьере.</p>
-      <p>Сам собираю макеты в Figma, пишу код, работаю с WordPress и Tilda. Показываю сайт в браузере, проверяю на телефоне и остаюсь на связи после запуска.</p>
-      <a className="stroke" href="#tariffs">Сколько стоит сайт{ink}</a>
-    </div>
-  </section>
-}
-function Contact(){
-  return <footer id="contact">
-    <div className="letter">
-      <h2>Что будем<br/>рисовать?</h2>
-      <p>Пришлите в Telegram пару слов о задаче, примеры сайтов, которые вам нравятся, и желаемую дату запуска.</p>
-      <a className="stroke" href={telegram} {...external}>@EasyStylee{ink}</a>
-    </div>
-    <div className="end"><a href="#artist">Антон Власов</a><a href="#works">Все работы</a><a href="#top">Наверх <ArrowUp weight="light"/></a></div>
-  </footer>
-}
 function offerLink(offer){
   return ['landing','company','shop'].includes(offer.id)?'#plan-'+offer.id:'#service-'+offer.id;
 }
@@ -177,7 +126,6 @@ function Case({index,change,close}){
   return <dialog aria-labelledby="case-name" ref={ref} onCancel={close} onClick={e=>{if(e.target===ref.current)close()}} onKeyDown={e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))turn(e.key==='ArrowLeft'?-1:1)}}>
     <article>
       <div className="case-bar">
-        <span className="count">{number(index)} / 07</span>
         <div className="switch">
           <button aria-pressed={!mobile} onClick={()=>setMobile(false)}>Компьютер</button>
           <button aria-pressed={mobile} onClick={()=>setMobile(true)}>Телефон</button>
@@ -189,7 +137,7 @@ function Case({index,change,close}){
           <img className={mobile?'phone':''} key={screen(item,mobile)} src={screen(item,mobile)} alt={item.name+(mobile?' на телефоне':' на компьютере')}/>
         </div>
         <div className="case-copy" aria-live="polite">
-          <small>{[item.type,item.status].filter(Boolean).join(' · ')}</small>
+          {item.status&&<small>{item.status}</small>}
           <h2 id="case-name">{item.name}</h2>
           <p>{item.description}</p>
           <a className="case-fee" href={offerLink(offer)} onClick={e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)close()}}>
@@ -207,6 +155,9 @@ function Case({index,change,close}){
 }
 export function App(){
   const [index,show]=useState(null);
+  const [items,setItems]=useState(readSelection);
+  const [open,setOpen]=useState(false);
+  const contact={openQuote:()=>setOpen(true),hasQuote:items.length>0};
   useEffect(()=>{
     // Support direct links to sections, including the previous about page anchor.
     const reveal=()=>{
@@ -221,12 +172,12 @@ export function App(){
   },[]);
   return <>
     <main>
-      <Sketchbook show={show}/>
+      <Sketchbook show={show} {...contact}/>
       <WorkIndex show={show}/>
-      <Studio/>
-      <Services show={show}/>
+      <Studio show={show}/>
+      <Services show={show} items={items} setItems={setItems} open={open} setOpen={setOpen}/>
     </main>
-    <Contact/>
+    <Contact {...contact}/>
     {index!==null&&<Case index={index} change={show} close={()=>show(null)}/>}
   </>
 }

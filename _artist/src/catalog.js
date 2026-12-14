@@ -17,8 +17,8 @@ export const catalog = [
   ['speed',4,'Ускорение сайта',4000,'Оптимизирую изображения и кеширование. Покажу замеры скорости до и после изменений.'],
   ['mobile',2,'Мобильная версия',5000,'Адаптирую страницу под телефоны и планшеты. Проверю меню, формы, галереи и кнопки.',0],
   ['care',4,'Обслуживание',7000,'Ежемесячно проверяю сайт и формы, обновляю плагины и создаю резервные копии.',null,true]
-].map(([id,group,name,amount,description,example,monthly],index)=>({
-  id,group,name,amount,description,example,monthly,number:String(index+1).padStart(2,'0')
+].map(([id,group,name,amount,description,example,monthly])=>({
+  id,group,name,amount,description,example,monthly
 }));
 
 const rubles=new Intl.NumberFormat('ru-RU',{useGrouping:'always'});

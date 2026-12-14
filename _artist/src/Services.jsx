@@ -9,6 +9,7 @@ import {NotePencil} from '@phosphor-icons/react/dist/csr/NotePencil';
 import {PaperPlaneTilt} from '@phosphor-icons/react/dist/csr/PaperPlaneTilt';
 import {catalog,groups,price,estimate} from './catalog';
 import {telegram} from './content';
+import {CopyText} from './Stationery';
 import {Journey} from './Journey';
 import {Swallow} from './Swallow';
 import './services.css';
@@ -16,7 +17,7 @@ import './services.css';
 gsap.registerPlugin(Flip,DrawSVGPlugin);
 const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const storageKey='av-brief-v1';
-function readSelection(){
+export function readSelection(){
   try{
     const ids=JSON.parse(sessionStorage.getItem(storageKey));
     return catalog.filter(s=>Array.isArray(ids)&&ids.includes(s.id));
@@ -44,7 +45,8 @@ function Order({items,toggle,close}){
     document.documentElement.style.overflow='hidden';
     return ()=>{modal.close();document.documentElement.style.overflow=prev};
   },[]);
-  const draft=['Антон, здравствуйте! Хочу обсудить проект.',...items.map(s=>s.name+' ('+price(s.amount,s.monthly)+')'),'','Подскажите, пожалуйста, сроки и стоимость.'].join('\n');
+  const summary=estimate(items);
+  const draft=['Антон, здравствуйте! Хочу обсудить проект.',...items.map(s=>s.name+' ('+price(s.amount,s.monthly)+')'),'','Предварительно '+summary.join(' + ')+'.','','Подскажите, пожалуйста, сроки и стоимость.'].join('\n');
   return <dialog className="brief" ref={dialog} onCancel={close} onClick={e=>{if(e.target===dialog.current)close()}} aria-labelledby="brief-name">
     <div className="brief-paper">
       <div className="brief-top"><h2 id="brief-name">Моя смета</h2><button aria-label="Закрыть смету" onClick={close}><X/></button></div>
@@ -55,21 +57,20 @@ function Order({items,toggle,close}){
           <button onClick={()=>toggle(s)} aria-label={'Убрать из сметы, '+s.name}><X/></button>
         </li>)}
       </ul>
-      <div className="total" aria-live="polite"><small>Предварительно</small>{estimate(items).map(line=><span key={line}>{line}</span>)}</div>
-      <p>Если в нескольких услугах повторяются одни и те же работы, учту их один раз. Точную цену и сроки согласуем до старта.</p>
+      <div className="total" aria-live="polite"><small>Предварительно</small>{summary.map(line=><span key={line}>{line}</span>)}</div>
+      <p>Цены указаны за базовый объём. Совпадающие работы учту один раз. Точную сумму и сроки согласуем до начала проекта.</p>
       <a className="send" target="_blank" rel="noopener noreferrer" href={telegram+'?text='+encodeURIComponent(draft)}>Обсудить в Telegram <PaperPlaneTilt size={21}/></a>
       </>:<p>Выберите нужные услуги в каталоге, чтобы узнать примерную стоимость и подготовить сообщение в Telegram.</p>}
-      <button className="again" onClick={close}>{items.length?'Вернуться к услугам':'Выбрать услуги'}</button>
+      <div className="brief-end">{items.length>0&&<CopyText text={draft} label="Копировать смету"/>}<a className="again" href="#prices" onClick={close}>{items.length?'Добавить услуги':'Выбрать услуги'}</a></div>
     </div>
   </dialog>
 }
 
 function Service({item,selected,toggle,show}){
-  const {name,description,id,amount,number,example,monthly}=item;
+  const {name,description,id,amount,example,monthly}=item;
   return <article id={'service-'+id} className={'service'+(selected?' picked':'')} data-flip-id={id} aria-label={name}>
     <div className="sheet">
       <div className="service-art">
-        <small aria-hidden="true">{number}</small>
         <img src={'./services/'+id+'.webp'} loading="lazy" decoding="async" alt=""/>
       </div>
       <h3>{name}</h3>
@@ -85,10 +86,8 @@ function Service({item,selected,toggle,show}){
   </article>
 }
 
-export function Services({show}){
+export function Services({show,items,setItems,open,setOpen}){
   const [filter,setFilter]=useState(0);
-  const [items,setItems]=useState(readSelection);
-  const [open,setOpen]=useState(false);
   const grid=useRef(),toolbar=useRef(),book=useRef(),before=useRef(null);
   const messenger=useRef(),delivery=useRef();
   useEffect(()=>()=>{delivery.current?.kill()},[]);
@@ -112,9 +111,11 @@ export function Services({show}){
     const count=book.current.querySelector('b');
     delivery.current?.kill();
     gsap.set(bird,{autoAlpha:0});
-    const timeline=delivery.current=gsap.timeline();
+    bird.classList.remove('flying');
+    const timeline=delivery.current=gsap.timeline({onComplete:()=>bird.classList.remove('flying')});
     const a=origin.getBoundingClientRect(),b=count.getBoundingClientRect();
     if(!items.includes(item)&&b.top>=0&&b.bottom<innerHeight){
+      bird.classList.add('flying');
       const x=a.x+a.width/2,y=a.y+a.height/2,tx=b.x+b.width/2,ty=b.y+b.height/2;
       const bend=x>innerWidth*.7?-1:1;
       const arc=Math.min(110,innerWidth*.15);
@@ -148,7 +149,7 @@ export function Services({show}){
     const ctx=gsap.context(()=>{
       if(prev){
         const common=cards.filter(c=>prev.keys.includes(c.dataset.flipId));
-        if(common.length)Flip.from(prev.state,{targets:common,duration:.58,ease:'power3.inOut',scale:false});
+        if(common.length)Flip.from(prev.state,{targets:common,duration:.73,ease:'sine.inOut',scale:false});
       }
     },grid);
     const watch=new IntersectionObserver(entries=>{
@@ -156,10 +157,10 @@ export function Services({show}){
       added.forEach(el=>watch.unobserve(el));
       if(!added.length||reduced())return;
       ctx.add(()=>{
-        gsap.fromTo(added.map(el=>el.firstElementChild),{opacity:0,y:24,rotation:i=>i%2 ? .9 : -.9},
-          {opacity:1,y:0,rotation:0,duration:.52,ease:'power3.out',stagger:.07,clearProps:'opacity,transform'});
+        gsap.fromTo(added.map(el=>el.firstElementChild),{opacity:0,y:15,rotation:i=>i%2 ? .4 : -.4},
+          {opacity:1,y:0,rotation:0,duration:.64,ease:'power2.out',stagger:.07,clearProps:'opacity,transform'});
         gsap.fromTo(added.map(el=>el.querySelector('img')),{clipPath:'inset(0 100% 0 0)',filter:'grayscale(90%)'},
-          {clipPath:'inset(0 0% 0 0)',filter:'grayscale(0%)',duration:.73,delay:.04,stagger:.07,ease:'power3.out',clearProps:'clipPath,filter'});
+          {clipPath:'inset(0 0% 0 0)',filter:'grayscale(0%)',duration:.96,delay:.02,stagger:.065,ease:'power2.out',clearProps:'clipPath,filter'});
       });
     },{rootMargin:'0px 0px 10px'});
     cards.filter(c=>!prev?.keys.includes(c.dataset.flipId)).forEach(c=>watch.observe(c));
@@ -180,12 +181,12 @@ export function Services({show}){
       <div className="service-nav" ref={toolbar}>
         <div className="groups" role="group" aria-label="Категории услуг">
           {groups.map((label,i)=><button type="button" key={label} aria-pressed={filter===i} onClick={()=>change(i)}>
-            {label}<sup aria-hidden="true">{i?catalog.filter(s=>s.group===i).length:catalog.length}</sup>
+            {label}
             {filter===i&&<PencilMark/>}
           </button>)}
         </div>
         <button className="quote" ref={book} onClick={()=>setOpen(true)} aria-haspopup="dialog">
-          <NotePencil aria-hidden="true"/> Моя смета <b aria-live="polite">{items.length}</b>
+          <NotePencil aria-hidden="true"/> Моя смета <b className={items.length?'':'empty'} aria-live="polite">{items.length||null}</b>
         </button>
       </div>
       <div ref={grid} className="catalog">

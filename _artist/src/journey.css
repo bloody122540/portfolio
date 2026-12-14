@@ -4,15 +4,13 @@
 #plan-shop{top:var(--distance)}
 .journey{position:sticky;top:0;height:var(--spread);isolation:isolate;overflow:hidden;display:flex;align-items:center;padding:0 6vw 3svh;background:linear-gradient(45deg,#fffcf321,#fff7e138)}
 .coast{position:absolute;top:10%;right:-2%;width:65%;height:83%;mask-image:url('/art/wash.svg');mask-size:100% 100%;mask-repeat:no-repeat;z-index:-1;mix-blend-mode:multiply;overflow:hidden}
-.coast img{width:300%;height:100%;max-width:none;object-fit:cover;object-position:50% center;will-change:transform;transition:object-position .95s cubic-bezier(.69,0,.24,1)}
+.coast img{width:300%;height:100%;max-width:none;object-fit:cover;object-position:50% center;will-change:transform;transition:object-position 1.38s ease-in-out}
 @media(min-aspect-ratio:1/1) and (min-width:761px){
  .coast{width:min(65vw,100svh);mask-image:url('/art/wash.svg'),radial-gradient(ellipse 26% 38% at 48% 35%,#000 42%,transparent 92%)}
  .view-landing .coast img{object-position:center top}
 }
 .chapter{position:relative;z-index:2;max-width:38vw}
 .chapter-no{display:flex;align-items:center;gap:1.55em;color:var(--wine);font-size:clamp(16px,min(1.38vw,2.52svh),28px);font-weight:500;letter-spacing:-.018em}
-.chapter-no span{font-size:.77em;letter-spacing:.16em;font-variant-numeric:tabular-nums;display:flex;gap:1.45em;align-items:center}
-.chapter-no span:before{content:'';width:3.3em;background:#933527;height:1px}
 .chapter h2{font-size:clamp(58px,min(6.7vw,10.6svh),148px);letter-spacing:-.06em;line-height:1.02;margin:.32em 0 .24em -.035em}
 .chapter h2 span+span{display:none}
 .chapter p{font-size:clamp(16px,min(1.33vw,2.35svh),27px);line-height:1.48;max-width:35ch;color:#43271d;min-height:4.44em}
@@ -33,7 +31,6 @@
 .route-options button[aria-pressed=true]:after{transform:scaleX(1)}
 .route-options button[aria-pressed=true]{color:var(--wine);font-weight:500}
 .route-controls a{margin-left:auto;font-weight:500;padding:.7em 0}
-.route-controls sup{color:var(--wine);font-size:.7em}
 #top .sketch-fee{display:inline-block;color:var(--wine);font-family:'Bad Script',cursive;font-size:clamp(18px,1.59vw,33px);line-height:1.36;rotate:-2deg;letter-spacing:-.035em;margin-top:.7em;scroll-margin-top:27svh}
 #top .sketch-fee:hover{text-decoration:underline;text-underline-offset:.26em}
 #top .copy .stroke{margin-top:4.1svh}
@@ -95,9 +92,7 @@
 @media(max-width:760px){#sections{gap:0}}
 @media(max-width:370px){
  .chapter-no{gap:.7em;font-size:14px}
- .chapter-no span{gap:.7em}
- .chapter-no span:before{width:2.2em}
- .chapter h2{font-size:30px}
+   .chapter h2{font-size:30px}
  .chapter p{min-height:5.52em}
  .chapter strong{font-size:28px}
  .chapter-buttons{font-size:13px;gap:11px}
