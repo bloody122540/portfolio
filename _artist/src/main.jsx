@@ -5,6 +5,7 @@ import "./styles.css";
 import "./atelier.css";
 import "./devices.css";
 import "./works.css";
+import "./refine.css";
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>

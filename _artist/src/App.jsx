@@ -1,11 +1,13 @@
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {ArrowLeft} from '@phosphor-icons/react/dist/csr/ArrowLeft';
 import {ArrowRight} from '@phosphor-icons/react/dist/csr/ArrowRight';
 import {Services,readSelection} from './Services';
 import {Drawing} from './Drawing';
 import {Header,Studio,Contact} from './Stationery';
-import {projects,telegram} from './content';
-import {WorkIndex} from './Works';
+import {projects} from './content';
+import {CopyText} from './Stationery';
+import {actions} from './Showroom';
+import {WorkIndex,sections} from './Works';
 import {Devices} from './Devices';
 import '@fontsource/prata';
 import '@fontsource-variable/golos-text';
@@ -65,7 +67,8 @@ function Sketchbook({show,openQuote,hasQuote}){
         <div aria-live="polite" aria-atomic="true" key={item.slug} className="legend">
           <h1 className={'title '+item.slug}>{item.name}</h1>
         </div>
-        <button className="stroke" onClick={()=>show(current)}>Открыть проект{ink}</button>
+        <button className="stroke" onClick={()=>show(current,0,undefined,true)}>{actions[item.slug]}{ink}</button>
+        <a className="jump-works" href="#works">К работам</a>
       </div>
       <div className="turns">
         <button onClick={()=>jump(-1)} aria-label="Предыдущий эскиз"><ArrowLeft weight="light"/></button>
@@ -77,32 +80,68 @@ function Sketchbook({show,openQuote,hasQuote}){
   </div>
 }
 
-function Case({index,change,close,frame,initialDevice}){
+const platforms=['desktop','tablet','phone'];
+const deviceForWidth=()=>innerWidth<=760?2:innerWidth<=1024?1:0;
+const routeFor=({index,live,frame,device})=>'#case/'+projects[index].slug+'/'+(live?'live':frame)+'/'+platforms[device];
+function readCase(){
+  const [kind,slug,view,platform]=location.hash.slice(1).split('/');
+  const index=projects.findIndex(p=>p.slug===slug);
+  if(kind!=='case'||index<0)return null;
+  return {index,frame:['0','1','2'].includes(view)?Number(view):0,device:platforms.includes(platform)?platforms.indexOf(platform):deviceForWidth(),live:view==='live'};
+}
+function Case({active,change,close,discuss}){
+  const {index,frame,device,live}=active;
   const ref=useRef();
-  const [device,setDevice]=useState(initialDevice);
   const [zoom,setZoom]=useState(false);
   const item=projects[index];
-  useEffect(()=>{
+  const screenName=live?actions[item.slug]:frame?sections[item.slug][frame-1]:'Главная';
+  const link=location.origin+location.pathname+routeFor(active);
+  useLayoutEffect(()=>{
     const dialog=ref.current;
-    dialog.showModal();
     const before=document.documentElement.style.overflow;
+    const opener=document.activeElement;
+    dialog.showModal();
     document.documentElement.style.overflow='hidden';
-    return ()=>{dialog.close();document.documentElement.style.overflow=before};
+    return ()=>{dialog.close();document.documentElement.style.overflow=before;opener?.focus({preventScroll:true})};
   },[]);
+  // Events stay in the document. No visitor IDs, quote content or network calls.
+  function signal(name){
+    document.dispatchEvent(new CustomEvent('portfolio:'+name,{detail:{slug:item.slug,screen:live?'live':frame,platform:platforms[device]}}));
+  }
+  useEffect(()=>{
+    signal('case-open');
+    const host=ref.current;
+    function tried(e){
+      if(!e.target.closest('.showroom button,.showroom input,.showroom .try-image>img'))return;
+      if(e.type==='touchend'&&!e.target.closest('.shoe-sample,.editorial-sample'))return;
+      signal('demo-use');
+      detach();
+    }
+    function detach(){for(const event of ['click','input','touchend'])host.removeEventListener(event,tried)}
+    for(const event of ['click','input','touchend'])host.addEventListener(event,tried);
+    return detach;
+  },[index,live]);
   function turn(direction){
     setZoom(false);
-    change((index+length+direction)%length);
+    change({index:(index+length+direction)%length,frame:0});
     ref.current.scrollTop=0;
   }
-  return <dialog className={zoom?'project zoomed':'project'} aria-labelledby="case-name" ref={ref} onCancel={e=>{if(zoom){e.preventDefault();setZoom(false)}else close()}} onClick={e=>{if(e.target===ref.current)close()}} onKeyDown={e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))turn(e.key==='ArrowLeft'?-1:1)}}>
+  function keyboard(e){
+    if(e.target.closest('.showroom')||e.metaKey||e.altKey||e.ctrlKey)return;
+    if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();turn(e.key==='ArrowLeft'?-1:1)}
+  }
+  return <dialog className={zoom?'project zoomed':'project'} aria-labelledby="case-name" ref={ref} onCancel={e=>{e.preventDefault();if(zoom)setZoom(false);else close()}} onClick={e=>{if(e.target===ref.current)close()}} onKeyDown={keyboard}>
     <article>
-      <Devices item={item} initialFrame={frame} device={device} setDevice={setDevice} zoom={zoom} setZoom={setZoom} close={close}>
-        <div className="case-copy" aria-live="polite">
-          {item.status&&<small>{item.status}</small>}
-          <h2 id="case-name">{item.name}</h2>
+      <Devices item={item} live={live} setLive={value=>{setZoom(false);change({live:value})}}
+        frame={frame} setFrame={n=>change({frame:n})} device={device} setDevice={n=>change({device:n,live:false})}
+        zoom={zoom} setZoom={setZoom} close={close}>
+        <div className="case-copy">
+          <small>{item.status?item.status+' · ':''}{screenName}</small>
+          <h2 id="case-name" aria-live="polite">{item.name}</h2>
           <p>{item.description}</p>
-          <a className="discuss" href={telegram+'?text='+encodeURIComponent('Антон, здравствуйте! Понравился проект '+item.name+'. Хочу обсудить похожий сайт.')} {...external}>Стоимость обсудим индивидуально</a>
-          <a className="stroke" href={'https://bloody122540.github.io/portfolio/'+item.slug+'/'} {...external}>{item.status?'Смотреть демо':'Открыть сайт'}{ink}</a>
+          <button className="discuss" onClick={()=>{signal('discuss');discuss(item.name+' · '+screenName,link)}}>Обсудить похожий проект</button>
+          <a className="stroke" href={'../'+item.slug+'/'} {...external}>{item.status?'Смотреть демо':'Открыть сайт'}{ink}</a>
+          <div className="case-link"><CopyText text={link} label="Копировать ссылку" description="Копировать ссылку на этот экран"/></div>
         </div>
       </Devices>
       <div className="case-nav">
@@ -113,8 +152,48 @@ function Case({index,change,close,frame,initialDevice}){
   </dialog>
 }
 export function App(){
-  const [active,setActive]=useState(null);
-  function show(index,frame=0,initialDevice=0){setActive({index,frame,initialDevice})}
+  const [active,setActive]=useState(readCase);
+  const [interest,setInterest]=useState(null);
+  const returnPoint=useRef(null);
+  function show(index,frame=0,device=deviceForWidth(),live=false){
+    const next={index,frame,device,live};
+    returnPoint.current={href:location.href,y:window.scrollY};
+    history.pushState({fromPage:true},'',routeFor(next));
+    setActive(next);
+  }
+  function change(patch){
+    const next={...active,...patch};
+    history.replaceState(history.state,'',routeFor(next));
+    setActive(next);
+  }
+  function close(){
+    if(history.state?.fromPage)history.back();
+    else{
+      history.replaceState(null,'','#works');
+      setActive(null);
+      requestAnimationFrame(()=>document.getElementById('works').scrollIntoView());
+    }
+  }
+  function discuss(name,url){
+    setInterest({name,url});
+    close();
+    setOpen(true);
+  }
+  useEffect(()=>{
+    function navigate(){
+      const page=readCase();
+      if(page)setOpen(false);
+      setActive(page);
+      const point=returnPoint.current;
+      if(!page&&point?.href===location.href){
+        requestAnimationFrame(()=>{
+          if(location.href===point.href)window.scrollTo({top:point.y,behavior:'instant'});
+        });
+      }
+    }
+    addEventListener('popstate',navigate);
+    return ()=>removeEventListener('popstate',navigate);
+  },[]);
   const [items,setItems]=useState(readSelection);
   const [open,setOpen]=useState(false);
   const contact={openQuote:()=>setOpen(true),hasQuote:items.length>0};
@@ -122,10 +201,15 @@ export function App(){
     // Support direct links to sections, including the previous about page anchor.
     const reveal=()=>{
       const id=location.hash.slice(1);
-      if(id)document.getElementById(id==='workshop'?'artist':id)?.scrollIntoView({behavior:'instant'});
+      if(!id.startsWith("case/")&&id&&!document.querySelector("dialog[open]"))document.getElementById(id==='workshop'?'artist':id)?.scrollIntoView({behavior:'instant'});
     };
     let frame;
-    const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(reveal)};
+    const schedule=event=>{
+      cancelAnimationFrame(frame);
+      // Let back navigation restore the exact scroll offset within the section.
+      if(event?.oldURL.includes('#case/'))return;
+      frame=requestAnimationFrame(reveal);
+    };
     schedule();
     window.addEventListener('hashchange',schedule);
     return ()=>{cancelAnimationFrame(frame);window.removeEventListener('hashchange',schedule)};
@@ -135,9 +219,9 @@ export function App(){
       <Sketchbook show={show} {...contact}/>
       <WorkIndex show={show}/>
       <Studio show={show}/>
-      <Services show={show} items={items} setItems={setItems} open={open} setOpen={setOpen}/>
+      <Services interest={interest} clearInterest={()=>setInterest(null)} show={show} items={items} setItems={setItems} open={open&&!active} setOpen={setOpen}/>
     </main>
     <Contact {...contact}/>
-    {active&&<Case {...active} change={show} close={()=>setActive(null)}/>}
+    {active&&<Case active={active} change={change} close={close} discuss={discuss}/>}
   </>
 }

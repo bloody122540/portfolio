@@ -45,8 +45,8 @@ export const projects = [
     "slug": "leader-classic",
     "name": "Leader Classic",
     "type": "Лендинг",
-    "status": "",
-    "description": "Адаптировал страницу под разные экраны, настроил анимации и интерактивные элементы."
+    "status": "Демо",
+    "description": "Сверстал адаптивную страницу и связал ползунок с диаграммой. В демонстрации использованы условные данные."
   }
 ];
 export const telegram = 'https://t.me/EasyStylee';

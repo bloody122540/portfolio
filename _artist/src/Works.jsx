@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {projects} from './content';
 
-const sections={
+export const sections={
   hazze: ['Студия', 'Съёмки'],
   'pokolenie-plitki': ['Каталог', 'Интерьеры'],
   fm: ['Услуги', 'Автопарк'],
@@ -83,8 +83,8 @@ function Preview({item,frame,open,choose}){
       </button>
     </div>
     <div className="folio-tools">
-      <ScreenStrip item={item} frame={frame} choose={choose}/>
-      <button className="folio-open" aria-haspopup="dialog" onClick={()=>open(0)}>Открыть проект</button>
+      <div className="print-label"><ScreenStrip item={item} frame={frame} choose={choose}/><small>{frame?sections[item.slug][frame-1]:"Главная"}</small></div>
+      <button className="folio-open" aria-haspopup="dialog" onClick={()=>open(undefined,true)}>Попробовать</button>
     </div>
   </div>
 }
@@ -110,7 +110,7 @@ export function WorkIndex({show}){
     <div className="section-title"><h2 id="works-title">Работы</h2><a href="#artist">Об авторе</a></div>
     <div className="archive">
       <ol>{projects.map((item,i)=><li key={item.slug}>
-        <button onPointerMove={e=>preview(e,i)} onPointerLeave={cancel} onFocus={()=>pick(i)}
+        <button onPointerMove={e=>preview(e,i)} onPointerLeave={cancel} onFocus={()=>pick(i)} onKeyDown={e=>{if(e.key==="ArrowRight"&&matchMedia("(min-width:761px)").matches){e.preventDefault();e.currentTarget.closest(".archive").querySelector(".folio-tools [aria-pressed=true]").focus({preventScroll:true})}}}
           onClick={()=>show(i,selected===i?frame:0)} aria-haspopup="dialog" className={selected===i?'chosen':''}>
           <span className="thumb" aria-hidden="true">
             <img src={shot(item,0,'mini-')} width="288" height="180" loading="lazy" alt=""/>
@@ -119,7 +119,7 @@ export function WorkIndex({show}){
           <span>{item.name}</span>
         </button>
       </li>)}</ol>
-      <Preview item={projects[selected]} frame={frame} choose={choose} open={device=>show(selected,frame,device)}/>
+      <Preview item={projects[selected]} frame={frame} choose={choose} open={(device,live)=>show(selected,frame,device,live)}/>
     </div>
   </section>
 }

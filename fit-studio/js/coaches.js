@@ -10,6 +10,7 @@
             panels[i].hidden = i !== index;
         });
         portrait.src = document.querySelectorAll('.coach img')[index].src;
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) portrait.animate([{opacity:.25, transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:320});
     }
     tabs.forEach((tab, i) => tab.addEventListener('click', () => change(i)));
     document.querySelectorAll('[data-coach]').forEach(button => {

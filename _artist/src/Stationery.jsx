@@ -36,7 +36,7 @@ function Mark(){
   </svg>
 }
 function Brand(){
-  return <a className="brand" href="#top"><Mark/><b>Антон Власов</b></a>
+  return <a className="brand" href="#top"><Mark/><span><b>Антон Власов</b><small>Дизайн и разработка сайтов</small></span></a>
 }
 export function Header({openQuote,hasQuote}){
   const [mode,menu]=useState('');
@@ -84,13 +84,27 @@ export function Header({openQuote,hasQuote}){
   </header>
 }
 
+const process=[
+  ['В мастерской','art/artist','Художник рисует эскиз для сайта Hazze в раскрытом альбоме'],
+  ['Эскиз','traces/hazze','Карандашный портрет модели в очках'],
+  ['В цвете','art/hazze','В цветном рисунке появились красный и бирюзовый свет'],
+  ['Сайт','screens/hazze','Первый экран Hazze с готовой фотографией и типографикой']
+];
 export function Studio({show}){
+  const [stage,select]=useState(0);
   return <section id="artist" className="studio">
-    <img src="./art/artist.webp" alt="Художник рисует эскиз для сайта Hazze в раскрытом альбоме" loading="lazy"/>
+    <figure className="study">
+      <div aria-live="polite">
+        <img key={stage} className={'stage-'+stage} loading={stage?'eager':'lazy'} src={'./'+process[stage][1]+'.webp'} alt={process[stage][2]}/>
+      </div>
+      <figcaption role="group" aria-label="Как создавался образ Hazze">
+        {process.map(([name],i)=><button key={name} onClick={()=>select(i)} aria-pressed={i===stage}>{name}</button>)}
+      </figcaption>
+    </figure>
     <div>
       <h2>Я художник<br/>и разработчик</h2>
       <p>Меня зовут Антон Власов. Когда рисую сайт, сначала решаю, куда упадёт взгляд. А потом продумываю, что человеку захочется сделать дальше.</p>
-      <p>В <button className="ink-link" onClick={()=>show(1)}>каталоге плитки</button> можно примерить оттенок в интерьере. На <button className="ink-link" onClick={()=>show(2)}>сайте ФМ</button> можно сразу подобрать машину под задачу.</p>
+      <p>В <button className="ink-link" onClick={()=>show(1,0,undefined,true)}>каталоге плитки</button> можно примерить оттенок в интерьере. На <button className="ink-link" onClick={()=>show(2,0,undefined,true)}>сайте ФМ</button> можно сразу подобрать машину под задачу.</p>
       <p>Сам веду проект от эскиза в Figma до запуска. Пишу код, работаю с WordPress и Tilda, проверяю сайт на телефоне. После запуска остаюсь на связи.</p>
       <a className="stroke" href="#tariffs">Сколько стоит сайт<img className="ink" src="./art/stroke.webp" alt=""/></a>
     </div>

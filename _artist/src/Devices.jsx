@@ -1,5 +1,6 @@
+import {Showroom} from './Showroom';
 import {ScreenStrip,shot} from './Works';
-import {useRef,useState} from 'react';
+import {useRef} from 'react';
 import {Monitor} from '@phosphor-icons/react/dist/csr/Monitor';
 import {DeviceTablet} from '@phosphor-icons/react/dist/csr/DeviceTablet';
 import {DeviceMobile} from '@phosphor-icons/react/dist/csr/DeviceMobile';
@@ -13,9 +14,7 @@ const views=[
   ['Телефон', DeviceMobile, 'phone-', 'на телефоне']
 ];
 
-export function Devices({item,initialFrame,device,setDevice,zoom,setZoom,close,children}){
-  const [picked,pick]=useState(null);
-  const frame=picked?.slug===item.slug?picked.frame:initialFrame;
+export function Devices({item,frame,setFrame,device,setDevice,live,setLive,zoom,setZoom,close,children}){
   const gesture=useRef(),group=useRef(),suppress=useRef(false),dir=useRef(1);
   function select(index,delta=index-device){
     dir.current=Math.sign(delta);
@@ -57,13 +56,14 @@ export function Devices({item,initialFrame,device,setDevice,zoom,setZoom,close,c
   }
   return <>
     <div className="case-bar">
+      <button className="try-tab" aria-pressed={live} onClick={()=>setLive(!live)}>В действии</button>
       <div role="group" aria-label="Версия сайта" className="switch" onKeyDown={keyboard} ref={group}>
-        {views.map(([label,Icon],i)=><button key={label} aria-pressed={device===i} onClick={()=>select(i)}><Icon aria-hidden="true"/>{label}</button>)}
+        {views.map(([label,Icon],i)=><button key={label} aria-pressed={!live&&device===i} onClick={()=>select(i)}><Icon aria-hidden="true"/>{label}</button>)}
       </div>
       <button aria-label="Закрыть проект" onClick={close}><X weight="light"/></button>
     </div>
     <div className="case-main">
-      <div className="case-screens">
+      {live?<Showroom item={item}/>:<div className="case-screens">
       <button className="proof-window" onKeyDown={keyboard} aria-label={zoom?'Уменьшить макет':'Увеличить макет'}
         onPointerDown={start} onPointerMove={track} onPointerCancel={end} onPointerUp={end}
         onClick={e=>{if(!e.detail||!suppress.current)setZoom(!zoom)}}>
@@ -75,8 +75,8 @@ export function Devices({item,initialFrame,device,setDevice,zoom,setZoom,close,c
         </span>
         <span className="expand-icon" aria-hidden="true">{zoom?<CornersIn/>:<CornersOut/>}</span>
       </button>
-      <ScreenStrip item={item} frame={frame} choose={n=>pick({slug:item.slug,frame:n})}/>
-      </div>
+      <ScreenStrip item={item} frame={frame} choose={setFrame}/>
+      </div>}
       {children}
     </div>
   </>

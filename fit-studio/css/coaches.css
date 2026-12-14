@@ -29,3 +29,7 @@ html:has(.program[open]){overflow:hidden;scrollbar-gutter:stable}
 .program-faq{display:block;color:#2269ac;margin:17px auto 0;text-align:center}
 @media(width <=992px){.hero__images{width:100%}}
 @media(width <=576px){.program{padding:18px}.hero__choose{max-width:27%;padding:8px;font-size:12px}.program-intro{gap:14px}}
+
+.coach{position:relative}
+.coach-label{position:absolute;inset:auto 0 0;padding:16% 4% 5%;font:500 clamp(17px,2vw,29px)/1.2 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.035em;text-align:center;color:#fff;background:linear-gradient(transparent,#08102abc);pointer-events:none}
+@media(prefers-reduced-motion:no-preference){.program-intro img{animation:program-in .42s ease}}

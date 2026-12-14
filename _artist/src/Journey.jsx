@@ -9,7 +9,7 @@ import './journey.css';
 const stops=[
   {id:'landing',title:<>Лендинг<br/>под ключ</>,short:'Лендинг',text:'Одна страница для запуска продукта. Покажу, как он работает, отвечу на главные вопросы и подключу форму заявки.',demo:'Пример лендинга'},
   {id:'company',title:<>Сайт<br/>компании</>,short:'Компания',text:'Расскажу об услугах, соберу ваши проекты и отзывы. В WordPress вы сможете добавлять работы самостоятельно.',demo:'Пример сайта'},
-  {id:'shop',title:<>Интернет-<br/>магазин</>,short:'Магазин',text:'Проведу покупателя от витрины до оформления заказа. Соберу каталог, страницы товаров и корзину.',demo:'Пример товара'}
+  {id:'shop',title:<>Интернет-<br/>магазин</>,short:'Магазин',text:'Проведу покупателя от витрины до оформления заказа. Соберу каталог, страницы товаров и корзину.',demo:'Пример каталога'}
 ].map(s=>({...s,service:catalog.find(c=>c.id===s.id)}));
 
 const quiet=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -97,7 +97,7 @@ export function Journey({items,choose,show}){
         </div>
         <div className="chapter-buttons">
           <button className="quote-it" onClick={()=>choose(service)} aria-haspopup="dialog">{items.includes(service)?'В моей смете':'Добавить в смету'}</button>
-          <button className="proof" onClick={()=>show(service.example)} aria-haspopup="dialog">{stop.demo}</button>
+          <button className="proof" onClick={()=>show(service.example,service.id==="shop"?1:0,undefined,service.id!=="shop")} aria-haspopup="dialog">{stop.demo}</button>
         </div>
       </div>
       <div className="route-controls">

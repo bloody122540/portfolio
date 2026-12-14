@@ -36,7 +36,7 @@ function PencilMark(){
   </svg>
 }
 
-function Order({items,toggle,close}){
+function Order({note,setNote,items,toggle,close,interest,clearInterest,pending,resolve}){
   const dialog=useRef();
   useLayoutEffect(()=>{
     const modal=dialog.current;
@@ -46,11 +46,27 @@ function Order({items,toggle,close}){
     return ()=>{modal.close();document.documentElement.style.overflow=prev};
   },[]);
   const summary=estimate(items);
-  const draft=['Антон, здравствуйте! Хочу обсудить проект.',...items.map(s=>s.name+' ('+price(s.amount,s.monthly)+')'),'','Предварительно '+summary.join(' + ')+'.','','Подскажите, пожалуйста, сроки и стоимость.'].join('\n');
+  const draft=['Антон, здравствуйте! Хочу обсудить проект.',
+    interest&&'Ориентир: '+interest.name,interest?.url,
+    ...items.map(s=>s.name+' ('+price(s.amount,s.monthly)+')'),
+    summary.length>0&&'Предварительно '+summary.join(' + ')+'.',
+    note.trim(),'Подскажите, пожалуйста, сроки и стоимость.'].filter(Boolean).join('\n');
   return <dialog className="brief" ref={dialog} onCancel={close} onClick={e=>{if(e.target===dialog.current)close()}} aria-labelledby="brief-name">
     <div className="brief-paper">
-      <div className="brief-top"><h2 id="brief-name">Моя смета</h2><button aria-label="Закрыть смету" onClick={close}><X/></button></div>
-      {items.length>0?<><ul>
+      <div className="brief-top"><h2 id="brief-name">{pending?'Сравнить варианты':interest&&!items.length?'Обсудить проект':'Моя смета'}</h2><button aria-label="Закрыть смету" onClick={close}><X/></button></div>
+      {pending?<div className="compare-plans">
+        <p>Выберите основу для одного сайта. Дополнительные услуги сохранятся.</p>
+        {items.filter(s=>s.group===1).map(s=><div key={s.id} className="plan-row">
+          <div><strong>{s.name}</strong><small>{price(s.amount)} · В смете</small></div>
+          <button className="again" aria-label={"Заменить "+s.name+" на "+pending.name} onClick={()=>resolve(s)}>Заменить</button>
+        </div>)}
+        <div className="plan-row candidate"><div><strong>{pending.name}</strong><small>{price(pending.amount)} · Новый вариант</small></div></div>
+        <p>{pending.description}</p>
+        <button className="again send" onClick={()=>resolve(null)}>Оставить как есть</button>
+        <button className="again separate" onClick={()=>resolve('add')}>Добавить ещё сайт · {price(pending.amount)}</button>
+      </div>:<>
+      {interest&&<div className="reference-note"><div><small>Понравилась работа</small>{interest.name}</div><button aria-label="Убрать пример" onClick={clearInterest}><X/></button></div>}
+      {items.length>0&&<><ul>
         {items.map(s=><li key={s.id}>
           <img alt="" src={'./services/'+s.id+'.webp'}/>
           <span>{s.name}<small>{price(s.amount,s.monthly)}</small></span>
@@ -59,9 +75,16 @@ function Order({items,toggle,close}){
       </ul>
       <div className="total" aria-live="polite"><small>Предварительно</small>{summary.map(line=><span key={line}>{line}</span>)}</div>
       <p>Цены указаны за базовый объём. Совпадающие работы учту один раз. Точную сумму и сроки согласуем до начала проекта.</p>
+      </>}
+      {(items.length>0||interest)?<>
+      <label className="brief-note">Что важно учесть?
+        <textarea value={note} onChange={e=>setNote(e.target.value)} maxLength={420} rows="2" placeholder="Например, показать товары в интерьере"/>
+      </label>
+      <details className="draft"><summary>Посмотреть сообщение</summary><p>{draft}</p></details>
       <a className="send" target="_blank" rel="noopener noreferrer" href={telegram+'?text='+encodeURIComponent(draft)}>Обсудить в Telegram <PaperPlaneTilt size={21}/></a>
       </>:<p>Выберите нужные услуги в каталоге, чтобы узнать примерную стоимость и подготовить сообщение в Telegram.</p>}
-      <div className="brief-end">{items.length>0&&<CopyText text={draft} label="Копировать смету"/>}<a className="again" href="#prices" onClick={close}>{items.length?'Добавить услуги':'Выбрать услуги'}</a></div>
+      <div className="brief-end">{(items.length>0||interest)&&<CopyText text={draft} label={items.length?"Копировать смету":"Копировать текст"}/>}<a className="again" href="#prices" onClick={close}>{items.length?'Добавить услуги':'Выбрать услуги'}</a></div>
+      </>}
     </div>
   </dialog>
 }
@@ -75,7 +98,7 @@ function Service({item,selected,toggle,show}){
       </div>
       <h3>{name}</h3>
       <p>{description}</p>
-      {Number.isInteger(example)&&<button className="example" onClick={()=>show(example)} aria-haspopup="dialog" aria-label={id==='shop'?'Пример страницы товара':'Смотреть пример, '+name}>{id==='shop'?'Пример страницы товара':'Смотреть пример'}</button>}
+      {Number.isInteger(example)&&<button className="example" onClick={()=>show(example,id==="shop"?1:0)} aria-haspopup="dialog" aria-label={id==='shop'?'Пример каталога':'Смотреть пример, '+name}>{id==='shop'?'Пример каталога':'Смотреть пример'}</button>}
       <div className="sheet-line">
         <b>{price(amount)}{monthly&&<small>в месяц</small>}</b>
         <button className="pick" aria-pressed={selected} aria-label={name+', '+(selected?'убрать из сметы':'добавить в смету')} onClick={e=>toggle(item,e.currentTarget)}>
@@ -86,12 +109,27 @@ function Service({item,selected,toggle,show}){
   </article>
 }
 
-export function Services({show,items,setItems,open,setOpen}){
+export function Services({show,items,setItems,open,setOpen,interest,clearInterest}){
+  const [note,setNote]=useState('');
+  const [pending,compare]=useState(null);
+  function confirm(item){
+    if(item.group!==1||items.includes(item)||!items.some(s=>s.group===1))return false;
+    compare(item);
+    setOpen(true);
+    return true;
+  }
+  function resolve(previous){
+    if(previous)setItems(current=>previous==='add'?[...current,pending]:current.map(s=>s===previous?pending:s));
+    compare(null);
+  }
   const [filter,setFilter]=useState(0);
   const grid=useRef(),toolbar=useRef(),book=useRef(),before=useRef(null);
   const messenger=useRef(),delivery=useRef();
   useEffect(()=>()=>{delivery.current?.kill()},[]);
-  const list=catalog.filter(i=>!filter||i.group===filter);
+  const base=items.find(i=>i.group===1);
+  const related=base&&({landing:['crm','bot'],company:['crm','care'],shop:['payment','stock','crm'],catalogue:['stock','crm'],platform:['bot','care']}[base.id]);
+  const list=catalog.filter(i=>filter===groups.length?related?.includes(i.id):!filter||i.group===filter);
+  useEffect(()=>{if(!base&&filter===groups.length)setFilter(0)},[base,filter]);
   useEffect(()=>{
     const reveal=()=>{
       if(!location.hash.startsWith('#service-'))return;
@@ -105,6 +143,7 @@ export function Services({show,items,setItems,open,setOpen}){
     try{sessionStorage.setItem(storageKey,JSON.stringify(items.map(s=>s.id)))}catch{}
   },[items]);
   function toggle(item,origin){
+    if(confirm(item))return;
     setItems(prev=>prev.includes(item)?prev.filter(s=>s!==item):[...prev,item]);
     if(reduced()||open||!origin)return;
     const bird=messenger.current;
@@ -167,6 +206,7 @@ export function Services({show,items,setItems,open,setOpen}){
     return ()=>{watch.disconnect();ctx.revert()};
   },[filter]);
   function choose(service){
+    if(confirm(service))return;
     setItems(prev=>prev.includes(service)?prev:[...prev,service]);
     setOpen(true);
   }
@@ -176,7 +216,7 @@ export function Services({show,items,setItems,open,setOpen}){
     <div className="page">
       <div className="price-intro">
         <h2 id="price-title">Услуги и <span>цены<img src="./art/stroke.webp" alt=""/></span></h2>
-        <p>Добавьте услуги в смету. Я уточню задачу и согласую с вами стоимость и сроки.</p>
+        <p>Выберите формат сайта и дополнения. При выборе второго формата можно сравнить цены.</p>
       </div>
       <div className="service-nav" ref={toolbar}>
         <div className="groups" role="group" aria-label="Категории услуг">
@@ -189,6 +229,7 @@ export function Services({show,items,setItems,open,setOpen}){
           <NotePencil aria-hidden="true"/> Моя смета <b className={items.length?'':'empty'} aria-live="polite">{items.length||null}</b>
         </button>
       </div>
+      {base&&<div className="recommend"><span>В смете · {base.name}</span><button onClick={()=>change(filter===groups.length?0:groups.length)}>{filter===groups.length?'Все услуги':'Подобрать дополнения'}</button></div>}
       <div ref={grid} className="catalog">
         {list.map(s=><Service key={s.id} item={s} show={show} selected={items.includes(s)} toggle={toggle}/>)}
       </div>
@@ -197,6 +238,6 @@ export function Services({show,items,setItems,open,setOpen}){
         <p>Нужна другая услуга?</p><a className="stroke" href="#contact">Рассказать о задаче<img src="./art/stroke.webp" className="ink" alt=""/></a>
       </div>
     </div>
-    {open&&<Order items={items} toggle={toggle} close={()=>setOpen(false)}/>}
+    {open&&<Order note={note} setNote={setNote} items={items} interest={interest} clearInterest={clearInterest} pending={pending} resolve={resolve} toggle={toggle} close={()=>{compare(null);setOpen(false)}}/>}
   </section></>
 }
