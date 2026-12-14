@@ -1,0 +1,31 @@
+.hero__images{width:64%;flex:none;box-shadow:0 12px 32px rgb(34 70 98 / 9%)}
+@media(992px < width <= 1260px){
+    .hero__title{font-size:4.9vw}
+    .hero__info .text{margin-bottom:8vw}
+}
+.coach{width:50%;border:0;background:none;display:block;padding:0;cursor:pointer;overflow:hidden}
+.hero__images .coach img{width:100%;height:100%;aspect-ratio:350/513;display:block;object-fit:cover}
+.coach:focus-visible{outline:3px solid white;outline-offset:-5px}
+.hero__choose{pointer-events:none;animation:none;border-color:#263e6024;background:#fffffff5;box-shadow:0 8px 26px #2511381f;font-weight:500;line-height:1.35}
+.js-anim .faq .reveal--right{transform:translateY(22px)}
+.js-anim .faq .reveal--right.is-visible{transform:none}
+.news__article{transition:box-shadow .45s,translate .45s}
+.news__article:hover{box-shadow:0 12px 25px #16375512;translate:0 -4px}
+.program{margin:auto;background:white;width:min(470px,94vw);max-height:92svh;border:none;padding:26px;color:#2c332f;box-shadow:0 18px 80px #1026344a}
+.program::backdrop{background:#071221aa}
+.program[open],.program p:not([hidden]){animation:program-in .38s cubic-bezier(.15,.7,.25,1)}
+@keyframes program-in{from{opacity:0;translate:0 10px}}
+html:has(.program[open]){overflow:hidden;scrollbar-gutter:stable}
+.program button{background:none;border:none;cursor:pointer;color:inherit}
+.program-close{position:absolute;top:8px;right:5px;width:42px;height:42px;font:30px/1 Ubuntu,sans-serif}
+.program-intro{display:flex;align-items:center;gap:22px;margin-right:20px}
+.program-intro img{width:24%;aspect-ratio:.8;object-fit:cover;object-position:center 20%}
+.program h2{font:600 clamp(21px,5.5vw,32px)/1.14 Oswald,sans-serif;text-transform:uppercase}
+.program-tabs{display:flex;margin:20px 0;border-bottom:1px solid #e7e7e7;gap:24px}
+.program-tabs button{font:500 17px Ubuntu,sans-serif;min-height:44px;padding:0;border-bottom:2px solid transparent}
+.program-tabs button[aria-pressed=true]{color:#2269ac;border-color:#3596ed}
+.program p.text{line-height:1.5;margin:0 0 24px}
+.program .button{width:100%;text-align:center}
+.program-faq{display:block;color:#2269ac;margin:17px auto 0;text-align:center}
+@media(width <=992px){.hero__images{width:100%}}
+@media(width <=576px){.program{padding:18px}.hero__choose{max-width:27%;padding:8px;font-size:12px}.program-intro{gap:14px}}

@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Hazze</title>
     <meta name="description" content="Hazze — fashion studio: services, portfolio, team and the latest blog posts.">
+    <link rel="preload" href="images/hero-bg.jpg" as="image">
     <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,12 +43,12 @@
                                 <li class="active"><a href="index.html" aria-current="page">Home</a></li>
                                 <li><a href="about-us.html">About Us</a></li>
                                 <li><a href="blog.html">Blog</a></li>
-                                <li class="has-submenu"><a href="#">Test</a>
+                                <li class="has-submenu"><a href="index.html#portfolio">Portfolio</a>
                                     <ul class="sub-menu">
-                                        <li><a href="#">Sub1</a></li>
-                                        <li><a href="#">Sub2</a></li>
-                                        <li><a href="#">Sub3</a></li>
-                                        <li><a href="#">Sub4</a></li>
+                                        <li><a href="index.html#services">Services</a></li>
+                                        <li><a href="index.html#portfolio">Work</a></li>
+                                        <li><a href="index.html#team">Team</a></li>
+                                        <li><a href="about-us.html">Studio</a></li>
                                     </ul>
                                 </li>
                                 <li><a href="contact.html">Contact</a></li>
@@ -67,9 +68,8 @@
                     <div class="col-lg-5">
                         <div class="hs-text">
                             <span>Office Fashion</span>
-                            <h2>New Fashion</h2>
-                            <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor
-                                incididunt ut labore et dolore magna aliqua.</p>
+                            <h1>New Fashion</h1>
+                            <p>Sharp tailoring, coloured light and a different take on office wear. Explore the latest shoot from Hazze Studio.</p>
                             <a href="about-us.html" class="primary-btn">Read More</a>
                         </div>
                     </div>
@@ -89,17 +89,9 @@
                         <div class="as-text">
                             <div class="section-title">
                                 <span>About us</span>
-                                <h2>About Story</h2>
+                                <h2>Our Story</h2>
                             </div>
-                            <p class="f-para">Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
-                                tempor incididunt ut labore et dolore magna aliqua.<br />
-                                <br />
-                                Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor
-                                incididunt ut labore et dolore magna aliqua. Lorem ipsum dolor sit amet, consectetur
-                                adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna
-                                aliqua.<br />
-                                <br />
-                            </p>
+                            <p class="f-para">At Hazze, designers, stylists and makeup artists plan each shoot together. We start with the cut of a jacket, a fabric sample or a colour.<br><br>Then we test how the pieces look under the lights. The best combinations become the campaign, from the first portrait to the final lookbook.</p>
                             <a href="about-us.html" class="primary-btn">Read More</a>
                         </div>
                     </div>
@@ -107,13 +99,13 @@
             </div>
         </section>
 
-        <section class="services-section spad">
+        <section id="services" class="services-section spad">
             <div class="container">
                 <div class="row">
                     <div class="col-lg-12">
                         <div class="section-title">
                             <span>Our Services</span>
-                            <h2>Best Services Save The World</h2>
+                            <h2>Inside the Studio</h2>
                         </div>
                     </div>
                 </div>
@@ -122,41 +114,41 @@
                         <div class="service-item">
                             <img src="images/services/service-1.png" alt="" loading="lazy">
                             <h4>Modern Design</h4>
-                            <p>Brook embraces a modern look with various enhanced pre-defined page elements.</p>
+                            <p>We sketch silhouettes, pair fabrics and build a visual direction for the collection.</p>
                         </div>
                     </div>
                     <div class="col-lg-4 col-md-6">
                         <div class="service-item">
                             <img src="images/services/service-2.png" alt="" loading="lazy">
                             <h4>Content</h4>
-                            <p>Brook embraces a modern look with various enhanced pre-defined page elements.</p>
+                            <p>We shoot portraits, lookbooks and campaign images for print and digital.</p>
                         </div>
                     </div>
                     <div class="col-lg-4 col-md-6">
                         <div class="service-item">
                             <img src="images/services/service-3.png" alt="" loading="lazy">
                             <h4>Make Up</h4>
-                            <p>Brook embraces a modern look with various enhanced pre-defined page elements.</p>
+                            <p>We test colour and texture under the same lights we use for the final shots.</p>
                         </div>
                     </div>
                     <div class="col-lg-4 col-md-6">
                         <div class="service-item">
                             <img src="images/services/service-2.png" alt="" loading="lazy">
-                            <h4>Content</h4>
-                            <p>Brook embraces a modern look with various enhanced pre-defined page elements.</p>
+                            <h4>Styling</h4>
+                            <p>We bring garments, accessories and props together for each look.</p>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section class="portfolio-section spad">
+        <section id="portfolio" class="portfolio-section spad">
             <div class="container">
                 <div class="row">
                     <div class="col-lg-12">
                         <div class="section-title">
                             <span>Our Portfolio</span>
-                            <h2>Turn Your Dream Into Reality</h2>
+                            <h2>Selected Work</h2>
                         </div>
                     </div>
                 </div>
@@ -164,8 +156,8 @@
                     <div class="col-lg-6">
                         <div class="portfolio-item set-bg large-item" data-setbg="images/portfolio/portfolio-1.jpg">
                             <div class="pi-hover">
-                                <a href="#" class="chain-icon"><i class="fa fa-chain"></i></a>
-                                <a href="images/portfolio/portfolio-1.jpg" class="search-icon image-popup"><i
+                                <a href="about-us.html" class="chain-icon" aria-label="View related story"><i class="fa fa-chain"></i></a>
+                                <a href="images/portfolio/portfolio-1.jpg" class="search-icon image-popup" aria-label="Enlarge photograph"><i
                                         class="fa fa-search"></i></a>
                             </div>
                         </div>
@@ -173,8 +165,8 @@
                     <div class="col-lg-6">
                         <div class="portfolio-item set-bg" data-setbg="images/portfolio/portfolio-2.jpg">
                             <div class="pi-hover">
-                                <a href="#" class="chain-icon"><i class="fa fa-chain"></i></a>
-                                <a href="images/blog/blog-6.jpg" class="search-icon image-popup"><i
+                                <a href="blog.html" class="chain-icon" aria-label="View related story"><i class="fa fa-chain"></i></a>
+                                <a href="images/portfolio/portfolio-2.jpg" class="search-icon image-popup" aria-label="Enlarge photograph"><i
                                         class="fa fa-search"></i></a>
                             </div>
                         </div>
@@ -182,17 +174,17 @@
                             <div class="col-md-6">
                                 <div class="portfolio-item set-bg" data-setbg="images/portfolio/portfolio-3.jpg">
                                     <div class="pi-hover">
-                                        <a href="#" class="chain-icon"><i class="fa fa-chain"></i></a>
-                                        <a href="images/portfolio/portfolio-3.jpg" class="search-icon image-popup"><i
+                                        <a href="team/hailey-davis.html" class="chain-icon" aria-label="View related story"><i class="fa fa-chain"></i></a>
+                                        <a href="images/portfolio/portfolio-3.jpg" class="search-icon image-popup" aria-label="Enlarge photograph"><i
                                                 class="fa fa-search"></i></a>
                                     </div>
                                 </div>
                             </div>
                             <div class="col-md-6">
-                                <div class="portfolio-item set-bg" data-setbg="images/portfolio/portfolio-4.jpg">
+                                <div class="portfolio-item set-bg" data-setbg="images/blog/blog-5.jpg">
                                     <div class="pi-hover">
-                                        <a href="#" class="chain-icon"><i class="fa fa-chain"></i></a>
-                                        <a href="images/portfolio/portfolio-4.jpg" class="search-icon image-popup"><i
+                                        <a href="posts/pastel-makeup.html" class="chain-icon" aria-label="View related story"><i class="fa fa-chain"></i></a>
+                                        <a href="images/blog/blog-5.jpg" class="search-icon image-popup" aria-label="Enlarge photograph"><i
                                                 class="fa fa-search"></i></a>
                                     </div>
                                 </div>
@@ -335,7 +327,7 @@
             </div>
         </section>
 
-        <section class="member-section spad">
+        <section id="team" class="member-section spad">
             <div class="container">
                 <div class="row">
                     <div class="col-lg-12">

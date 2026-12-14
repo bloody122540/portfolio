@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>fit-studio Главная</title>
+    <title>Fit Studio · Главная</title>
     <link rel="stylesheet" href="./css/normalize.css">
     <link rel="stylesheet" href="./css/fonts.css">
     <link rel="stylesheet" href="./css/global.css">
@@ -12,6 +12,8 @@
     <link rel="stylesheet" href="./css/header.css">
     <link rel="stylesheet" href="./css/footer.css">
     <link rel="stylesheet" href="./css/enhance.css">
+    <meta name="description" content="Тренировки Fit Studio, новости клуба, программы занятий и ответы на вопросы. Первое посещение бесплатно.">
+    <link rel="stylesheet" href="./css/coaches.css">
     <link rel="icon" href="./images/favicon-icon.svg" sizes="128x128" type="image/svg+xml">
 </head>
 
@@ -29,23 +31,26 @@
             </div>
         </div>
     </header>
-    <section class="hero section decor">
+    <section class="hero section decor" id="training">
         <div class="container hero__container">
             <div class="hero__info">
                 <h1 class="hero__title">Подтянутое тело <strong class="hero__slogan">за месяц</strong> тренировок</h1>
                 <p class="text">Программа тренировки включает в себя разнообразные упражнения, направленные на развитие
                     силы и мышечного тонуса.</p>
-                <a class="button" href="#faq">Посмотреть программу</a>
+                <a class="button" href="#faq" data-coach="0" aria-haspopup="dialog">Посмотреть программу</a>
             </div>
             <div class="hero__images">
                 <p class="text hero__choose">Выбери своего тренера</p>
-                <img class="hero__img" src="./images/sporty-girl.jpg" width="347" height="513"
-                    alt="Спортивная девушка со скакалкой">
-                <img class="hero__img" src="./images/sporty-man.jpg" width="353" height="513" alt="Спортивный мужчина с гантелями">
+                <button class="coach" type="button" data-coach="0" aria-haspopup="dialog" aria-label="Посмотреть программу кардио">
+                    <img class="hero__img" src="./images/coach-cardio.webp" width="347" height="513" alt="Тренер со скакалкой" fetchpriority="high">
+                </button>
+                <button class="coach" type="button" data-coach="1" aria-haspopup="dialog" aria-label="Посмотреть силовую программу">
+                    <img class="hero__img" src="./images/coach-strength.webp" width="353" height="513" alt="Тренер с гантелями" fetchpriority="high">
+                </button>
             </div>
         </div>
     </section>
-    <section class="news section">
+    <section class="news section" id="news">
         <div class="container">
             <h2 class="title-large">Последние новости</h2>
             <div class="news__container">
@@ -112,56 +117,41 @@
                 <div>
                     <details class="faq__active" name="faq" open>
                         <summary class="faq__title-medium">Какие способы оплаты вы принимаете?</summary>
-                        <p class="text">Наш сайт подключен к интернет-эквайрингу, и вы можете оплатить товар или услугу
-                            банковской
-                            картой Visa, MasterCard, Maestro и МИР.
-                            Также в наших клубах возможна наличная оплата при посещении фитнес-центра.</p>
+                        <p class="text">Оплатить занятие можно банковской картой или наличными в клубе.</p>
                     </details>
                     <details class="faq__active" name="faq">
                         <summary class="faq__title-medium">Какие абонементы у вас есть?</summary>
-                        <p class="text">Наш сайт подключен к интернет-эквайрингу, и вы можете оплатить товар или услугу
-                            банковской
-                            картой Visa, MasterCard, Maestro и МИР.
-                            Также в наших клубах возможна наличная оплата при посещении фитнес-центра.</p>
+                        <p class="text">Расскажите администратору, как часто планируете приходить и какие занятия вам интересны. Он подберёт подходящий абонемент.</p>
                     </details>
                     <details class="faq__active" name="faq">
                         <summary class="faq__title-medium">Есть ли у вас рассрочка на абонементы?</summary>
-                        <p class="text">Наш сайт подключен к интернет-эквайрингу, и вы можете оплатить товар или услугу
-                            банковской
-                            картой Visa, MasterCard, Maestro и МИР.
-                            Также в наших клубах возможна наличная оплата при посещении фитнес-центра.</p>
+                        <p class="text">Возможность рассрочки зависит от выбранного абонемента. Условия можно уточнить по телефону клуба.</p>
                     </details>
                     <details class="faq__active" name="faq">
                         <summary class="faq__title-medium">Есть ли у вас бонусы для постоянных клиентов?</summary>
-                        <p class="text">Наш сайт подключен к интернет-эквайрингу, и вы можете оплатить товар или услугу
-                            банковской
-                            картой Visa, MasterCard, Maestro и МИР.
-                            Также в наших клубах возможна наличная оплата при посещении фитнес-центра.</p>
+                        <p class="text">Перед продлением карты уточните в клубе, какие предложения действуют для постоянных посетителей.</p>
                     </details>
                     <details class="faq__active" name="faq">
                         <summary class="faq__title-medium">Возможно ли переоформить мою клубную карту на другого человека?
                         </summary>
-                        <p class="text">Наш сайт подключен к интернет-эквайрингу, и вы можете оплатить товар или услугу
-                            банковской
-                            картой Visa, MasterCard, Maestro и МИР.
-                            Также в наших клубах возможна наличная оплата при посещении фитнес-центра.</p>
+                        <p class="text">Проверьте условия своего абонемента вместе с администратором. Он подскажет, можно ли передать карту и какие документы понадобятся.</p>
                     </details>
                 </div>
             </div>
         </div>
     </section>
-    <footer class="footer">
+    <footer class="footer" id="contacts">
         <div class="footer__top">
             <a class="footer__logo" href="index.html">
                 <img src="./images/logo-icon.svg" width="84" height="45" alt="логотип fit studio">
             </a>
             <nav class="footer__menu">
                 <ul class="footer__list">
-                    <li><a class="footer__menu-link" href="#">Клубы</a></li>
-                    <li><a class="footer__menu-link" href="#">Тренировки</a></li>
-                    <li><a class="footer__menu-link" href="#">Абонементы</a></li>
-                    <li><a class="footer__menu-link" href="#">Программа лояльности</a></li>
-                    <li><a class="footer__menu-link" href="#">Контакты</a></li>
+                    <li><a class="footer__menu-link" href="article.html">Клубы</a></li>
+                    <li><a class="footer__menu-link" href="#training">Тренировки</a></li>
+                    <li><a class="footer__menu-link" href="#faq">Абонементы</a></li>
+                    <li><a class="footer__menu-link" href="#faq">Программа лояльности</a></li>
+                    <li><a class="footer__menu-link" href="tel:+79282822882">Контакты</a></li>
                 </ul>
             </nav>
         </div>
@@ -169,7 +159,25 @@
             <p class="footer__copyright">&copy; Copyright. Все права защищены</p>
         </div>
     </footer>
+    <dialog class="program" aria-labelledby="program-title">
+        <button type="button" class="program-close" aria-label="Закрыть программу">×</button>
+        <div class="program-intro">
+            <img src="./images/coach-cardio.webp" alt="">
+            <h2 id="program-title">Программа тренировок</h2>
+        </div>
+        <div class="program-tabs" role="group" aria-label="Направление">
+            <button type="button" aria-pressed="true">Кардио</button>
+            <button type="button" aria-pressed="false">Силовые</button>
+        </div>
+        <div aria-live="polite">
+            <p class="text">Начнём с разминки. Тренер покажет технику прыжков со скакалкой и подберёт темп. В основной части будем чередовать короткие серии с отдыхом.</p>
+            <p class="text" hidden>После разминки тренер покажет упражнения с гантелями и поможет выбрать вес. На первом занятии разберём движения для ног, спины и плеч.</p>
+        </div>
+        <a class="button" href="tel:+79282822882">Позвонить в клуб</a>
+        <a class="program-faq" href="#faq">Вопросы и ответы</a>
+    </dialog>
     <script src="./js/main.js" defer></script>
+    <script src="./js/coaches.js" defer></script>
 </body>
 
 </html>

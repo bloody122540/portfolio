@@ -34,9 +34,39 @@
         }
     });
 
+    const motionOK = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     $('.image-popup').magnificPopup({
-        type: 'image'
+        type: 'image',
+        gallery: { enabled: true, navigateByImgClick: true, preload: [1, 1] },
+        callbacks: {
+            open() {
+                let start;
+                this.wrap.on('touchstart.hazze', e => {
+                    const touches = e.originalEvent.touches;
+                    start = touches.length === 1 ? touches[0] : null;
+                }).on('touchend.hazze', e => {
+                    const end = e.originalEvent.changedTouches[0];
+                    if (!start || !end) return;
+                    const dx = end.clientX - start.clientX;
+                    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(end.clientY - start.clientY) * 1.4) {
+                        dx > 0 ? this.prev() : this.next();
+                    }
+                    start = null;
+                });
+            },
+            close() { this.wrap.off('.hazze'); }
+        }
     });
+    if (motionOK && 'IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(entries => {
+            for (const entry of entries) if (entry.isIntersecting) {
+                entry.target.classList.add('developed');
+                observer.unobserve(entry.target);
+            }
+        }, {threshold: .08});
+        document.querySelectorAll('.as-pic,.as-text,.section-title,.portfolio-item,.service-item,.member-item,.blog-item')
+            .forEach(el => observer.observe(el));
+    }
 
     $('.count').each(function () {
         $(this).prop('Counter', 0).animate({

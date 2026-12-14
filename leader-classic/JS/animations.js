@@ -127,26 +127,33 @@ function heroIntro() {
 
     if (title && SplitText) {
         const split = SplitText.create(title, { type: 'lines', mask: 'lines', linesClass: 'line' });
-        tl.from(split.lines, { yPercent: 110, duration: 1.1, stagger: 0.12, ease: 'power4.out' }, 0.15);
+        tl.from(split.lines, {
+            yPercent: 110, duration: 1.1, stagger: 0.12, ease: 'power4.out',
+            onComplete: () => split.revert(),
+        }, 0.15);
     } else if (title) {
         tl.from(title, { y: 40, autoAlpha: 0, duration: 1 }, 0.15);
     }
 
     tl.from('.section__container', { y: -24, autoAlpha: 0, duration: 0.9 }, 0)
         .from('.hero__list', { x: -24, autoAlpha: 0, duration: 0.7, stagger: 0.08 }, 0.55)
-        .from('.hero__button > *', { y: 24, autoAlpha: 0, duration: 0.7, stagger: 0.1 }, 0.75)
+        .from('.hero__button', { y: 14, autoAlpha: 0, duration: 0.7, clearProps: 'transform' }, 0.75)
         .from('.hero__investors > *', { scale: 0.6, autoAlpha: 0, duration: 0.6, stagger: 0.07, ease: 'back.out(2)' }, 0.95)
-        .from('.hero__img-wrapper', { x: 80, rotation: 6, autoAlpha: 0, duration: 1.5, ease: 'expo.out' }, 0.2)
+        .from('.hero__img-wrapper', { x: 35, rotation: 3, autoAlpha: 0, duration: 1.28, ease: 'power3.out' }, 0.15)
         .from('.header__logo-wrapper, .header__select-wrapper, .menu__item, .header__button', {
             y: -16, autoAlpha: 0, duration: 0.7, stagger: 0.06, clearProps: 'all',
         }, 0);
 
     showPage();
 
-    gsap.to('.hero__img', { y: -14, duration: 3.2, ease: 'sine.inOut', repeat: -1, yoyo: true });
+    gsap.timeline({scrollTrigger:{trigger:'.hero__img-wrapper',start:'top 80%',once:true}})
+        .fromTo('.phone-trace path', {strokeDashoffset: .12, opacity: 1},
+            {strokeDashoffset: -1, duration: 1.25, delay: .55, ease: 'sine.inOut'})
+        .fromTo('.phone-trace circle', {scale: .7, opacity: 1, transformOrigin:'50% 50%'},
+            {scale: 3.4, opacity: 0, duration: .72, ease: 'power2.out'}, '-=.24');
 
     gsap.to('.hero__img-wrapper', {
-        y: () => (window.innerWidth <= 768 ? 40 : 120),
+        y: () => (window.innerWidth <= 768 ? 16 : 54),
         ease: 'none',
         scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true, invalidateOnRefresh: true },
     });
@@ -297,13 +304,24 @@ function gaugeIntro() {
     };
 
     apply();
-    gsap.to(state, {
+    const intro = gsap.to(state, {
         value: finalValue,
         duration: 1.8,
         ease: 'power3.out',
         onUpdate: apply,
         scrollTrigger: { trigger: '.briefcase__slider', start: 'top 80%', once: true },
     });
+    function takeControl(event) {
+        if (!event.isTrusted) return;
+        intro.scrollTrigger?.kill();
+        intro.kill();
+        input.removeEventListener('input', takeControl);
+        input.removeEventListener('pointerdown', takeControl);
+        input.removeEventListener('keydown', takeControl);
+    }
+    input.addEventListener('input', takeControl);
+    input.addEventListener('pointerdown', takeControl);
+    input.addEventListener('keydown', takeControl);
 }
 
 function activeMenu() {

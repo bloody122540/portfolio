@@ -248,6 +248,22 @@
     will-change: transform;
 }
 
+.phone-trace {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    stroke: #ffe2a6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    fill: none;
+}
+.phone-trace path {
+    stroke-width: 5;
+    stroke-dasharray: .12 1;
+    opacity: 0;
+}
+.phone-trace circle { stroke-width: 2; opacity: 0; }
 .hero__img-wrapper::before {
     content: "";
     position: absolute;
@@ -255,11 +271,11 @@
     left: -10%;
     width: 110%;
     height: 80%;
-    background: var(--glow-green);
+    background: radial-gradient(closest-side, #bd6b362e, transparent 93%);
     border-radius: 100%;
     pointer-events: none;
     z-index: -1;
-    animation: glow-breathe 8s ease-in-out infinite;
+    animation: glow-breathe 4s ease-in-out;
 }
 
 @keyframes glow-breathe {

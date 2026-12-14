@@ -25,7 +25,7 @@ html.lenis,
 }
 
 .page__body {
-    min-width: 375px;
+    min-width: 320px;
     color: var(--white-color);
     background-color: var(--bg-color);
     overflow-x: clip;

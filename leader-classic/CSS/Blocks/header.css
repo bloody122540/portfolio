@@ -503,3 +503,9 @@
         border-radius: 10px;
     }
 }
+
+@media (width < 375px) {
+    .header__logo-wrapper { margin-right: 0; gap: 8px; }
+    .header__button { margin-left: 6px; gap: 7px; }
+    .button__score, .button__form { padding-inline: 12px; }
+}

@@ -315,7 +315,7 @@ ol {
     text-transform: uppercase;
 }
 
-.hs-text h2 {
+.hs-text h1 {
     color: #ffffff;
     font-size: 60px;
     font-weight: 700;
@@ -2053,4 +2053,44 @@ iframe {
     #preloder {
         display: none;
     }
+}
+
+/* Keep the campaign photograph intact. Move one background layer, never the text. */
+.hero-section { position:relative; isolation:isolate; overflow:hidden; background-color:#101319; }
+.hero-section::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:-1;
+    background:inherit;
+    background-color:transparent;
+}
+.hero-section .container { position:relative; }
+.hs-text h1 { letter-spacing:-.04em; line-height:1.13; }
+.hs-text p { max-width:42ch; line-height:1.65; text-shadow:0 1px 5px #000b; }
+.hs-text .primary-btn { transition:background .3s,translate .35s,box-shadow .45s; }
+.hs-text .primary-btn:hover { color:white; background:#cc1766; translate:0 -3px;box-shadow:0 8px 26px #e3287933; }
+.main-menu .has-submenu:focus-within .sub-menu { opacity:1;visibility:visible;top:100%; }
+.portfolio-item:focus-within .pi-hover a { opacity:1;visibility:visible;position:relative;left:0;right:0; }
+@media(hover:none) {
+    .portfolio-item .pi-hover a.search-icon {opacity:1;visibility:visible;right:0;width:48px;height:48px;line-height:48px}
+}
+@media(min-width:768px) {
+    .hero-section::before { content:"";position:absolute;inset:0;background:linear-gradient(90deg,#05061561,transparent 58%); }
+}
+@media(max-width:767px) {
+    .hero-section.set-bg {background-position:54% center}
+    .hs-text h1 {font-size:clamp(44px,14vw,60px);margin-top:19px}
+    .hs-text p {max-width:31ch}
+}
+@media(prefers-reduced-motion:no-preference) {
+    .hero-section::after {animation:focus-photo 2.2s cubic-bezier(.15,.55,.3,1) both}
+    .hs-text>* {animation:expose .85s .32s cubic-bezier(.19,.75,.32,1) both}
+    .hs-text h1 {animation-delay:.41s}
+    .hs-text p {animation-delay:.49s}
+    .hs-text a {animation-delay:.57s}
+    .developed {animation:expose .77s cubic-bezier(.2,.7,.25,1) both}
+    .mfp-img {animation:expose .38s ease-out}
+    @keyframes focus-photo {from{transform:scale(1.055)}to{transform:scale(1)}}
+    @keyframes expose {from{opacity:0;transform:translateY(17px)}to{opacity:1;transform:none}}
 }
