@@ -7,7 +7,7 @@
  --small:clamp(16px,1.3vw,26px);
  --height:100svh;
  font-family:var(--text);color:var(--ink);background:var(--paper) url('/art/paper.webp') center/820px;
- scrollbar-width:thin;scrollbar-color:#973622 #fae7d2;
+ scrollbar-width:none;
 }
 body,h1,h2,h3,p,ol{padding:0;margin:0}
 ::selection{background:#a3281e;color:white}
@@ -66,14 +66,7 @@ section:not(.hero),footer{border-top:1px solid var(--rule)}
 .archive li button{width:100%;display:grid;align-items:center;grid-template-columns:1fr;gap:.45em;font:400 clamp(24px,2.22vw,47px)/1.22 var(--display);letter-spacing:-.052em;padding:.48em 0}
 .case-copy small{color:var(--wine);font:400 clamp(13px,1vw,22px)/1.35 var(--text);letter-spacing:.025em}
 .archive .chosen{color:var(--wine)}
-.layouts{width:100%}
-.layouts img:first-child{aspect-ratio:auto 16/9}
-.layouts img+img{aspect-ratio:auto 360/812}
 .studio>img{aspect-ratio:auto 1}
-.layouts span{display:block;position:relative;width:100%;padding:0 6% 5% 0;animation:legend .45s ease}
-.layouts img{box-shadow:0 .55vw 1.7vw #50261022,0 1px 5px #66301924;border-radius:4px}
-.layouts img+img{position:absolute;right:0;bottom:0;width:21%}
-.layouts em{font:400 clamp(17px,1.32vw,28px) 'Bad Script',cursive;display:block;margin:1.1em 0 0;border:0;text-align:center;color:#742513}
 /* Studio */
 .studio{display:grid;grid-template-columns:52% 1fr;align-items:center;padding:3vw 7vw 4vw 0;background:#fbeada}
 .studio>img{mask-image:radial-gradient(ellipse closest-side,#000 73%,transparent 100%);width:100%}
@@ -93,7 +86,8 @@ article{padding:0 3vw}
 .switch button{padding:.5em 0}
 .switch [aria-pressed=true]{color:var(--wine);text-decoration:underline;text-underline-offset:.35em}
 .case-main{display:grid;grid-template-columns:57% 1fr;gap:3.5vw;align-items:center;margin:3vw 0}
-html:has(dialog[open]){scrollbar-gutter:stable}
+html::-webkit-scrollbar,.project::-webkit-scrollbar{display:none}
+.project{scrollbar-width:none}
 .case-copy h2{font-size:clamp(36px,3.8vw,82px);margin:.35em 0 .45em}
 .case-nav{border-top:1px solid var(--rule)}
 .case-nav button{display:flex;align-items:center;gap:.72em;min-height:44px;font-size:var(--small)}
@@ -148,7 +142,6 @@ html:has(dialog[open]){scrollbar-gutter:stable}
  .section-title>a{font-size:14px}
  .archive{grid-template-columns:1fr;gap:32px}
  .archive li button{font-size:clamp(21px,5.9vw,32px);padding:.8em 0;gap:.32em}
- .layouts em{font-size:16px}
  .studio{display:flex;flex-direction:column;padding:0 5.5% 64px}
  .studio img{width:min(100%,390px)}
  .studio h2{font-size:clamp(39px,10.6vw,58px);margin-bottom:22px}
@@ -185,22 +178,14 @@ html:has(dialog[open]){scrollbar-gutter:stable}
 .etch{position:absolute;left:50%;translate:-50% 0;bottom:calc(5.05% + clamp(24px,2.9svh,40px));display:flex;gap:6px;pointer-events:none}
 .etch i{height:2px;width:clamp(15px,1.6vw,32px);background:#562c2161;transition:width .6s cubic-bezier(.25,.5,.28,1),background .25s}
 .etch .lit{background:var(--wine);width:clamp(32px,3.8vw,72px);rotate:-1deg}
-.layouts img+img{animation:float-proof .6s cubic-bezier(.17,.8,.24,1) both}
-@keyframes float-proof{from{translate:12% 9%;opacity:0}to{translate:0;opacity:1}}
 .archive li button{position:relative}
 .archive li button:after{content:'';position:absolute;inset:auto 0 -1px 0;height:3px;background:url('/art/stroke.webp') center/100% 100%;transform-origin:0 50%;transform:scaleX(0);transition:transform .43s ease-out}
 .archive li .chosen:after{transform:scaleX(1)}
 .archive li span:nth-child(2){transition:translate .35s}
 .archive li .chosen span:nth-child(2){translate:5px 0}
-.layouts img{transition:transform .52s cubic-bezier(.25,.6,.28,1)}
-@media(hover:hover) and (prefers-reduced-motion:no-preference){
- .layouts:hover img:first-child{transform:translate(-1.6%,-2%)}
- .layouts:hover img+img{transform:translate(5%,1%)}
-}
 @media(max-width:760px){
- .archive .thumb{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:2px;box-shadow:0 2px 6px #51241621}
  .archive li button{grid-template-columns:24% 1fr;gap:14px;font-size:clamp(19px,5vw,29px);line-height:1.22}
- .archive .layouts,.etch{display:none}
+ .folio-preview,.etch{display:none}
  .archive .chosen{color:inherit}
  .archive li .chosen:after{display:none}
  .archive li .chosen span:nth-child(2){translate:0}

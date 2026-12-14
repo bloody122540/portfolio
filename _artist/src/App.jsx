@@ -5,6 +5,7 @@ import {Services,readSelection} from './Services';
 import {Drawing} from './Drawing';
 import {Header,Studio,Contact} from './Stationery';
 import {projects,telegram} from './content';
+import {WorkIndex} from './Works';
 import {Devices} from './Devices';
 import '@fontsource/prata';
 import '@fontsource-variable/golos-text';
@@ -14,7 +15,6 @@ import '@fontsource/bad-script';
 const length=projects.length;
 const asset=path=>window.portfolioAssets?.[path] || path;
 const art=name=>asset('./art/'+name+'.webp');
-const screen=(item,mobile=false)=>asset('./screens/'+(mobile?'phone-':'')+item.slug+'.webp');
 const external={target:'_blank',rel:'noopener noreferrer'};
 const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
 const ink=<img className="ink" src={art('stroke')} alt="" />;
@@ -77,31 +77,9 @@ function Sketchbook({show,openQuote,hasQuote}){
   </div>
 }
 
-function WorkIndex({show}){
-  const [selected,select]=useState(1);
-  const p=projects[selected];
-  return <section className="page works" id="works">
-    <div className="section-title"><h2>Все работы</h2><a href="#artist">Об авторе</a></div>
-    <div className="archive">
-      <ol>{projects.map((item,i)=><li key={item.slug}>
-        <button onPointerEnter={()=>select(i)} onFocus={()=>select(i)} onClick={()=>show(i)} aria-haspopup="dialog" className={selected===i?'chosen':''}>
-          <img className="thumb" src={screen(item)} loading="lazy" alt=""/>
-          <span>{item.name}</span>
-        </button>
-      </li>)}</ol>
-      <button className="layouts" onClick={()=>show(selected)} aria-label={'Смотреть макеты '+p.name}>
-        <span key={p.slug}>
-          <img loading="lazy" src={screen(p)} alt={'Сайт '+p.name+' на компьютере'}/>
-          <img loading="lazy" src={screen(p,true)} alt="Версия для телефона"/>
-        </span>
-      </button>
-    </div>
-  </section>
-}
-
-function Case({index,change,close}){
+function Case({index,change,close,frame,initialDevice}){
   const ref=useRef();
-  const [device,setDevice]=useState(0);
+  const [device,setDevice]=useState(initialDevice);
   const [zoom,setZoom]=useState(false);
   const item=projects[index];
   useEffect(()=>{
@@ -118,7 +96,7 @@ function Case({index,change,close}){
   }
   return <dialog className={zoom?'project zoomed':'project'} aria-labelledby="case-name" ref={ref} onCancel={e=>{if(zoom){e.preventDefault();setZoom(false)}else close()}} onClick={e=>{if(e.target===ref.current)close()}} onKeyDown={e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))turn(e.key==='ArrowLeft'?-1:1)}}>
     <article>
-      <Devices item={item} device={device} setDevice={setDevice} zoom={zoom} setZoom={setZoom} close={close}>
+      <Devices item={item} initialFrame={frame} device={device} setDevice={setDevice} zoom={zoom} setZoom={setZoom} close={close}>
         <div className="case-copy" aria-live="polite">
           {item.status&&<small>{item.status}</small>}
           <h2 id="case-name">{item.name}</h2>
@@ -135,7 +113,8 @@ function Case({index,change,close}){
   </dialog>
 }
 export function App(){
-  const [index,show]=useState(null);
+  const [active,setActive]=useState(null);
+  function show(index,frame=0,initialDevice=0){setActive({index,frame,initialDevice})}
   const [items,setItems]=useState(readSelection);
   const [open,setOpen]=useState(false);
   const contact={openQuote:()=>setOpen(true),hasQuote:items.length>0};
@@ -159,6 +138,6 @@ export function App(){
       <Services show={show} items={items} setItems={setItems} open={open} setOpen={setOpen}/>
     </main>
     <Contact {...contact}/>
-    {index!==null&&<Case index={index} change={show} close={()=>show(null)}/>}
+    {active&&<Case {...active} change={show} close={()=>setActive(null)}/>}
   </>
 }

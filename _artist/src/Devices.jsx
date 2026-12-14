@@ -1,4 +1,5 @@
-import {useRef} from 'react';
+import {ScreenStrip,shot} from './Works';
+import {useRef,useState} from 'react';
 import {Monitor} from '@phosphor-icons/react/dist/csr/Monitor';
 import {DeviceTablet} from '@phosphor-icons/react/dist/csr/DeviceTablet';
 import {DeviceMobile} from '@phosphor-icons/react/dist/csr/DeviceMobile';
@@ -12,7 +13,9 @@ const views=[
   ['Телефон', DeviceMobile, 'phone-', 'на телефоне']
 ];
 
-export function Devices({item,device,setDevice,zoom,setZoom,close,children}){
+export function Devices({item,initialFrame,device,setDevice,zoom,setZoom,close,children}){
+  const [picked,pick]=useState(null);
+  const frame=picked?.slug===item.slug?picked.frame:initialFrame;
   const gesture=useRef(),group=useRef(),suppress=useRef(false),dir=useRef(1);
   function select(index,delta=index-device){
     dir.current=Math.sign(delta);
@@ -60,17 +63,20 @@ export function Devices({item,device,setDevice,zoom,setZoom,close,children}){
       <button aria-label="Закрыть проект" onClick={close}><X weight="light"/></button>
     </div>
     <div className="case-main">
+      <div className="case-screens">
       <button className="proof-window" onKeyDown={keyboard} aria-label={zoom?'Уменьшить макет':'Увеличить макет'}
         onPointerDown={start} onPointerMove={track} onPointerCancel={end} onPointerUp={end}
         onClick={e=>{if(!e.detail||!suppress.current)setZoom(!zoom)}}>
-        <span className="proof-stage" key={item.slug} style={{'--direction':dir.current}}>
+        <span className="proof-stage" key={item.slug+frame} style={{'--direction':dir.current}}>
           {views.map(([,,prefix,suffix],i)=>{
-            const path='./screens/'+prefix+item.slug+'.webp';
-            return <img key={prefix} className={'proof-'+i} draggable="false" aria-hidden={i!==device} src={window.portfolioAssets?.[path]||path} alt={item.name+' '+suffix}/>;
+            const path=shot(item,frame,prefix);
+            return <img key={prefix} className={'proof-'+i} draggable="false" aria-hidden={i!==device} src={path} alt={item.name+' '+suffix}/>;
           })}
         </span>
         <span className="expand-icon" aria-hidden="true">{zoom?<CornersIn/>:<CornersOut/>}</span>
       </button>
+      <ScreenStrip item={item} frame={frame} choose={n=>pick({slug:item.slug,frame:n})}/>
+      </div>
       {children}
     </div>
   </>
