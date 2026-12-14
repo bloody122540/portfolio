@@ -9,6 +9,8 @@ import {NotePencil} from '@phosphor-icons/react/dist/csr/NotePencil';
 import {PaperPlaneTilt} from '@phosphor-icons/react/dist/csr/PaperPlaneTilt';
 import {catalog,groups,price,estimate} from './catalog';
 import {telegram} from './content';
+import {Journey} from './Journey';
+import {Swallow} from './Swallow';
 import './services.css';
 
 gsap.registerPlugin(Flip,DrawSVGPlugin);
@@ -64,7 +66,7 @@ function Order({items,toggle,close}){
 
 function Service({item,selected,toggle,show}){
   const {name,description,id,amount,number,example,monthly}=item;
-  return <article className={'service'+(selected?' picked':'')} data-flip-id={id} aria-label={name}>
+  return <article id={'service-'+id} className={'service'+(selected?' picked':'')} data-flip-id={id} aria-label={name}>
     <div className="sheet">
       <div className="service-art">
         <small aria-hidden="true">{number}</small>
@@ -75,7 +77,7 @@ function Service({item,selected,toggle,show}){
       {Number.isInteger(example)&&<button className="example" onClick={()=>show(example)} aria-haspopup="dialog" aria-label={id==='shop'?'Пример страницы товара':'Смотреть пример, '+name}>{id==='shop'?'Пример страницы товара':'Смотреть пример'}</button>}
       <div className="sheet-line">
         <b>{price(amount)}{monthly&&<small>в месяц</small>}</b>
-        <button className="pick" aria-pressed={selected} aria-label={name+', '+(selected?'убрать из сметы':'добавить в смету')} onClick={()=>toggle(item)}>
+        <button className="pick" aria-pressed={selected} aria-label={name+', '+(selected?'убрать из сметы':'добавить в смету')} onClick={e=>toggle(item,e.currentTarget)}>
           {selected?<Check size={18}/>:<Plus size={18}/>} {selected?'В смете':'В смету'}
         </button>
       </div>
@@ -88,13 +90,42 @@ export function Services({show}){
   const [items,setItems]=useState(readSelection);
   const [open,setOpen]=useState(false);
   const grid=useRef(),toolbar=useRef(),book=useRef(),before=useRef(null);
+  const messenger=useRef(),delivery=useRef();
+  useEffect(()=>()=>{delivery.current?.kill()},[]);
   const list=catalog.filter(i=>!filter||i.group===filter);
+  useEffect(()=>{
+    const reveal=()=>{
+      if(!location.hash.startsWith('#service-'))return;
+      const id=location.hash.slice(9);
+      if(!list.some(s=>s.id===id))setFilter(0);
+    };
+    window.addEventListener('hashchange',reveal);
+    return ()=>window.removeEventListener('hashchange',reveal);
+  },[filter]);
   useEffect(()=>{
     try{sessionStorage.setItem(storageKey,JSON.stringify(items.map(s=>s.id)))}catch{}
   },[items]);
-  function toggle(item){
+  function toggle(item,origin){
     setItems(prev=>prev.includes(item)?prev.filter(s=>s!==item):[...prev,item]);
-    if(!reduced()&&!open)gsap.fromTo(book.current,{scale:.95},{scale:1,duration:.48,ease:'back.out(4)',overwrite:true,clearProps:'transform'});
+    if(reduced()||open||!origin)return;
+    const bird=messenger.current;
+    const count=book.current.querySelector('b');
+    delivery.current?.kill();
+    gsap.set(bird,{autoAlpha:0});
+    const timeline=delivery.current=gsap.timeline();
+    const a=origin.getBoundingClientRect(),b=count.getBoundingClientRect();
+    if(!items.includes(item)&&b.top>=0&&b.bottom<innerHeight){
+      const x=a.x+a.width/2,y=a.y+a.height/2,tx=b.x+b.width/2,ty=b.y+b.height/2;
+      const bend=x>innerWidth*.7?-1:1;
+      const arc=Math.min(110,innerWidth*.15);
+      timeline.set(bird,{xPercent:-50,yPercent:-50,x,y,scale:.32,rotation:-35,autoAlpha:1})
+        .to(bird,{duration:.76,ease:'power2.inOut',motionPath:{path:[
+          {x:x+bend*arc,y:y-(y-ty)*.43},{x:tx-(tx-x)*.24,y:ty+42},{x:tx,y:ty}
+        ],curviness:1.35}})
+        .to(bird,{scale:1,rotation:-12,duration:.29},0)
+        .to(bird,{scale:.12,autoAlpha:0,duration:.25},.52);
+    }
+    timeline.fromTo(count,{scale:.8},{scale:1,duration:.42,ease:'back.out(4)',clearProps:'transform'});
   }
   function change(i){
     if(i===filter)return;
@@ -134,7 +165,13 @@ export function Services({show}){
     cards.filter(c=>!prev?.keys.includes(c.dataset.flipId)).forEach(c=>watch.observe(c));
     return ()=>{watch.disconnect();ctx.revert()};
   },[filter]);
-  return <section id="prices" className="menu-services" aria-labelledby="price-title">
+  function choose(service){
+    setItems(prev=>prev.includes(service)?prev:[...prev,service]);
+    setOpen(true);
+  }
+  return <>
+    <Journey show={show} items={items} choose={choose}/>
+    <section id="prices" className="menu-services" aria-labelledby="price-title">
     <div className="page">
       <div className="price-intro">
         <h2 id="price-title">Услуги и <span>цены<img src="./art/stroke.webp" alt=""/></span></h2>
@@ -154,10 +191,11 @@ export function Services({show}){
       <div ref={grid} className="catalog">
         {list.map(s=><Service key={s.id} item={s} show={show} selected={items.includes(s)} toggle={toggle}/>)}
       </div>
+      <div ref={messenger} className="paper-delivery" aria-hidden="true"><Swallow/></div>
       <div className="after-cards">
         <p>Нужна другая услуга?</p><a className="stroke" href="#contact">Рассказать о задаче<img src="./art/stroke.webp" className="ink" alt=""/></a>
       </div>
     </div>
     {open&&<Order items={items} toggle={toggle} close={()=>setOpen(false)}/>}
-  </section>
+  </section></>
 }

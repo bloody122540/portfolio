@@ -7,6 +7,7 @@ import {List} from '@phosphor-icons/react/dist/csr/List';
 import {X} from '@phosphor-icons/react/dist/csr/X';
 import {Services} from './Services';
 import {projects, telegram} from './content';
+import {catalog,price} from './catalog';
 import '@fontsource/prata';
 import '@fontsource-variable/golos-text';
 import '@fontsource/bad-script';
@@ -14,6 +15,8 @@ import '@fontsource/bad-script';
 
 const number=i=>String(i+1).padStart(2,'0');
 const length=projects.length;
+const offers={hazze:'layout','pokolenie-plitki':'catalogue',fm:'company',baranov:'company','nike-air-mag':'landing','fit-studio':'layout','leader-classic':'landing'};
+const offerFor=item=>catalog.find(s=>s.id===offers[item.slug]);
 const asset=path=>window.portfolioAssets?.[path] || path;
 const art=name=>asset('./art/'+name+'.webp');
 const screen=(item,mobile=false)=>asset('./screens/'+(mobile?'phone-':'')+item.slug+'.webp');
@@ -36,7 +39,7 @@ function Header(){
     <a className="brand" href="#artist" onClick={()=>setOpen(false)}><b>Антон Власов</b><span>Дизайн и разработка</span></a>
     <button ref={control} className="mobile-menu" onClick={()=>setOpen(!open)} aria-label={open?'Закрыть меню':'Меню'} aria-expanded={open} aria-controls="sections">{open?<X/>:<List/>}</button>
     <nav id="sections" aria-label="Основное меню" onClick={()=>setOpen(false)}>
-      <a href="#works">Все работы</a><a className="artist-link" href="#artist">Обо мне</a><a href="#prices">Цены</a><a href="#contact">Связаться</a>
+      <a href="#works">Все работы</a><a className="artist-link" href="#artist">Обо мне</a><a href="#tariffs">Тарифы</a><a href="#prices">Все услуги</a><a href="#contact">Связаться</a>
     </nav>
   </header>
 }
@@ -71,6 +74,7 @@ function Sketchbook({show}){
     return ()=>{removeEventListener('scroll',sync);removeEventListener('keydown',arrows);removeEventListener('resize',sync)};
   },[]);
   const item=projects[current];
+  const offer=offerFor(item);
   function swipe(e){
     if(!start.current)return;
     const p=e.changedTouches[0],x=p.clientX-start.current.clientX,y=p.clientY-start.current.clientY;
@@ -88,6 +92,9 @@ function Sketchbook({show}){
           <div className="count">{number(current)} / {number(length-1)}</div>
           <h1 className={'title '+item.slug}>{item.name}</h1>
           <p>{item.type}</p>
+          <a className="sketch-fee" href={offerLink(offer)}>
+            {offer.id==='layout'?'Вёрстка':offer.id==='company'?'Сайт компании':offer.id==='landing'?'Лендинг':'Каталог'} {price(offer.amount)}
+          </a>
         </div>
         <button className="stroke" onClick={()=>show(current)}>Открыть проект{ink}</button>
       </div>
@@ -134,7 +141,7 @@ function Studio(){
       <p>Меня зовут Антон Власов. Я рисую сайты. Для первого эскиза мне важно понять, что человек должен заметить сразу и куда он захочет перейти.</p>
       <p>Для салона плитки мне хотелось показать, как цвет меняет комнату. Поэтому в каталоге можно выбрать оттенок и сразу увидеть, как он выглядит в интерьере.</p>
       <p>Сам собираю макеты в Figma, пишу код, работаю с WordPress и Tilda. Показываю сайт в браузере, проверяю на телефоне и остаюсь на связи после запуска.</p>
-      <a className="stroke" href="#prices">Услуги и цены{ink}</a>
+      <a className="stroke" href="#tariffs">Сколько стоит сайт{ink}</a>
     </div>
   </section>
 }
@@ -148,10 +155,14 @@ function Contact(){
     <div className="end"><a href="#artist">Антон Власов</a><a href="#works">Все работы</a><a href="#top">Наверх <ArrowUp weight="light"/></a></div>
   </footer>
 }
+function offerLink(offer){
+  return ['landing','company','shop'].includes(offer.id)?'#plan-'+offer.id:'#service-'+offer.id;
+}
 function Case({index,change,close}){
   const ref=useRef();
   const [mobile,setMobile]=useState(false);
   const item=projects[index];
+  const offer=offerFor(item);
   useEffect(()=>{
     const dialog=ref.current;
     dialog.showModal();
@@ -181,6 +192,9 @@ function Case({index,change,close}){
           <small>{[item.type,item.status].filter(Boolean).join(' · ')}</small>
           <h2 id="case-name">{item.name}</h2>
           <p>{item.description}</p>
+          <a className="case-fee" href={offerLink(offer)} onClick={e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)close()}}>
+            {offer.name} {price(offer.amount)}
+          </a>
           <a className="stroke" href={'https://bloody122540.github.io/portfolio/'+item.slug+'/'} {...external}>{item.status?'Смотреть демо':'Открыть сайт'}{ink}</a>
         </div>
       </div>
@@ -199,9 +213,11 @@ export function App(){
       const id=location.hash.slice(1);
       if(id)document.getElementById(id==='workshop'?'artist':id)?.scrollIntoView({behavior:'instant'});
     };
-    const frame=requestAnimationFrame(reveal);
-    window.addEventListener('hashchange',reveal);
-    return ()=>{cancelAnimationFrame(frame);window.removeEventListener('hashchange',reveal)};
+    let frame;
+    const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(reveal)};
+    schedule();
+    window.addEventListener('hashchange',schedule);
+    return ()=>{cancelAnimationFrame(frame);window.removeEventListener('hashchange',schedule)};
   },[]);
   return <>
     <main>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="900" viewBox="0 0 1000 900" preserveAspectRatio="none">
+  <defs>
+    <filter id="wash" x="-25%" y="-25%" width="150%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency=".009 .014" numOctaves="5" seed="41" result="cloud"/>
+      <feDisplacementMap in="SourceGraphic" in2="cloud" scale="125" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation=".65"/>
+    </filter>
+  </defs>
+  <g filter="url(#wash)" fill="white">
+    <path d="M75 515Q135 253 428 114L705 34L1160 39V804L616 873L261 827L109 748Z" opacity=".32"/>
+    <path d="M96 426L389 141L612 54L1090 57L1140 820L522 849L278 795L79 702Z" opacity=".51"/>
+    <path d="M116 602L170 329L389 159L591 83L1125 64V817L590 836L205 778Z"/>
+    <circle cx="139" cy="229" r="13" opacity=".72"/><circle cx="123" cy="272" r="9" opacity=".52"/><circle cx="192" cy="153" r="7" opacity=".55"/>
+    <circle cx="115" cy="782" r="11" opacity=".49"/><circle cx="182" cy="802" r="4" opacity=".73"/>
+  </g>
+</svg>
