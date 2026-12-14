@@ -1,248 +1,27 @@
 <!doctype html>
 <html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#100d0b">
-  <title>Кузница Антона · Дизайн и разработка сайтов</title>
-  <meta name="description" content="Портфолио Антона Власова. Дизайн и разработка сайтов на WordPress и Tilda, интерактивные каталоги, интернет-магазины и веб-сервисы. Примеры работ и цены.">
-  <meta property="og:title" content="Антон Власов · Кую сайты вручную">
-  <meta property="og:description" content="Дизайн и разработка сайтов. Посмотрите работы и узнайте стоимость своего проекта.">
-  <meta property="og:image" content="https://bloody122540.github.io/portfolio/forge/anton.webp">
-  <link rel="canonical" href="https://bloody122540.github.io/portfolio/business-card/">
-  <link rel="icon" href="../forge/sickle.webp">
-  <link rel="preload" href="../forge/anton.webp" as="image" fetchpriority="high">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="../forge/fonts/playfairdisplay-cyrillic.woff2">
-  <link rel="stylesheet" href="../forge/site.css?v=4">
-  <script defer src="../forge/vendor/gsap.min.js"></script>
-  <script defer src="../forge/vendor/ScrollTrigger.min.js"></script>
-  <script defer src="../forge/smith.js?v=4"></script>
-  <script defer src="../forge/seal.js?v=4"></script>
-</head>
-<body>
-  <main>
-    <div id="top">
-      <section class="hero" aria-label="Портфолио Антона Власова">
-        <div class="scene" aria-hidden="true">
-          <div class="frame">
-            <img id="master" src="../forge/anton.webp" width="1672" height="941" alt="" fetchpriority="high">
-            <canvas id="press" width="420" height="580"></canvas>
-            <canvas id="embers" width="900" height="650"></canvas>
-          </div>
-        </div>
-        <header>
-          <a class="brand" href="#workshop"><img src="../forge/sickle.webp" width="72" height="72" alt="">Кузница Антона</a>
-          <nav id="navigation" aria-label="Навигация">
-            <a href="#works">Все работы</a>
-            <a href="#workshop">Обо мне</a>
-            <a href="#prices">Цены</a>
-          </nav>
-          <a href="#contact" class="discuss" aria-label="Обсудить проект"><span>Обсудить<span> проект</span></span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
-          <button class="toggle" type="button" aria-expanded="false" aria-label="Меню" aria-controls="navigation"><i></i><i></i></button>
-        </header>
-        <div class="intro">
-          <h1>Кую сайты<br> <em>вручную</em><span>.</span></h1>
-          <p>Антон Власов<span></span>Дизайн и разработка</p>
-        </div>
-        <div class="showcase" aria-live="polite" aria-atomic="true">
-          <a class="current" href="../hazze/" target="_blank" rel="noopener">
-            <span class="preview"><img src="../forge/work/hazze.webp" alt="" width="1088" height="612"></span>
-            <span class="caption">
-              <span class="count">01 / 07</span>
-              <strong>Hazze</strong>
-              <span class="action">Открыть сайт</span>
-            </span>
-          </a>
-        </div>
-        <div class="controls">
-          <button type="button" class="prev" hidden aria-label="Предыдущая работа"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
-          <div class="pick" role="group" aria-label="Выбрать проект"></div>
-          <button type="button" class="next" hidden aria-label="Следующая работа"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
-        </div>
-        <button class="hint" type="button" hidden>Листайте работы <span></span></button>
-      </section>
-    </div>
-    <section id="workshop" aria-labelledby="workshop-title">
-      <div class="bench">
-        <div class="story">
-          <div class="signature">Антон Власов</div>
-          <h2 id="workshop-title">Кузница<br> <em>Антона</em><span>.</span></h2>
-          <p>Сам рисую макеты и пишу код. Первую страницу показываю в браузере, пока легко поменять детали. После запуска остаюсь на связи.</p>
-          <a class="action" href="#works">Смотреть работы</a>
-        </div>
-        <div class="medal">
-          <button class="turn" type="button" aria-label="Печать AV с семейным рельефом на обороте" aria-pressed="false">
-            <span class="coin">
-              <img src="../forge/obverse.webp" width="920" height="920" loading="lazy" alt="Медная печать с монограммой AV" decoding="async">
-              <img src="../forge/reverse.webp" width="920" height="920" loading="lazy" alt="Семья в кузнице у деревянного дома" decoding="async">
-            </span>
-            <canvas width="920" height="920" aria-hidden="true"></canvas>
-          </button>
-          <button class="flip" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5 2 9l4 4M2 9h12a5 5 0 0 1 0 10H9m11-8 2-2-2-2"/></svg> Перевернуть печать</button>
-        </div>
-      </div>
-    </section>
-    <section class="works page" id="works">
-      <div class="section-head">
-        <h2>Все работы<span>.</span></h2>
-        <a class="action" href="#prices">Услуги и цены</a>
-      </div>
-      <ol class="gallery">
-        <li>
-          <a href="../hazze/" target="_blank" rel="noopener">
-            <div class="shot"><img loading="lazy" decoding="async" src="../forge/work/hazze.webp" width="1088" height="612" alt="Главная страница проекта Hazze"></div>
-            <div class="details">
-              <div class="info"><span class="no">01</span><span class="status">Студия моды</span></div>
-              <h3>Hazze</h3>
-              <p>Перенёс с WordPress 22 страницы, включая портфолио, услуги и блог. Адаптировал их для телефонов.</p>
-              <span class="action">Открыть сайт</span>
-            </div>
-          </a>
-        </li>
-        <li>
-          <a href="../pokolenie-plitki/" target="_blank" rel="noopener">
-            <div class="shot"><img loading="lazy" decoding="async" src="../forge/work/pokolenie-plitki.webp" width="1088" height="612" alt="Главная страница проекта Поколение плитки"></div>
-            <div class="details">
-              <div class="info"><span class="no">02</span><span class="status">В разработке</span></div>
-              <h3>Поколение плитки</h3>
-              <p>Собрал витрину салона. Можно подобрать оттенок и посмотреть, как материал выглядит в интерьере.</p>
-              <span class="action">Открыть сайт</span>
-            </div>
-          </a>
-        </li>
-        <li>
-          <a href="../fm/" target="_blank" rel="noopener">
-            <div class="shot"><img loading="lazy" decoding="async" src="../forge/work/fm.webp" width="1088" height="612" alt="Главная страница проекта ФМ"></div>
-            <div class="details">
-              <div class="info"><span class="no">03</span><span class="status">Демо</span></div>
-              <h3>ФМ</h3>
-              <p>Сделал каталог автопарка с фильтрами и карточками машин. Для водителей и арендаторов собрал отдельные разделы.</p>
-              <span class="action">Открыть сайт</span>
-            </div>
-          </a>
-        </li>
-        <li>
-          <a href="../baranov/" target="_blank" rel="noopener">
-            <div class="shot"><img loading="lazy" decoding="async" src="../forge/work/baranov.webp" width="1088" height="612" alt="Главная страница проекта Виктор Баранов"></div>
-            <div class="details">
-              <div class="info"><span class="no">04</span><span class="status">Демо</span></div>
-              <h3>Виктор Баранов</h3>
-              <p>Разделил услуги арбитражного управляющего по задачам клиентов. Оформил судебную практику и документы.</p>
-              <span class="action">Открыть сайт</span>
-            </div>
-          </a>
-        </li>
-        <li>
-          <a href="../nike-air-mag/" target="_blank" rel="noopener">
-            <div class="shot"><img loading="lazy" decoding="async" src="../forge/work/nike-air-mag.webp" width="1088" height="612" alt="Главная страница проекта Nike Air Mag"></div>
-            <div class="details">
-              <div class="info"><span class="no">05</span><span class="status">Промостраница</span></div>
-              <h3>Nike Air Mag</h3>
-              <p>Собрал страницу одной модели. Добавил галерею, видеообзор, выбор размера и форму заказа.</p>
-              <span class="action">Открыть сайт</span>
-            </div>
-          </a>
-        </li>
-        <li>
-          <a href="../fit-studio/" target="_blank" rel="noopener">
-            <div class="shot"><img loading="lazy" decoding="async" src="../forge/work/fit-studio.webp" width="1088" height="612" alt="Главная страница проекта Fit Studio"></div>
-            <div class="details">
-              <div class="info"><span class="no">06</span><span class="status">Фитнес-клуб</span></div>
-              <h3>Fit Studio</h3>
-              <p>Сверстал главную и статью. Добавил видеоэкскурсию по залу и раскрывающиеся ответы на вопросы.</p>
-              <span class="action">Открыть сайт</span>
-            </div>
-          </a>
-        </li>
-        <li>
-          <a href="../leader-classic/" target="_blank" rel="noopener">
-            <div class="shot"><img loading="lazy" decoding="async" src="../forge/work/leader-classic.webp" width="1088" height="612" alt="Главная страница проекта Leader Classic"></div>
-            <div class="details">
-              <div class="info"><span class="no">07</span><span class="status">Лендинг</span></div>
-              <h3>Leader Classic</h3>
-              <p>Адаптировал страницу под разные экраны, настроил анимации и интерактивные элементы.</p>
-              <span class="action">Открыть сайт</span>
-            </div>
-          </a>
-        </li>
-      </ol>
-    </section>
-    <section id="prices">
-      <div class="page rates">
-        <div class="rate-head">
-          <h2>Цены<span>.</span></h2>
-          <p>Здесь указана начальная стоимость. До старта уточню задачу и согласую с вами смету и сроки.</p>
-          <a class="action" href="#contact">Обсудить проект</a>
-        </div>
-        <div class="list">
-          <details>
-            <summary><span>Доработка сайта</span><span class="price">от 1 800 ₽</span></summary>
-            <p>Исправлю отдельную ошибку, поправлю форму или обновлю блок. Для WordPress стоимость начинается от 2 000 ₽.</p>
-          </details>
-          <details>
-            <summary><span>Вёрстка по макету</span><span class="price">от 15 000 ₽</span></summary>
-            <p>Соберу одну страницу по готовому макету в Figma. Проверю вёрстку на телефоне, планшете и компьютере.</p>
-          </details>
-          <details>
-            <summary><span>Лендинг под ключ</span><span class="price">от 30 000 ₽</span></summary>
-            <p>Продумаю структуру, подготовлю дизайн, соберу страницу на Tilda или WordPress, настрою форму заявки и опубликую сайт.</p>
-          </details>
-          <details>
-            <summary><span>Сайт компании</span><span class="price">от 45 000 ₽</span></summary>
-            <p>Соберу многостраничный сайт на WordPress. Настрою страницы услуг, раздел работ, формы и редактирование контента.</p>
-          </details>
-          <details>
-            <summary><span>Интернет-магазин</span><span class="price">от 70 000 ₽</span></summary>
-            <p>Настрою каталог, карточки товаров, корзину и оформление заказа. Сервисы оплаты и доставки подберём под ваш бизнес.</p>
-          </details>
-          <details>
-            <summary><span>Интерактивный каталог</span><span class="price">от 155 000 ₽</span></summary>
-            <p>Спроектирую витрину с подбором по параметрам и просмотром материалов в интерьере. В цену входят индивидуальный дизайн и разработка.</p>
-          </details>
-          <details>
-            <summary><span>Онлайн-платформа</span><span class="price">от 230 000 ₽</span></summary>
-            <p>Спроектирую пользовательские сценарии, личные кабинеты, роли и панель управления. Этапы разработки согласуем до старта.</p>
-          </details>
-          <h3>Интеграции</h3>
-          <details>
-            <summary><span>Подключение оплаты</span><span class="price">от 8 000 ₽</span></summary>
-            <p>Подключу платёжный сервис к готовому сайту и проверю путь от кнопки до подтверждения оплаты.</p>
-          </details>
-          <details>
-            <summary><span>Бот в Telegram</span><span class="price">от 15 000 ₽</span></summary>
-            <p>Соберу сценарий приёма заявок, сбор контактов и уведомления для менеджера.</p>
-          </details>
-          <details>
-            <summary><span>Обмен остатками</span><span class="price">от 22 000 ₽</span></summary>
-            <p>Свяжу каталог с вашим источником данных. Настрою автоматическое обновление остатков по артикулам.</p>
-          </details>
-          <details>
-            <summary><span>Подключение CRM</span><span class="price">от 15 000 ₽</span></summary>
-            <p>Настрою передачу заявок с сайта в CRM. Сопоставлю поля формы и проверю, как создаётся сделка.</p>
-          </details>
-          <h3>Поддержка</h3>
-          <details>
-            <summary><span>Ускорение сайта</span><span class="price">от 4 000 ₽</span></summary>
-            <p>Проверю скорость загрузки, оптимизирую изображения и настрою кеширование. Сравню результаты до и после.</p>
-          </details>
-          <details>
-            <summary><span>Мобильная версия</span><span class="price">от 5 000 ₽</span></summary>
-            <p>Адаптирую существующую страницу под телефоны и планшеты. Проверю меню, формы, галереи и кнопки.</p>
-          </details>
-          <details>
-            <summary><span>Обслуживание</span><span class="price">от 7 000 ₽ в месяц</span></summary>
-            <p>Проверю работу сайта и форм, обновлю плагины и настрою резервное копирование. Объём ежемесячных правок согласуем отдельно.</p>
-          </details>
-        </div>
-      </div>
-    </section>
-  </main>
-  <footer class="page" id="contact">
-    <img class="stamp" src="../forge/obverse.webp" alt="" width="130" height="130" loading="lazy">
-    <h2>Обсудим проект<span>?</span></h2>
-    <p>Напишите в Telegram, какой сайт нужен и когда планируете запуск.</p>
-    <a class="message action" href="https://t.me/EasyStylee" target="_blank" rel="noopener">@EasyStylee</a>
-    <div class="footline"><a href="#top">Антон Власов</a><a href="#works">Все работы</a><a href="#top">Наверх</a></div>
-  </footer>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#fae8d5" />
+    <meta name="description" content="Антон Власов, художник, дизайнер и веб-разработчик. Эскизы, макеты и примеры сайтов для бизнеса. Услуги и цены." />
+    <title>Антон Власов · Дизайн и разработка сайтов</title>
+    <link rel="canonical" href="https://bloody122540.github.io/portfolio/business-card/">
+    <meta property="og:url" content="https://bloody122540.github.io/portfolio/business-card/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ru_RU">
+    <meta property="og:title" content="Антон Власов · Дизайн и разработка сайтов">
+    <meta property="og:description" content="Семь проектов от эскиза до работающего сайта. Макеты, услуги и цены.">
+    <meta property="og:image" content="https://bloody122540.github.io/portfolio/business-card/art/preview.jpg">
+    <meta property="og:image:alt" content="Карандашный эскиз интерьера переходит в цветную иллюстрацию проекта Поколение плитки">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preload" href="./art/pokolenie-plitki.webp" as="image" fetchpriority="high">
+    <link rel="icon" href="./art/compass.webp" type="image/webp">
+    <script type="module" crossorigin src="./assets/index-Cv68NKZv.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Csv6I0cD.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Антон Власов. Для просмотра эскизов включите JavaScript. <a href="https://t.me/EasyStylee">Связаться в Telegram</a></noscript>
+  </body>
 </html>
