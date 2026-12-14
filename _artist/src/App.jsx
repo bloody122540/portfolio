@@ -5,8 +5,8 @@ import {ArrowUp} from '@phosphor-icons/react/dist/csr/ArrowUp';
 import {ArrowUpRight} from '@phosphor-icons/react/dist/csr/ArrowUpRight';
 import {List} from '@phosphor-icons/react/dist/csr/List';
 import {X} from '@phosphor-icons/react/dist/csr/X';
-import {Plus} from '@phosphor-icons/react/dist/csr/Plus';
-import {projects, services, telegram} from './content';
+import {Services} from './Services';
+import {projects, telegram} from './content';
 import '@fontsource/prata';
 import '@fontsource-variable/golos-text';
 import '@fontsource/bad-script';
@@ -95,6 +95,7 @@ function Sketchbook({show}){
         <button onClick={()=>jump(-1)} aria-label="Предыдущий эскиз"><ArrowLeft weight="light"/></button>
         <button onClick={()=>jump(1)} aria-label="Следующий эскиз"><ArrowRight weight="light"/></button>
       </div>
+      <div className="etch" aria-hidden="true">{projects.map((p,i)=><i key={p.slug} className={current===i?"lit":""}/>)}</div>
       <button className="hint" onClick={()=>jump(1)}>Листайте эскизы</button>
     </section>
   </div>
@@ -109,6 +110,7 @@ function WorkIndex({show}){
       <ol>{projects.map((item,i)=><li key={item.slug}>
         <button onPointerEnter={()=>select(i)} onFocus={()=>select(i)} onClick={()=>show(i)} aria-haspopup="dialog" className={selected===i?'chosen':''}>
           <span className="no">{number(i)}</span>
+          <img className="thumb" src={screen(item)} loading="lazy" alt=""/>
           <span>{item.name}{item.status&&<small>{item.status}</small>}</span>
           <ArrowUpRight weight="light" aria-hidden="true"/>
         </button>
@@ -118,7 +120,7 @@ function WorkIndex({show}){
           <img loading="lazy" src={screen(p)} alt={'Сайт '+p.name+' на компьютере'}/>
           <img loading="lazy" src={screen(p,true)} alt="Версия для телефона"/>
         </span>
-        <em>Макеты для компьютера и телефона</em>
+        <em>{p.type}</em>
       </button>
     </div>
   </section>
@@ -133,25 +135,6 @@ function Studio(){
       <p>Для салона плитки мне хотелось показать, как цвет меняет комнату. Поэтому в каталоге можно выбрать оттенок и сразу увидеть, как он выглядит в интерьере.</p>
       <p>Сам собираю макеты в Figma, пишу код, работаю с WordPress и Tilda. Показываю сайт в браузере, проверяю на телефоне и остаюсь на связи после запуска.</p>
       <a className="stroke" href="#prices">Услуги и цены{ink}</a>
-    </div>
-  </section>
-}
-function Prices(){
-  return <section className="page prices" id="prices">
-    <div className="estimate">
-      <h2>Цены</h2>
-      <p>Здесь указана начальная стоимость. До старта уточню задачу и согласую с вами смету и сроки.</p>
-      <a className="stroke" href="#contact">Обсудить проект{ink}</a>
-      <img className="compass" src={art('compass')} loading="lazy" alt=""/>
-    </div>
-    <div className="rates">
-      {services.map(([category,rows])=><div key={category}>
-        <h3>{category}</h3>
-        {rows.map(([name,price,text])=><details key={name}>
-          <summary><span>{name}</span><b>{price}</b><Plus aria-hidden="true" weight="light"/></summary>
-          <p>{text}</p>
-        </details>)}
-      </div>)}
     </div>
   </section>
 }
@@ -191,7 +174,7 @@ function Case({index,change,close}){
         <button aria-label="Закрыть проект" onClick={close}><X weight="light"/></button>
       </div>
       <div className="case-main">
-        <div className="case-visual">
+        <div className="case-visual" key={item.slug}>
           <img className={mobile?'phone':''} key={screen(item,mobile)} src={screen(item,mobile)} alt={item.name+(mobile?' на телефоне':' на компьютере')}/>
         </div>
         <div className="case-copy" aria-live="polite">
@@ -225,7 +208,7 @@ export function App(){
       <Sketchbook show={show}/>
       <WorkIndex show={show}/>
       <Studio/>
-      <Prices/>
+      <Services show={show}/>
     </main>
     <Contact/>
     {index!==null&&<Case index={index} change={show} close={()=>show(null)}/>}
