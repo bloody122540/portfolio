@@ -156,7 +156,7 @@ function showSlide(delta = 0) {
   $("#pins").innerHTML = rooms[slide][2]
     .map(
       ([id, x, y], i) =>
-        `<button class="pin" data-pin="${id}" aria-label="${item(id).name}"><span>${item(id).name}</span>+</button>`,
+        `<button class="pin" data-pin="${id}" aria-haspopup="dialog" aria-label="${esc(item(id).name)}"><span>${item(id).name}</span>+</button>`,
     )
     .join("");
   positionPins();
@@ -177,12 +177,13 @@ function positionPins() {
         28,
         Math.min(w - 32, (W * x) / 100 - (W - w) * (m ? 0.62 : 0.5)),
       ) + "px";
+    el.dataset.materialY = (H * y) / 100 - (H - h) / 2;
     el.style.top =
       Math.min(
         h - 91,
         Math.max(
           w <= 760 ? 390 : document.querySelector("header").offsetHeight + 24,
-          (H * y) / 100 - (H - h) / 2,
+          Number(el.dataset.materialY),
         ),
       ) + "px";
   });

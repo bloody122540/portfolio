@@ -195,7 +195,11 @@ document.addEventListener("click", (e) => {
   if (el.id === "toggle") toggleMenu(mega.hidden);
   if (el.matches(".close")) dialog.close();
 
-  if ("pin" in d) openQuickView(item(d.pin));
+  if ("pin" in d) {
+    const product = item(d.pin);
+    if (el.closest("main > .hero #pins")) openHeroPreview(product, el);
+    else openQuickView(product);
+  }
   if ("maker" in d || el.id === "clearMaker") {
     clearTimeout(menuDelay);
     menuBrand = d.maker && menuBrand !== d.maker ? d.maker : "";

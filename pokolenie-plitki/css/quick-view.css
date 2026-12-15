@@ -94,3 +94,77 @@ dialog:has(.quickView)>.close:focus:not(:focus-visible){outline:none}
   .quickPrice{margin-bottom:10px}
 }
 @media(min-width:741px) and (min-height:681px){.quickInfo{padding-block:46px 24px}}
+
+body:has(dialog[open] .heroPreview) :is(main > .hero > :not(.scene), .widget, #notice),
+body:has(dialog[open] .heroPreview) > header {opacity:0!important;pointer-events:none}
+dialog:has(.heroPreview)::backdrop {background:transparent;backdrop-filter:none}
+dialog:has(.heroPreview):not(#mobileMenu) {
+  --pad:clamp(21px,min(2.1vw,3.55dvh),34px);
+  position:fixed;inset:var(--card-y,0px) auto auto var(--card-x,0px);
+  margin:0;padding:0;width:clamp(338px,min(31.3vw,55dvh),492px);
+  max-width:calc(100vw - 28px);max-height:none;overflow:visible;
+  background:#fcf9f2;color:#041e38;border-radius:22px;border:none;
+  box-shadow:0 15px 52px #25180742;translate:none;
+  transition:opacity .22s ease;
+}
+dialog:has(.heroPreview) > .close {
+  position:absolute;display:grid;place-items:center;top:calc(var(--pad)*.53);right:calc(var(--pad)*.56);
+  z-index:2;width:44px;height:44px;padding:0;border:1px solid #1427380b;border-radius:50%;
+  font-size:0;background:#35250708 url(../vendor/lucide/x.svg) center/24px no-repeat;
+}
+dialog:has(.heroPreview) > .close:hover {background-color:#00354615}
+#content .heroPreview {
+  display:block;padding:var(--pad);container-type:inline-size;
+  max-height:calc(100dvh - 40px);overflow:auto;border-radius:inherit;
+}
+.heroPreview .materialOrigin {
+  font-size:clamp(11px,3.48cqi,15px);font-weight:600;line-height:1.35;
+  letter-spacing:.19em;text-transform:uppercase;min-height:26px;
+  padding-right:40px;margin-bottom:4cqi;align-content:center;
+}
+.materialOrigin span {margin-inline:1em}
+.materialImage {overflow:hidden;position:relative;width:100%;aspect-ratio:2.5;background:#f3eee6}
+.materialImage :is(img,.texture) {display:block;width:100%;height:100%;object-fit:cover}
+.materialImage img.landscapeSample {position:absolute;width:40%;height:250%;left:30%;top:-75%;transform:rotate(90deg)}
+.materialImage.isPack img {object-fit:contain;background:white}
+#content .heroPreview h2 {
+  font:400 15.4cqi/1.03 Oranienbaum,Georgia,serif;letter-spacing:-.005em;
+  color:inherit;margin:4.6cqi 0 2.8cqi;overflow-wrap:anywhere;
+}
+.materialDetail {font-size:clamp(15px,5.3cqi,23px);line-height:1.34}
+.materialCost {display:block;margin:3.7cqi 0 6cqi;font-size:clamp(23px,8.35cqi,36px);line-height:1.2}
+#content .materialLink {
+  display:flex;align-items:center;justify-content:center;min-height:max(49px,15cqi);
+  padding:10px 12px;border-radius:clamp(12px,4cqi,19px);text-decoration:none;
+  font-size:clamp(16px,5.4cqi,23px);font-weight:550;color:white;background:#005663;
+  transition:background-color .2s ease;
+}
+#content .materialLink:hover {background:#003e4a}
+.materialAnchor {
+  position:absolute;width:26px;height:26px;border-radius:50%;margin:-13px;
+  pointer-events:none;background:#886124;border:7px solid #fffdf6;
+  box-shadow:0 2px 12px #362a1570;
+}
+.materialAnchor::before {
+  content:"";position:absolute;left:50%;top:50%;width:var(--reach);height:2px;
+  transform-origin:left center;transform:translateY(-1px) rotate(var(--bearing));
+  background:#fffdf6;clip-path:inset(0 0 0 17px);
+}
+@media (width < 720px) and (orientation:portrait) {
+  dialog:has(.heroPreview):not(#mobileMenu) {width:min(420px,93vw);--pad:20px;border-radius:18px}
+  .heroPreview .materialOrigin {margin-bottom:12px}
+  #content .heroPreview h2 {font-size:min(12.8cqi,44px);margin:13px 0 6px}
+  .materialDetail {font-size:16px}
+  .materialCost {font-size:25px;margin:10px 0 15px}
+  #content .materialLink {font-size:17px}
+}
+@media (max-height:520px) {
+  dialog:has(.heroPreview):not(#mobileMenu) {--pad:15px;width:min(320px,64vw);border-radius:16px}
+  .heroPreview .materialOrigin {margin:0 0 7px;font-size:10px}
+  .materialImage {height:clamp(46px,calc(100dvh - 290px),96px);aspect-ratio:auto}
+  .materialImage img.landscapeSample {width:100%;height:100%;left:0;top:0;transform:none}
+  #content .heroPreview h2 {font-size:30px;margin:7px 0 4px}
+  .materialDetail {font-size:14px}
+  .materialCost {font-size:20px;margin:6px 0 9px}
+  #content .materialLink {min-height:42px;font-size:15px;padding:6px}
+}
