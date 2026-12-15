@@ -266,12 +266,17 @@ function canSample(p){
  return p?.cat===5&&(!p.supply||p.tint&&['paint','decor'].includes(p.kind))
 }
 function shadeKey(p){return 'gt-shade:'+JSON.stringify([p.brand,p.family||p.id])}
+function shadeSystems(p){
+ if(p.brand==='Arcobaleno')return ['RAL','NCS','Arcobaleno']
+ return ['MILQ','Swiss Lake'].includes(p.brand)?['RAL','NCS','Swiss Lake','Nuance','Другая']:['RAL','NCS']
+}
 function shadeState(p){
  const key=shadeKey(p)
  if(!shadeMemory.has(key)){
   let value
   try{value=JSON.parse(sessionStorage.getItem(key))}catch{}
-  shadeMemory.set(key,{system:['RAL','NCS','Swiss Lake','Nuance','Другая'].includes(value?.system)?value.system:'RAL',code:typeof value?.code==='string'?value.code.slice(0,50):'',hex:/^[a-f0-9]{6}$/i.test(value?.hex)?value.hex:''})
+  if(!shadeSystems(p).includes(value?.system))value={system:'RAL'}
+  shadeMemory.set(key,{system:value?.system,code:typeof value?.code==='string'?value.code.slice(0,50):'',hex:/^[a-f0-9]{6}$/i.test(value?.hex)?value.hex:''})
  }
  return shadeMemory.get(key)
 }
@@ -285,7 +290,7 @@ function shadePanel(p){
  if(!p.tint)return ''
  const val=shadeState(p)
  return `<details class="gtShade" data-shade="${esc(p.id)}"><summary>Оттенок <span>${esc(shadeLabel(p)||'Выбрать или ввести код')}</span></summary>
- <div class="gtShadeBody"><label>Палитра<select aria-label="Палитра" data-system>${['RAL','NCS','Swiss Lake','Nuance','Другая'].map(n=>'<option '+(val.system===n?'selected':'')+'>'+n+'</option>').join('')}</select></label>
+ <div class="gtShadeBody"><label>Палитра<select aria-label="Палитра" data-system>${shadeSystems(p).map(n=>'<option '+(val.system===n?'selected':'')+'>'+n+'</option>').join('')}</select></label>
  <label>Код оттенка<input type="text" data-code maxlength="50" autocomplete="off" value="${esc(val.code)}" placeholder="Например, 9010"></label>
  <a class="gtReference" target="_blank" rel="noopener noreferrer" hidden></a>
  <div class="gtFan" hidden><input type="search" data-find-shade placeholder="Поиск по названию или коду" aria-label="Найти оттенок"><div class="gtSwatches"></div><button type="button" data-shades-next>Ещё оттенки</button></div>
@@ -310,12 +315,14 @@ async function renderFan(panel,limit=24){
  const box=panel.querySelector('.gtFan'),grid=box.querySelector('.gtSwatches'),more=box.querySelector('[data-shades-next]')
  const slug={'Swiss Lake':'fan',Nuance:'nuance'}[sys]
  const ref=panel.querySelector('.gtReference')
- const href={RAL:'https://www.ral-farben.de/en/all-ral-colours',NCS:'https://ncscolour.com/en-int/collections/colour-samples'}[sys]
+ const paint=item(panel.dataset.shade)
+ const chart=paint?.docs?.['Палитра цветов']||paint?.chart
+ const href={Arcobaleno:chart||'https://arcodecor.ru/catalog',RAL:'https://www.ral-farben.de/en/all-ral-colours',NCS:'https://ncscolour.com/en-int/collections/colour-samples'}[sys]
  ref.hidden=!href
- if(href){ref.href=href;ref.textContent='Открыть палитру '+sys+' в новой вкладке'}
+ if(href){ref.href=href;ref.textContent=sys==='Arcobaleno'&&!chart?'Открыть каталог Arcobaleno в новой вкладке':'Открыть палитру '+sys+' в новой вкладке'}
  box.hidden=!slug
  const rev=panel.revision=(panel.revision||0)+1
- panel.querySelector('[data-code]').placeholder={RAL:'Например, 9010',NCS:'S 0502-Y','Swiss Lake':'SL-0001',Nuance:'NC10-0001'}[sys]||'Введите код'
+ panel.querySelector('[data-code]').placeholder={RAL:'Например, 9010',NCS:'S 0502-Y','Swiss Lake':'SL-0001',Nuance:'NC10-0001',Arcobaleno:'Код по вееру Arcobaleno'}[sys]||'Введите код'
  if(!slug)return
  if(!fanCache.has(slug))fanCache.set(slug,fetch('/portfolio/pokolenie-plitki/'+slug+'.json?v=dec14b').then(r=>{if(!r.ok)throw Error();return r.json()}))
  more.hidden=true

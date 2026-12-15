@@ -1,0 +1,25 @@
+@media(min-width:1180px){
+ main .layout #results:not(.compact) .grid:has(>.productTile),main>.wrap>.grid:has(>.productTile),main .relatedMaterials>.grid:has(>.productTile){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:38px clamp(14px,1.5vw,28px)}
+ .layout:has(#results) {grid-template-columns:clamp(204px,18vw,276px) minmax(0,1fr);column-gap:clamp(18px,2.4vw,36px)}
+ .productTile .qMini .qBottom{flex-wrap:wrap;gap:8px}
+ .productTile .qMini .qBottom .basketAdd{padding-inline:10px}
+ .productTile .qMini .qUnits button{padding-inline:4px}
+ .productTile .qMini .qStep input{min-width:0}
+}
+.decorPicker{display:grid!important;grid-template-columns:minmax(0,1fr);gap:10px;width:100%;margin:12px 0}
+.decorPicker label{font:500 13px/1.4 "Golos Text",sans-serif;color:#32565a;display:grid;min-width:0;gap:4px}
+.decorPicker select{display:block;box-sizing:border-box;max-width:100%;min-width:0;width:100%;height:42px;font:400 14px/1.35 "Golos Text",sans-serif;color:#003744;background:#f5f8f7;border:1px solid #c9d9d9;border-radius:8px;padding:0 10px}
+.decorPicker button[hidden]{display:none!important}
+.decorPicker select:focus-visible{outline:2px solid #008177}
+#facets label:has(input:disabled){opacity:.42;cursor:default}
+#facets .filterOptions{max-height:265px;overflow:auto;overscroll-behavior:contain}
+.whiteNotice{font:500 14px/1.4 "Golos Text",sans-serif;display:flex;align-items:center;gap:10px;margin:12px 0;padding:12px 15px;border-radius:12px;background:#eff5f4;color:#003744}
+.whiteNotice:before{content:"";flex:none;width:20px;height:20px;border-radius:50%;border:1px solid #cad6d5;background:#fff}
+.viewer.wideSlab .frames .frame img.wideTile,.viewer .frame img.gtPackshot{object-fit:contain!important;background:#fff}
+.viewer.wideSlab .frame:first-child{background:#fff}
+#results:not(.compact) .productTile .viewer.wideSlab .frames{aspect-ratio:1.75;height:auto}
+.productTile .gtItemMeta,.productTile>a b,.productTile .qMini,.productTile .gtOptions{overflow-wrap:anywhere;min-width:0}
+.productTile .gtChoice{max-width:100%;min-width:0}
+.productTile .gtOptions{max-width:100%}
+.productTile .gtShadeBody,.productTile .gtShadeBody label{min-width:0}
+.layout .productTile .gtShadeBody select{max-width:100%}

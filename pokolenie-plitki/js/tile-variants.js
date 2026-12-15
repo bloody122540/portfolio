@@ -43,6 +43,7 @@ function groupedCatalog(list){
 function variantPicker(p){
  const siblings=compatibleTiles(p)
  if(siblings.length<2)return ''
+ if(['profile','moulding'].includes(p.kind))return decorPicker(p,siblings)
  const pack=p.supply&&p.kind!=='tile'
  const name=v=>[pack?(v.base?'База '+v.base:''):v.color||v.name,v.attrs.Формат].filter(Boolean).join(' · ')
  const labels=siblings.map(name)
@@ -211,3 +212,23 @@ document.addEventListener("click", (e) => {
   active?.focus({ preventScroll: true });
 
 });
+
+function decorPicker(p,list){
+ const size=p.attrs.Формат
+ const sizes=[...new Set(list.map(v=>v.attrs.Формат))].sort((a,b)=>a.localeCompare(b,'ru',{numeric:true}))
+ const bySize=sizes.map(s=>list.find(v=>v.attrs.Формат===s&&v.color===p.color)||list.find(v=>v.attrs.Формат===s))
+ const options=(label,items,describe)=>items.length<2?'':`<label>${label}<select data-decor="${label}" aria-label="${label}">${items.map(v=>`<option value="${esc(v.id)}" ${p===v?'selected':''}>${esc(describe(v))}</option>`).join('')}</select></label>`
+ const colors=list.filter(v=>v.attrs.Формат===size)
+ const name=v=>v.color&&colors.filter(x=>x.color===v.color).length===1?v.color:[v.color,v.attrs.Артикул].filter(Boolean).join(' · ')
+ return `<div class="tonePicker decorPicker">${options('Размер',bySize,v=>v.attrs.Формат)}${options(p.kind==='profile'?'Цвет и отделка':'Вариант',colors,name)}<button type="button" hidden data-variant="${esc(p.id)}" aria-label="Выбрать вариант"></button></div>`
+}
+document.addEventListener('change',e=>{
+ const control=e.target.closest('select[data-decor]')
+ if(!control)return
+ const btn=control.closest('.decorPicker').querySelector('[data-variant]')
+ btn.dataset.variant=control.value
+ btn.click()
+ const root=dialog.open?dialog:main
+ const wrap=[...root.querySelectorAll('[data-tile]')].find(x=>x.dataset.tile===control.value)
+ wrap?.querySelector('[data-decor="'+control.dataset.decor+'"]')?.focus({preventScroll:true})
+})

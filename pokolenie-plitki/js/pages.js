@@ -14,7 +14,7 @@ function finishDocs(p){
 function product(p) {
   return page(
     esc(p.name),
-    `<div class="detail">${gallery(p)}<div>${allowed("goods") ? link("edit/" + p.id, "Изменить товар") : ""}<p class="description">${esc(p.description || "")}</p><div class="eyebrow">${brandLink(p.brand)} · ${categories[p.cat]}</div><p class="gtItemMeta">${esc([p.country,materialInfo(p)].filter(Boolean).join(" · "))}</p>${productPurchase(p)}${finishDocs(p)}<p>${p.sample ? "Образец в шоуруме" : "Уточните наличие образца"}</p>${canSample(p) ? sampleGuide(p) : formButton("Уточнить у менеджера", p.id)}<p></p><small>${p.supply ? (p.kind==='decor'?'Колеровка включена в стоимость материала.':p.base==='C'?'Цена без колеровки. Колеровка базы C оплачивается отдельно, 500 ₽ за литр.':p.tint?'Итоговую стоимость колеровки подтвердит менеджер.':'Наличие и срок поставки подтвердит менеджер.') : 'Цена и наличие для примера.'}</small><details class="quickSpecs productSpecs"><summary>Характеристики${chevron}</summary>${Object.entries(
+    `<div class="detail">${gallery(p)}<div>${allowed("goods") ? link("edit/" + p.id, "Изменить товар") : ""}<p class="description">${esc(p.description || "")}</p><div class="eyebrow">${brandLink(p.brand)} · ${categories[p.cat]}</div><p class="gtItemMeta">${esc([p.country,materialInfo(p)].filter(Boolean).join(" · "))}</p>${whiteNotice(p)}${productPurchase(p)}${finishDocs(p)}<p>${p.sample ? "Образец в шоуруме" : "Уточните наличие образца"}</p>${canSample(p) ? sampleGuide(p) : formButton("Уточнить у менеджера", p.id)}<p></p><small>${p.supply ? (p.kind==='decor'?'Колеровка включена в стоимость материала.':p.base==='C'?'Цена без колеровки. Колеровка базы C оплачивается отдельно, 500 ₽ за литр.':p.tint?'Итоговую стоимость колеровки подтвердит менеджер.':'Наличие и срок поставки подтвердит менеджер.') : 'Цена и наличие для примера.'}</small><details class="quickSpecs productSpecs"><summary>Характеристики${chevron}</summary>${Object.entries(
       fields(p),
     )
       .filter(([k, v]) => v && k !== "Образец")
@@ -66,7 +66,7 @@ function render() {
       origin = Object.keys(factories).find((c) => factories[c].includes(id));
     main.innerHTML = page(
       esc(id),
-      `<p>${origin || ""} ${id === "Imola" ? ' · Cooperativa Ceramica d’Imola</p><h2>X-ROCK</h2><p>Керамогранит под камень в четырёх оттенках. Плитка, мозаика и элементы для террас и бассейнов.</p><p><a class="primary" href="#catalog?brand=Imola">Подобрать по характеристикам</a> <a class="underline" href="/portfolio/pokolenie-plitki/references/imola-x-rock.pdf" target="_blank">Каталог фабрики в PDF</a>' : id === "Florim" ? " · Керамогранит с фактурой сланца и мрамора." : id === "Equipe" ? " · Глазурованная настенная керамика Artisan." : ""}</p>${list.length ? cards(groupedCatalog(list)) : "<p>Позиции этой фабрики пока не добавлены в макет.</p>"}<p></p>${formButton("Запросить подбор")}`,
+      `<p>${origin || ""} ${id === "Imola" ? ' · Cooperativa Ceramica d’Imola</p><h2>X-ROCK</h2><p>Керамогранит под камень в четырёх оттенках. В каталоге представлен формат 60 × 120 см.</p><p><a class="primary" href="#catalog?brand=Imola">Подобрать по характеристикам</a> <a class="underline" href="/portfolio/pokolenie-plitki/references/imola-x-rock.pdf" target="_blank">Каталог фабрики в PDF</a>' : id === "Florim" ? " · Керамогранит с фактурой мрамора." : id === "Equipe" ? " · Глазурованная настенная керамика Artisan." : ""}</p>${list.length ? cards(groupedCatalog(list)) : "<p>Позиции этой фабрики пока не добавлены в макет.</p>"}<p></p>${formButton("Запросить подбор")}`,
     );
   } else if (route === "work") main.innerHTML = page("Интерьеры", roomList());
   else if (route === "room" && rooms[id])
@@ -300,3 +300,4 @@ function showCookieNotice(){
 showCookieNotice()
 window.addEventListener('pageshow',showCookieNotice)
 window.addEventListener('storage',e=>{if(e.key==='gt-banner-accepted')showCookieNotice()})
+

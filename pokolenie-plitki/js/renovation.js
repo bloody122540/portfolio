@@ -4,13 +4,13 @@
   const finishes=[['Краска','Обои'],['Керамогранит','Ламинат']]
   const plan=(paper,oak)=>{
     const ground=[['Грунтовка'],['Штукатурка'],['Наливной пол']]
-    const walls=paper?[['Шпаклёвка'],['Обойный клей'],['Обои Loymina','linen']]:[['Шпаклёвка'],['Грунтовка'],['Краска Swiss Lake','paint']]
-    const floor=oak?[['Подложка'],['Ламинат Quick-Step','oak'],['Плинтус']]:[['Плиточный клей'],['Керамогранит Florim','2'],['Затирка']]
+    const walls=paper?[['Шпаклёвка'],['Обойный клей'],['Обои Loymina','linen']]:[['Шпаклёвка'],['Грунтовка'],['Краска Swiss Lake',salonPaint]]
+    const floor=oak?[['Подложка'],['Ламинат Quick-Step','oak'],['Плинтус']]:[['Плиточный клей'],['Керамогранит Imola','x-rock-12b'],['Затирка']]
     return [
       ['Голые стены','Запустите показ или выберите кадр под комнатой. Листайте вниз или ведите по фото вправо и влево.',ground],
       ['Ровное основание','Выравниваем стены штукатуркой, пол заливаем самовыравнивающейся смесью.',ground],
       [paper?'Обои с птицами':'Матовая краска',paper?'На стене панно по рисунку Уильяма Морриса. В карточке Loymina обои под лён.':'Красим стены в приглушённый зелёный.',walls],
-      [oak?'Дубовый ламинат':'Керамогранит',oak?'Укладываем ламинат на подложку. Завершаем стык пола и стены плинтусом.':'Укладываем керамогранит под камень и заполняем швы. В карточке похожий оттенок Florim Ardoise Ecrù.',floor],
+      [oak?'Дубовый ламинат':'Керамогранит',oak?'Укладываем ламинат на подложку. Завершаем стык пола и стены плинтусом.':'Укладываем керамогранит под камень и заполняем швы. В карточке похожий оттенок Imola X-ROCK Beige.',floor],
       ['Готовая гостиная','Нажмите на метку стены или пола, чтобы посмотреть товар. Сравните отделку днём и вечером.',[walls[2],floor[1],['Смеси и расходники']]]
     ]
   }
@@ -351,7 +351,7 @@
         tag.hidden=!!product
         if(!product)return
 
-        buy.dataset.surface=id==='paint'||id==='linen'?'wall':'floor'
+        buy.dataset.surface=id===salonPaint||id==='linen'?'wall':'floor'
         const price=priceOf(product)
         const surface=buy.dataset.surface==='floor'?1:0
         const chip=one('[data-finish="'+surface+'"][aria-pressed="true"] i')
@@ -668,7 +668,7 @@
           const source=pic.src
           const samples=[]
           if(paper&&phase>=2)samples.push(['Рисунок обоев','Уильям Моррис · Земляничный вор, 1883',[5]])
-          if(!oak&&phase>=3)samples.push(['Фактура плитки','Образцы Florim Ardoise Ecrù · 60 × 120 см',[1,2,3,4]])
+          if(!oak&&phase>=3)samples.push(['Фактура плитки','Оттенки Imola X-ROCK · 60 × 120 см',[1,2,3,4]])
           const caption=title+' · '+selection()+(evening?' · Вечер':'')
           const toggle=samples.map(([label],j)=>`<button type="button" class="rnSample" data-detail="${j}" aria-pressed="false" aria-controls="rnSampleView">${label}</button>`).join('')
           modal(`<figure class="rnDetailPhoto"><div class="rnViewport" id="rnViewport" role="region" aria-label="Детали интерьера" tabindex="-1"><div class="rnContent"><img src="${source}" alt="${title}. ${selection()}" width="1536" height="1024" draggable="false"><div id="rnSampleView" hidden></div></div></div><button class="rnZoom" type="button" aria-controls="rnViewport" aria-label="Увеличить вдвое" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="21" height="21" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6.5 10h7"/><path class="rnPlus" d="M10 6.5v7"/></svg></button><figcaption id="rnPhotoTitle" aria-live="polite">${caption}</figcaption><div class="rnTools">${toggle}</div></figure>`)
@@ -731,8 +731,8 @@
               for(const n of samples[j][2]){
                 const image=new Image()
                 image.decoding='async'
-                image.src=new URL('detail'+n+'.webp?v=sun1',base)
-                image.alt=n===5?'Птицы и земляника на тёмно-синем фоне':'Рисунок керамогранита Ardoise Ecrù '+n
+                image.src=n===5?new URL('detail5.webp?v=sun1',base):item('x-rock-12'+['b','w','g','n'][n-1])?.photos?.[1]||''
+                image.alt=n===5?'Птицы и земляника на тёмно-синем фоне':'Imola X-ROCK '+['Beige','White','Grey','Black'][n-1]
                 view.append(image)
               }
             }

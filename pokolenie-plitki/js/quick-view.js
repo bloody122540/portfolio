@@ -36,7 +36,7 @@ function openQuickView(p, switching=false) {
       <dl>${specs.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
       <small>На визуализации показан похожий материал. Оттенок и фактуру уточните по образцу в салоне.</small>
     </details></div>
-    <div class="quickActions">${productPurchase(p,true)}${formButton("Связаться с продавцом",p.id)}
+    <div class="quickActions">${whiteNotice(p)}${productPurchase(p,true)}${formButton("Связаться с продавцом",p.id)}
       <div>${sampleButton(p)}<a href="${esc(p.url)}">Открыть карточку</a></div>
     </div>`;
   if(palette){

@@ -19,6 +19,9 @@ const texture = (p) => p.supply&&!p.photos?.length ? '<span class="gtTypeCover">
   p.photos?.length
     ? `<img class="texture" src="${esc(p.photos[0])}" alt="${esc(productName(p))}">`
     : `<span class="texture" style="background:${p.pic.startsWith("#") ? p.pic : p.pic === "linen" ? "repeating-linear-gradient(86deg,#cbbca5,#e8e1d6 2px,#d8cbb8 4px)" : "center/cover url(/portfolio/pokolenie-plitki/assets/" + p.pic + ".webp)"}"></span>`;
+function whiteNotice(p){
+ return p.brand==='MILQ'&&p.name==='Extra White'?'<p class="whiteNotice">Для потолков · Только ультрабелый</p>':''
+}
 const card = (p) =>
   `<article class="card productTile">${previewFinish(p)}<a href="#product/${p.id}"><small>${esc([p.brand,p.country].filter(Boolean).join(" · "))}</small><b>${esc(materialTitle(p))}</b><small class="gtItemMeta">${esc(materialInfo(p))}</small>${money(p)}${stockLabel(p)}${tones(p).length ? '<span class="finishMore">Подробнее о материале</span>' : ""}</a>${
     [4, 5].includes(p.cat)
@@ -28,7 +31,7 @@ const card = (p) =>
           .map(([key, value]) => `<dt>${esc(key)}</dt><dd>${esc(value)}</dd>`)
           .join("")}</dl></details>`
       : ""
-  }${sampleButton(p)}${productPurchase(p,true)}</article>`;
+  }${p.brand==="MILQ"&&p.name==="Extra White"?whiteNotice(p):sampleButton(p)}${productPurchase(p,true)}</article>`;
 const cards = (items) =>
   '<div class="grid">' + items.slice(0,12).map(card).join("") + '</div>' +
   (items.length>12 ? '<button class="moreProducts" type="button" data-items="'+items.slice(12).map(p=>encodeURIComponent(p.id)).join(" ")+'">Показать ещё</button>' : "");
@@ -84,7 +87,7 @@ function roomAssets(){
   css.rel='stylesheet'
   css.href=new URL('renovation.css?v=flowroom1',roomSource)
   script.id='gt-room-js'
-  script.src=new URL('js/renovation.js?v=flowroom1',roomSource)
+  script.src=new URL('js/renovation.js?v=gt15m',roomSource)
   if(location.hash==='#section-interiors'&&matchMedia('(prefers-reduced-motion: reduce)').matches){
     const ready=el=>new Promise(resolve=>el.addEventListener('load',resolve,{once:true}))
     Promise.all([ready(css),ready(script)]).then(()=>requestAnimationFrame(()=>{
@@ -111,7 +114,7 @@ function homeSections() {
   const withRoom=roomAllowed()
   if(withRoom)roomAssets()
   return `${materials()}
-<section class="wrap"><h2>Популярные материалы</h2>${cards([7, 13, 2, 10].map(item))}</section>
+<section class="wrap"><h2>Популярные материалы</h2>${cards([7, 13, "x-rock-12b", 10].map(item).filter(Boolean))}</section>
 ${specials()}
 ${withRoom?'<gt-room class="wrap" id="interiors"></gt-room>':''}<section class="wrap gtInteriors"${withRoom?'':' id="interiors"'}><h2>Интерьеры</h2>${roomList()}</section>
 ${buyerGuide()}${showroomBlock()}${faq()}${testimonials()}${logos()}
@@ -229,7 +232,8 @@ function toggleMenu(open) {
   }
 }
 function drawMenu() {
-  const menuRows=liveStructure().rows.filter(r=>r.menu);
+  const menuRows=liveStructure().rows.filter(r=>r.menu&&products.some(p=>inDepartment(p,r.id)));
+  if(!menuRows.length)return;
   if (!menuRows.some(r=>r.id===category)) { category=menuRows[0].id; country=menuBrand=""; }
   const off=menuRows.find(r=>r.id===category).off;
   if(off.includes("Страна")) country="";
@@ -267,7 +271,7 @@ const savedCatalogs = new Map();
 function catalog(cat, params) {
   const key = location.hash || document.body.dataset.route,
     special = ["3", "4", "5"].includes(cat);
-  filterOpen = special;
+  filterOpen = special && !matchMedia('(max-width: 700px)').matches;
   const q = params.get("q") || "",
     place = params.get("country"),
     brand = params.get("brand");
@@ -281,9 +285,12 @@ function catalog(cat, params) {
   const keys = [...new Set(pool.flatMap((p) => Object.keys(fields(p))))].filter(
     (k) => !off.includes(k) && k !== "Артикул" && (cat === "" || k !== "Категория"),
   );
+  const preferred=cat==='9'?['Материал','Тип','Формат','Цвет']:cat==='8'?['Тип','Формат','Материал']:['Производитель','Формат','Поверхность','Эффект','Материал','Тип']
+  const orderOf=k=>preferred.includes(k)?preferred.indexOf(k):100
+  keys.sort((a,b)=>orderOf(a)-orderOf(b))
   main.innerHTML = page(
     cat === "" ? "Каталог материалов" : categories[cat],
-    `<div class="infoHits">${infoLinks(q)}</div><p>${esc([q, place, brand].filter(Boolean).join(" · "))}</p><small>Уточняйте цены и наличие при заказе</small><div class="chips categoryChoices">${categories.map((c, i) => '<a href="#catalog/' + i + '" ' + (String(i) === cat ? 'aria-current="page"' : "") + ">" + c + "</a>").join("")}</div><div class="layout ${special ? "finishLayout" : ""}">${filterMarkup(keys, pool, special)}<div><div class="row"><b id="count"></b><button data-view aria-label="Показать списком" title="Показать списком"><img src="/portfolio/pokolenie-plitki/vendor/lucide/list.svg" alt=""></button><select aria-label="Сортировка"><option value="">По умолчанию</option><option value="1">Сначала дешевле</option><option value="-1">Сначала дороже</option><option value="name">По названию</option><option value="purpose">По назначению</option><option value="stock">Сначала в наличии</option></select></div><div class="quickTools"><input id="within" type="search" placeholder="Поиск в категории по названию или артикулу" aria-label="Поиск в категории"><button data-fast="Наличие">В наличии</button><button data-fast="Образец">Есть образец</button></div><div id="applied"></div><div id="results"></div></div></div>`,
+    `<div class="infoHits">${infoLinks(q)}</div><p>${esc([q, place, brand].filter(Boolean).join(" · "))}</p><small>Уточняйте цены и наличие при заказе</small><div class="chips categoryChoices">${categories.map((c, i) => !products.some(p=>inDepartment(p,i))?'':'<a href="#catalog/' + i + '" ' + (String(i) === cat ? 'aria-current="page"' : "") + ">" + c + "</a>").join("")}</div><div class="layout ${special ? "finishLayout" : ""}">${filterMarkup(keys, pool, special)}<div><div class="row"><b id="count"></b><button data-view aria-label="Показать списком" title="Показать списком"><img src="/portfolio/pokolenie-plitki/vendor/lucide/list.svg" alt=""></button><select aria-label="Сортировка"><option value="">По умолчанию</option><option value="1">Сначала дешевле</option><option value="-1">Сначала дороже</option><option value="name">По названию</option><option value="purpose">По назначению</option><option value="stock">Сначала в наличии</option></select></div><div class="quickTools"><input id="within" type="search" placeholder="Поиск в категории по названию или артикулу" aria-label="Поиск в категории"><button data-fast="Наличие">В наличии</button><button data-fast="Образец">Есть образец</button></div><div id="applied"></div><div id="results"></div></div></div>`,
   );
   if(off.includes("Цена")) document.querySelector("#min").closest("details").hidden=true;
   main.querySelectorAll("[data-fast]").forEach(b=>b.hidden=off.includes(b.dataset.fast));
@@ -327,6 +334,7 @@ function catalog(cat, params) {
           input.parentElement.append(badge);
         }
         badge.textContent = counts.get(input.value) || 0;
+        input.disabled=!input.checked&&!counts.has(input.value);
       }
     }
     for (const p of result) {
@@ -365,7 +373,7 @@ function catalog(cat, params) {
           n.name === b.dataset.fast &&
           n.value === (b.dataset.fast === "Наличие" ? "В наличии" : "В салоне"),
       );
-      b.disabled = !n;
+      b.disabled = !n||n.disabled;
       b.title =
         !n && b.dataset.fast === "Наличие"
           ? "В этой категории пока нет подтверждённых остатков"
@@ -425,7 +433,12 @@ function catalog(cat, params) {
           (el.checked = saved.selected[el.name]?.includes(el.value) || false),
       );
   }
-  $("#within").oninput = refresh;
+  const withinField=$("#within")
+  let pending
+  withinField.oninput = ()=>{
+    clearTimeout(pending)
+    pending=setTimeout(()=>{if(withinField.isConnected)refresh()},120)
+  }
   for (const group of document.querySelectorAll("#facets details")) {
     const labels = [...group.querySelectorAll("label")];
     if (labels.length < 7) continue;
@@ -442,7 +455,7 @@ function catalog(cat, params) {
       e.stopPropagation();
       labels.forEach(
         (l) =>
-          (l.style.display = norm(l.textContent).includes(norm(input.value))
+          (l.style.display = norm(l.querySelector("input").value).includes(norm(input.value))
             ? ""
             : "none"),
       );
@@ -562,6 +575,7 @@ document.addEventListener("click", (event) => {
   trigger.setAttribute("aria-expanded", String(expand));
   trigger.nextElementSibling.inert = !expand;
 });
+
 
 
 

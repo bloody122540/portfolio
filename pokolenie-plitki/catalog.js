@@ -30,13 +30,14 @@ const brands = [
   "Milq",
   "Swiss Lake",
 ].sort();
+const salonPaint=gt.goods.find(p=>p.attrs.Артикул==='GT-TACTILE-0P9')?.id
 const rooms = [
   [
     "Гостиная",
     "Камень и орех",
     [
       [7, 55, 33],
-      [2, 76, 94],
+      ["x-rock-12b", 76, 94],
     ],
   ],
   [
@@ -44,14 +45,14 @@ const rooms = [
     "Бордовая керамика",
     [
       [13, 71, 41],
-      [3, 63, 94],
+      ["x-rock-12g", 63, 94],
     ],
   ],
   [
     "Столовая",
     "Дуб и олива",
     [
-      ["paint", 56, 29],
+      [salonPaint, 56, 29],
       ["oak", 69, 94],
     ],
   ],

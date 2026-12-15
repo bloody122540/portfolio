@@ -1,5 +1,7 @@
 
 const aliases = {
+  neexy:"некси нэкси декор",
+  "hi wood":"хайвуд хай вуд hiwood",
   florim: "флорим итальянская итальянский",
   equipe: "экипе эквип испанская испанский",
   loymina: "лоймина",
@@ -63,6 +65,27 @@ const information = [
   ],
   ["work", "Интерьеры", "идеи проекты фото работы"],
 ];
+const wordCache=new Map(),fuzzyCache=new Map()
+function tokensOf(value){
+ if(!wordCache.has(value)){
+  if(wordCache.size>3500)wordCache.clear()
+  wordCache.set(value,words(value))
+ }
+ return wordCache.get(value)
+}
+function closestWord(term,tokens){
+ if(!fuzzyCache.has(term)){
+  if(fuzzyCache.size>=6)fuzzyCache.delete(fuzzyCache.keys().next().value)
+  fuzzyCache.set(term,new Map())
+ }
+ const scores=fuzzyCache.get(term)
+ const fresh=tokens.filter(t=>!scores.has(t))
+ if(fresh.length){
+  for(const t of fresh)scores.set(t,0)
+  for(const hit of new Fuse(fresh,{threshold:term.length<6?.26:.34,ignoreLocation:true,includeScore:true}).search(term))scores.set(hit.item,2-hit.score)
+ }
+ return tokens.reduce((best,t)=>Math.max(best,scores.get(t)||0),0)
+}
 function score(query, text) {
   const from = "qwertyuiop[]asdfghjkl;'zxcvbnm,.",
     to = "йцукенгшщзхъфывапролджэячсмитьбю";
@@ -80,8 +103,8 @@ function score(query, text) {
   );
 }
 function tokenScore(query, text) {
-  const terms = words(query),
-    tokens = words(text);
+  const terms = tokensOf(query),
+    tokens = tokensOf(text);
   if (!terms.length) return 0;
   let total = 0;
   for (const term of terms) {
@@ -94,19 +117,15 @@ function tokenScore(query, text) {
       continue;
     }
     if (term.length < 4 || /\d/.test(term)) return 0;
-    const hit = new Fuse(tokens, {
-      threshold: term.length < 6 ? 0.26 : 0.34,
-      ignoreLocation: true,
-      includeScore: true,
-    }).search(term, { limit: 1 })[0];
-    if (!hit) return 0;
-    total += 2 - hit.score;
+    const weight=closestWord(term,tokens)
+    if(!weight)return 0
+    total+=weight
   }
   return total;
 }
 function productScore(p, q) {
   if (!q.trim()) return 1;
-  if (String(p.attrs.Артикул) === q.trim() || norm(p.id) === norm(q.trim()))
+  if (norm(String(p.attrs.Артикул)) === norm(q.trim()) || norm(p.id) === norm(q.trim()))
     return 100;
   const hints = [
     tones(p)
@@ -199,3 +218,4 @@ $("#suggest").onkeydown = (e) => {
     )?.focus();
   }
 };
+

@@ -30,7 +30,7 @@ function tileResult(p,unit,n){
  const f=tileInfo(p),box=unit==='упак.',meter=unit==='м²'
  if(!f.units.includes(unit))return {qty:n,unit,price:null,piece:0,pieces:0,area:0,label:'Единица изменилась. Выберите товар заново',asked:n}
  let pieces=box?n*f.count:meter?(f.piece?roundUnits(n,f.piece):0):n
- const whole=p.whole||p.unit==='упак.'
+ const whole=p.whole||p.unit==='упак.'||meter&&f.area>0
  let packs=box?n:whole&&f.area&&meter?roundUnits(n,f.area):whole&&f.count?Math.ceil(pieces/f.count):0
  if(whole&&packs&&f.count)pieces=packs*f.count
  const area=+(packs&&f.area?packs*f.area:pieces&&f.piece?pieces*f.piece:meter?n:0).toFixed(8)
@@ -42,17 +42,18 @@ function tileResult(p,unit,n){
  if(pieces&&(f.piece||box||unit==='шт.'))parts.push(areaText(pieces)+' шт.')
  if(area)parts.push(areaText(area)+' м²')
  const label=parts.join(' · ')||areaText(qty)+' '+unit
- return {qty,unit,price,piece:f.piece,pieces,area,label,asked:n}
+ return {qty,unit,price,piece:f.piece,pieces,area,label,asked:meter&&f.area?area:n}
 }
 function quantityStep(p,unit){
  const f=tileInfo(p)
+ if(unit==='м²'&&f.area)return f.area
  return (p.whole||p.unit==='упак.')&&unit==='шт.'&&f.count?f.count:1
 }
 function steppedQuantity(p,unit,n,direction){
  const step=quantityStep(p,unit)
- const current=unit==='м²'?n:Math.ceil(n/step)*step
- const next=current+direction*step
- return next>0?Math.min(next,Math.floor(99999/step)*step):current||step
+ const units=roundUnits(n,step)
+ const max=Math.floor(99999/step+1e-9)
+ return +(Math.max(1,Math.min(max,units+direction))*step).toFixed(8)
 }
 function qtyStep(unit,n,key=''){
  return `<div class="qStep"><button type="button" data-qstep="-1" aria-label="Уменьшить количество">−</button><input type="text" inputmode="${unit==='м²'?'decimal':'numeric'}" maxlength="14" value="${areaText(n)}" aria-label="Количество в ${esc(unit)}" ${key}><span>${esc(unit)}</span><button type="button" data-qstep="1" aria-label="Увеличить количество">+</button></div>`
@@ -86,13 +87,16 @@ function refreshQty(box,button){
  box.querySelector('.qStep span').textContent=u
  }
  if(button?.dataset.qstep)n=steppedQuantity(p,u,n,Number(button.dataset.qstep))
- if(button)input.value=areaText(n||1)
+ if(button){
+  if(u==='м²'&&f.area)n=tileResult(p,u,n||f.area).qty
+  input.value=areaText(n||quantityStep(p,u))
+ }
  n=readQty(input,u)
  const v=tileResult(p,u,n||1),ok=n>0&&v.qty<=99999
  box.querySelector('.basketAdd').disabled=!ok
  input.setAttribute('aria-invalid',String(!ok))
  box.querySelector('[data-qstep="-1"]').disabled=n<=quantityStep(p,u)
- box.querySelector('.qSummary').textContent=ok?v.label:u==='м²'?'Введите площадь от 0 до 99 999 м²':'Введите целое число от 1 до 99 999'
+ box.querySelector('.qSummary').textContent=ok?(u==='м²'&&f.area&&n!==v.area?'Округлим до упаковки. ':'')+v.label:u==='м²'?'Введите площадь от 0 до 99 999 м²':'Введите целое число от 1 до 99 999'
  box.querySelector('output').textContent=ok?(v.price==null?'По запросу':basketMoney(v.price*v.qty)):''
  return ok?v:null
 }
@@ -113,3 +117,11 @@ document.addEventListener('input',e=>{if(e.target.matches('.qCalc input'))refres
 document.addEventListener('keydown',e=>{if(e.target.matches('.qStep input')&&e.key==='Enter')e.target.blur()})
 
 
+document.addEventListener('change',e=>{
+ if(!e.target.matches('.qCalc input'))return
+ const box=e.target.closest('.qCalc'),v=refreshQty(box)
+ if(v&&v.unit==='м²'&&tileInfo(item(box.dataset.id)).area){
+  e.target.value=areaText(v.qty)
+  refreshQty(box)
+ }
+})
