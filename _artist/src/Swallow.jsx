@@ -46,7 +46,7 @@ export function Flight({stage}){
       const last=Number(trail.dataset.progress??stop);
       const cursor={t:last};
       draw(last);
-      const flight=gsap.to(cursor,{t:stop,duration:last===stop?0:1.44,ease:'sine.inOut',onUpdate:()=>draw(cursor.t)});
+      const flight=gsap.to(cursor,{t:stop,duration:last===stop?0:1.16,ease:'power2.inOut',onUpdate:()=>draw(cursor.t)});
       return ()=>flight.kill();
     });
     mm.add('(prefers-reduced-motion: reduce)',()=>{

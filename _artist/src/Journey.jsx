@@ -70,7 +70,7 @@ export function Journey({items,choose,show}){
     const direction=Math.sign(active-previous.current);
     previous.current=active;
     if(quiet()||!direction){gsap.set(el,{xPercent});return}
-    const pan=gsap.to(el,{xPercent,duration:1.38,ease:'sine.inOut',overwrite:true});
+    const pan=gsap.to(el,{xPercent,duration:1.16,ease:'power2.inOut',overwrite:true});
     return ()=>pan.kill();
   },[active]);
   function swipe(e){
@@ -103,7 +103,7 @@ export function Journey({items,choose,show}){
       <div className="route-controls">
         <button aria-label="Предыдущий тариф" onClick={()=>move(active-1)}><ArrowLeft weight="light"/></button>
         <div className="route-options" role="group" aria-label="Выбор тарифа">
-          {stops.map((s,i)=><button key={s.id} aria-pressed={i===active} onClick={()=>move(i)}>{s.short}</button>)}
+          {stops.map((s,i)=><button key={s.id} aria-pressed={i===active} onClick={()=>move(i)}>{s.short}<small>{price(s.service.amount)}</small></button>)}
         </div>
         <button aria-label="Следующий тариф" onClick={()=>move(active+1)}><ArrowRight weight="light"/></button>
         <a href="#prices">Все услуги</a>

@@ -1,13 +1,14 @@
 import {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {ArrowLeft} from '@phosphor-icons/react/dist/csr/ArrowLeft';
 import {ArrowRight} from '@phosphor-icons/react/dist/csr/ArrowRight';
-import {Services,readSelection} from './Services';
+import {Services,readSelection,PencilMark} from './Services';
+import {useChapters} from './Chapters';
 import {Drawing} from './Drawing';
 import {Header,Studio,Contact} from './Stationery';
 import {projects} from './content';
 import {CopyText} from './Stationery';
 import {actions} from './Showroom';
-import {WorkIndex,sections} from './Works';
+import {WorkIndex,sections,shot} from './Works';
 import {Devices} from './Devices';
 import '@fontsource/prata';
 import '@fontsource-variable/golos-text';
@@ -23,6 +24,7 @@ const ink=<img className="ink" src={art('stroke')} alt="" />;
 
 function Sketchbook({show,openQuote,hasQuote}){
   const [current,update]=useState(1);
+  const [medium,switchMedium]=useState(1);
   const track=useRef(), scene=useRef(), start=useRef(), slot=useRef(0);
   // Start at the selected illustration (02). The native page scroll drives all seven spreads.
   const unit=()=> (track.current.offsetHeight-scene.current.offsetHeight)/(length-1);
@@ -60,14 +62,19 @@ function Sketchbook({show,openQuote,hasQuote}){
     start.current=null;
   }
   return <div id="top" ref={track} style={{'--turns':length-1}}>
-    <section ref={scene} className="hero" aria-label="Эскизы проектов" onTouchStart={e=>{start.current=e.touches.length===1?e.touches[0]:null}} onTouchEnd={swipe}>
+    <section ref={scene} className="hero" data-medium={medium} aria-label="Эскизы проектов" onTouchStart={e=>{start.current=e.touches.length===1?e.touches[0]:null}} onTouchEnd={swipe}>
       <Header openQuote={openQuote} hasQuote={hasQuote}/>
-      <Drawing slug={item.slug} next={projects[(current+1)%length].slug}/>
+      <Drawing medium={medium} slug={item.slug} next={projects[(current+1)%length].slug}/>
+      {medium===2&&<button className="easel" key={item.slug} aria-label={'Увеличить макет '+item.name} aria-haspopup="dialog" onClick={()=>show(current)}>
+        <img src={shot(item,0)} alt="" className="canvas-wide"/>
+        <img src={shot(item,0,'phone-')} alt="" className="canvas-phone"/>
+      </button>}
       <div className="copy">
         <div aria-live="polite" aria-atomic="true" key={item.slug} className="legend">
-          <h1 className={'title '+item.slug}>{item.name}</h1>
+          <h1 className={'title '+item.slug} aria-label={item.name}>{item.name.split(' ').map((word,i)=>
+            <span className="word" key={i} aria-hidden="true">{i?' ':''}<span style={{'--delay':i*85+'ms'}}>{word}</span></span>)}</h1>
         </div>
-        <button className="stroke" onClick={()=>show(current,0,undefined,true)}>{actions[item.slug]}{ink}</button>
+        <button className="stroke" onClick={()=>show(current,0,undefined,true)}>{actions[item.slug]}<img key={item.slug} className="ink" alt="" src={art('stroke')}/></button>
         <a className="jump-works" href="#works">К работам</a>
       </div>
       <div className="turns">
@@ -75,7 +82,11 @@ function Sketchbook({show,openQuote,hasQuote}){
         <button onClick={()=>jump(1)} aria-label="Следующий эскиз"><ArrowRight weight="light"/></button>
       </div>
       <div className="etch" aria-hidden="true">{projects.map((p,i)=><i key={p.slug} className={current===(i+1)%length?"lit":""}/>)}</div>
-      <button className="hint" onClick={()=>jump(1)}>Листайте эскизы</button>
+      {medium!==2&&<span className="brush-invite" aria-hidden="true">Проведите по рисунку</span>}
+      <div className="media-switch" role="group" aria-label="Слои проекта">
+        {['Эскиз','Акварель','Сайт'].map((label,i)=><button type="button" key={label} aria-pressed={i===medium}
+          onClick={()=>switchMedium(i)}>{label}{i===medium&&<PencilMark/>}</button>)}
+      </div>
     </section>
   </div>
 }
@@ -152,6 +163,7 @@ function Case({active,change,close,discuss}){
   </dialog>
 }
 export function App(){
+  useChapters();
   const [active,setActive]=useState(readCase);
   const [interest,setInterest]=useState(null);
   const returnPoint=useRef(null);

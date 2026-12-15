@@ -1,4 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
+import {PaperFlight} from './PaperFlight';
+import {Play} from '@phosphor-icons/react/dist/csr/Play';
+import {Pause} from '@phosphor-icons/react/dist/csr/Pause';
 import {CaretDown} from '@phosphor-icons/react/dist/csr/CaretDown';
 import {List} from '@phosphor-icons/react/dist/csr/List';
 import {X} from '@phosphor-icons/react/dist/csr/X';
@@ -92,14 +95,48 @@ const process=[
 ];
 export function Studio({show}){
   const [stage,select]=useState(0);
+  const [playing,play]=useState(false);
+  const album=useRef(),initiated=useRef(false);
+  useEffect(()=>{
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+    const stop=()=>play(false);
+    const observer=new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting){stop();return}
+      if(entry.intersectionRatio<.44)return;
+      if(initiated.current||reduce.matches||navigator.connection?.saveData)return;
+      initiated.current=true;
+      play(true);
+    },{threshold:.45});
+    observer.observe(album.current);
+    reduce.addEventListener('change',stop);
+    document.addEventListener('visibilitychange',stop);
+    return ()=>{observer.disconnect();reduce.removeEventListener('change',stop);document.removeEventListener('visibilitychange',stop)};
+  },[]);
+  useEffect(()=>{
+    if(!playing)return;
+    const pending=new Image();
+    let disposed=false;
+    pending.src='./'+process[stage+1][1]+'.webp';
+    const timer=setTimeout(async()=>{
+      try{await pending.decode()}catch{if(!disposed)play(false);return}
+      if(disposed)return;
+      if(stage===2)play(false);
+      select(stage+1);
+    },stage===0?2150:1670);
+    return ()=>{disposed=true;clearTimeout(timer)};
+  },[stage,playing]);
   return <section id="artist" className="studio">
-    <figure className="study">
-      <div aria-live="polite">
+    <figure className="study" ref={album}>
+      <div aria-live={playing?"off":"polite"} className="open-album">
         <img key={stage} className={'stage-'+stage} loading={stage?'eager':'lazy'} src={'./'+process[stage][1]+'.webp'} alt={process[stage][2]}/>
       </div>
       <figcaption role="group" aria-label="Как создавался образ Hazze">
-        {process.map(([name],i)=><button key={name} onClick={()=>select(i)} aria-pressed={i===stage}>{name}</button>)}
+        <button className="run-study" type="button" aria-label={playing?'Приостановить показ':'Показать этапы работы'} onClick={()=>{initiated.current=true;if(!playing&&stage===3)select(0);play(!playing)}}>
+          {playing?<Pause weight="fill"/>:<Play weight="fill"/>}
+        </button>
+        {process.map(([name],i)=><button key={name} onClick={()=>{initiated.current=true;play(false);select(i)}} aria-pressed={i===stage}>{name}</button>)}
       </figcaption>
+      {stage===3&&<button className="see-hazze" onClick={()=>show(0,0,undefined,true)}>Листать съёмку Hazze</button>}
     </figure>
     <div>
       <h2>Я художник<br/>и разработчик</h2>
@@ -113,6 +150,7 @@ export function Studio({show}){
 
 export function Contact({openQuote,hasQuote}){
   return <footer id="contact">
+    <PaperFlight/>
     <div className="letter">
       <h2>Что будем<br/>рисовать?</h2>
       <p>Расскажите о своём проекте в Telegram. Обсудим задачу, выберем формат сайта и договоримся о сроках и стоимости.</p>

@@ -1,3 +1,4 @@
+import {Watermark} from './Watermark';
 import {useEffect,useLayoutEffect,useRef} from 'react';
 
 // Small timing maps drive all the brush passes. No full-size pixel reads on scroll.
@@ -62,8 +63,10 @@ function makeMaps(){
   return maps;
 }
 
-export function Drawing({slug,next}){
+export function Drawing({slug,next,medium}){
   const still=useRef(),board=useRef(),committed=useRef(slug),busy=useRef(false);
+  const first=useRef(true);
+
   useEffect(()=>{
     if(quiet()||navigator.connection?.saveData)return;
     const id=setTimeout(()=>{
@@ -73,12 +76,15 @@ export function Drawing({slug,next}){
   },[next]);
   useLayoutEffect(()=>{
     const canvas=board.current,photo=still.current;
-    if(committed.current===slug&&!busy.current)return;
+    const intro=first.current;
+    if(!intro&&committed.current===slug&&!busy.current)return;
     let cancelled=false,frame=0;
     const signal=matchMedia('(prefers-reduced-motion: reduce)');
     const finish=()=>{
       cancelAnimationFrame(frame);
       if(cancelled)return;
+      first.current=false;
+      photo.classList.remove('waiting');
       photo.src=picture(slug);
       photo.style.visibility='visible';
       canvas.hidden=true;
@@ -86,21 +92,23 @@ export function Drawing({slug,next}){
       committed.current=slug;
       busy.current=false;
     };
-    if(quiet()||canvas.parentElement.getBoundingClientRect().bottom<1){finish();return}
+    if(quiet()||medium!==1||navigator.connection?.saveData||canvas.parentElement.getBoundingClientRect().bottom<1||
+      (intro&&location.hash&&location.hash!=='#top')){finish();return}
+    if(intro)photo.classList.add('waiting');
     const stop=()=>{if(document.hidden||signal.matches){finish();cancelled=true}};
     document.addEventListener('visibilitychange',stop);
     signal.addEventListener('change',stop);
     const render=async()=>{
       const [color,trace,paper]=await Promise.all([read(picture(slug)),read(pencil(slug)),read(picture('paper'))]);
       if(cancelled)return;
-      if(!color||!trace||!paper||!photo.naturalWidth||document.hidden||canvas.parentElement.getBoundingClientRect().bottom<=0){finish();return}
+      if(!color||!trace||!paper||(!intro&&!photo.naturalWidth)||document.hidden||canvas.parentElement.getBoundingClientRect().bottom<=0){finish();return}
       const mask=makeMaps();
       const small=innerWidth<760||navigator.hardwareConcurrency<=4||navigator.deviceMemory<=4;
       const w=small?800:1200,h=w*9/16;
       const drawing=surface(w,h),layer=surface(w,h),old=surface(w,h);
       const screen=canvas.getContext('2d');
       if(!screen||!drawing||!layer||!old){finish();return}
-      old.drawImage(busy.current?canvas:photo,0,0,w,h);
+      if(!intro)old.drawImage(busy.current?canvas:photo,0,0,w,h);
       drawing.fillStyle=drawing.createPattern(paper,'repeat');
       drawing.fillRect(0,0,w,h);
       drawing.globalCompositeOperation='multiply';
@@ -108,13 +116,15 @@ export function Drawing({slug,next}){
       drawing.globalCompositeOperation='source-over';
       canvas.width=w;canvas.height=h;
       const interrupted=busy.current;
+      first.current=false;
+      photo.classList.remove('waiting');
       busy.current=true;
       screen.drawImage(old.canvas,0,0);
       canvas.hidden=false;
       photo.style.visibility='hidden';
       const start=performance.now();
       let last=-100;
-      const duration=interrupted?1040:1560;
+      const duration=intro?1720:interrupted?690:1220;
       const paint=(image,i,fraction)=>{
         if(fraction<=0)return;
         if(fraction>=1){screen.drawImage(image,0,0,w,h);return}
@@ -130,9 +140,14 @@ export function Drawing({slug,next}){
         if(now-last>=(small?30:20)){
           last=now;
           screen.clearRect(0,0,w,h);
-          paint(old.canvas,0,1-t/.34);
-          paint(drawing.canvas,1,(t-.09)/.47);
-          paint(color,2,(t-.46)/.54);
+          if(intro){
+            paint(drawing.canvas,1,.28+t*2.35);
+            paint(color,2,(t-.28)/.72);
+          }else{
+            paint(old.canvas,0,1-t/.36);
+            paint(drawing.canvas,1,(t-.04)/.5);
+            paint(color,2,(t-.39)/.61);
+          }
         }
         frame=requestAnimationFrame(tick);
       }
@@ -145,9 +160,11 @@ export function Drawing({slug,next}){
       signal.removeEventListener('change',stop);
       document.removeEventListener('visibilitychange',stop);
     };
-  },[slug]);
+  },[slug,medium]);
   return <div className="illustrations" aria-hidden="true">
     <img ref={still} src={picture(committed.current)} fetchPriority="high" alt=""/>
     <canvas ref={board} hidden width="1" height="1"/>
+    <div className="carbon">{(medium===0||(!navigator.connection?.saveData&&!quiet()&&medium===1))&&<img key={slug} alt="" src={pencil(slug)}/>}</div>
+    {medium!==2&&<Watermark slug={slug} graphite={medium===0}/>}
   </div>
 }

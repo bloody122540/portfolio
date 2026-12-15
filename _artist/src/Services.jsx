@@ -24,7 +24,7 @@ export function readSelection(){
   }catch{return []}
 }
 
-function PencilMark(){
+export function PencilMark(){
   const path=useRef();
   useLayoutEffect(()=>{
     if(reduced())return;
@@ -46,6 +46,9 @@ function Order({note,setNote,items,toggle,close,interest,clearInterest,pending,r
     return ()=>{modal.close();document.documentElement.style.overflow=prev};
   },[]);
   const summary=estimate(items);
+  const formats=items.filter(s=>s.group===1);
+  const formatTitle=item=>item.id==='platform'?'онлайн-платформу':item.name.toLocaleLowerCase('ru-RU');
+  const delta=pending&&formats.length===1?pending.amount-formats[0].amount:0;
   const draft=['Антон, здравствуйте! Хочу обсудить проект.',
     interest&&'Ориентир: '+interest.name,interest?.url,
     ...items.map(s=>s.name+' ('+price(s.amount,s.monthly)+')'),
@@ -55,14 +58,18 @@ function Order({note,setNote,items,toggle,close,interest,clearInterest,pending,r
     <div className="brief-paper">
       <div className="brief-top"><h2 id="brief-name">{pending?'Сравнить варианты':interest&&!items.length?'Обсудить проект':'Моя смета'}</h2><button aria-label="Закрыть смету" onClick={close}><X/></button></div>
       {pending?<div className="compare-plans">
-        <p>Выберите основу для одного сайта. Дополнительные услуги сохранятся.</p>
-        {items.filter(s=>s.group===1).map(s=><div key={s.id} className="plan-row">
+        <p>Выберите формат сайта. Дополнения сохранятся.</p>
+        {formats.map(s=><div key={s.id} className="plan-row">
           <div><strong>{s.name}</strong><small>{price(s.amount)} · В смете</small></div>
-          <button className="again" aria-label={"Заменить "+s.name+" на "+pending.name} onClick={()=>resolve(s)}>Заменить</button>
+          {formats.length>1&&<button className="again" aria-label={"Заменить "+s.name+" на "+pending.name} onClick={()=>resolve(s)}>Заменить</button>}
         </div>)}
         <div className="plan-row candidate"><div><strong>{pending.name}</strong><small>{price(pending.amount)} · Новый вариант</small></div></div>
         <p>{pending.description}</p>
-        <button className="again send" onClick={()=>resolve(null)}>Оставить как есть</button>
+        {formats.length===1&&<>
+          <p className="difference">Минимальная стоимость {delta>0?'выше':'ниже'} на {Math.abs(delta).toLocaleString('ru-RU')} ₽</p>
+          <button className="again send" onClick={()=>resolve(formats[0])}>Выбрать {formatTitle(pending)}</button>
+        </>}
+        <button className={formats.length===1?'again separate':'again send'} onClick={()=>resolve(null)}>{formats.length===1?'Оставить '+formatTitle(formats[0]):'Оставить как есть'}</button>
         <button className="again separate" onClick={()=>resolve('add')}>Добавить ещё сайт · {price(pending.amount)}</button>
       </div>:<>
       {interest&&<div className="reference-note"><div><small>Понравилась работа</small>{interest.name}</div><button aria-label="Убрать пример" onClick={clearInterest}><X/></button></div>}
@@ -92,15 +99,22 @@ function Order({note,setNote,items,toggle,close,interest,clearInterest,pending,r
 function Service({item,selected,toggle,show}){
   const {name,description,id,amount,example,monthly}=item;
   return <article id={'service-'+id} className={'service'+(selected?' picked':'')} data-flip-id={id} aria-label={name}>
-    <div className="sheet">
+    <div className="sheet"
+      onPointerMove={e=>{
+        if(e.pointerType!=='mouse'||reduced())return;
+        const el=e.currentTarget,r=el.parentElement.getBoundingClientRect();
+        el.style.setProperty('--tilt-x',((.5-(e.clientY-r.top)/r.height)*4).toFixed(2)+'deg');
+        el.style.setProperty('--tilt-y',(((e.clientX-r.left)/r.width-.5)*5).toFixed(2)+'deg');
+      }}
+      onPointerLeave={e=>{e.currentTarget.style.removeProperty('--tilt-x');e.currentTarget.style.removeProperty('--tilt-y')}}>
       <div className="service-art">
         <img src={'./services/'+id+'.webp'} loading="lazy" decoding="async" alt=""/>
       </div>
       <h3>{name}</h3>
+      <b className="fee">{price(amount)}{monthly&&<small>в месяц</small>}</b>
       <p>{description}</p>
-      {Number.isInteger(example)&&<button className="example" onClick={()=>show(example,id==="shop"?1:0)} aria-haspopup="dialog" aria-label={id==='shop'?'Пример каталога':'Смотреть пример, '+name}>{id==='shop'?'Пример каталога':'Смотреть пример'}</button>}
       <div className="sheet-line">
-        <b>{price(amount)}{monthly&&<small>в месяц</small>}</b>
+      {Number.isInteger(example)&&<button className="example" onClick={()=>show(example,id==="shop"?1:0)} aria-haspopup="dialog" aria-label={id==='shop'?'Пример каталога':'Смотреть пример, '+name}>{id==='shop'?'Пример каталога':'Смотреть пример'}</button>}
         <button className="pick" aria-pressed={selected} aria-label={name+', '+(selected?'убрать из сметы':'добавить в смету')} onClick={e=>toggle(item,e.currentTarget)}>
           {selected?<Check size={18}/>:<Plus size={18}/>} {selected?'В смете':'В смету'}
         </button>
@@ -196,10 +210,10 @@ export function Services({show,items,setItems,open,setOpen,interest,clearInteres
       added.forEach(el=>watch.unobserve(el));
       if(!added.length||reduced())return;
       ctx.add(()=>{
-        gsap.fromTo(added.map(el=>el.firstElementChild),{opacity:0,y:15,rotation:i=>i%2 ? .4 : -.4},
+        gsap.fromTo(added.map(el=>el.firstElementChild),{opacity:0,y:26,rotation:i=>i%2 ? 1.6 : -1.6},
           {opacity:1,y:0,rotation:0,duration:.64,ease:'power2.out',stagger:.07,clearProps:'opacity,transform'});
-        gsap.fromTo(added.map(el=>el.querySelector('img')),{clipPath:'inset(0 100% 0 0)',filter:'grayscale(90%)'},
-          {clipPath:'inset(0 0% 0 0)',filter:'grayscale(0%)',duration:.96,delay:.02,stagger:.065,ease:'power2.out',clearProps:'clipPath,filter'});
+        gsap.fromTo(added.map(el=>el.querySelector('img')),{clipPath:'circle(2% at 45% 68%)',filter:'grayscale(100%)'},
+          {clipPath:'circle(89% at 45% 68%)',filter:'grayscale(0%)',duration:1.32,delay:.02,stagger:.065,ease:'power2.out',clearProps:'clipPath,filter'});
       });
     },{rootMargin:'0px 0px 10px'});
     cards.filter(c=>!prev?.keys.includes(c.dataset.flipId)).forEach(c=>watch.observe(c));
