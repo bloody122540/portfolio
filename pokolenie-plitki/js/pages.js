@@ -232,14 +232,7 @@ document.addEventListener("click", (e) => {
     if (!mega.hidden) drawMenu();
     else $("#alphabet").innerHTML = alphabet(catalogBrands());
   }
-  if ("view" in d) {
-    $("#results").classList.toggle("compact");
-    const compact = $("#results").classList.contains("compact");
-    el.title = compact ? "Показать сеткой" : "Показать списком";
-    el.setAttribute("aria-label", el.title);
-    el.querySelector("img").src =
-      "/portfolio/pokolenie-plitki/vendor/lucide/" + (compact ? "layout-grid" : "list") + ".svg";
-  }
+  if ("view" in d) syncCatalogDensity(true);
   if ("filters" in d) {
     toggleFilters(!filterOpen);
   }

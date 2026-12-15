@@ -1,5 +1,5 @@
 @media(min-width:1180px){
- main .layout #results:not(.compact) .grid:has(>.productTile),main>.wrap>.grid:has(>.productTile),main .relatedMaterials>.grid:has(>.productTile){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:38px clamp(14px,1.5vw,28px)}
+ main>.wrap>.grid:has(>.productTile),main .relatedMaterials>.grid:has(>.productTile){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:38px clamp(14px,1.5vw,28px)}
  .layout:has(#results) {grid-template-columns:clamp(204px,18vw,276px) minmax(0,1fr);column-gap:clamp(18px,2.4vw,36px)}
  .productTile .qMini .qBottom{flex-wrap:wrap;gap:8px}
  .productTile .qMini .qBottom .basketAdd{padding-inline:10px}
@@ -12,7 +12,7 @@
 .decorPicker button[hidden]{display:none!important}
 .decorPicker select:focus-visible{outline:2px solid #008177}
 #facets label:has(input:disabled){opacity:.42;cursor:default}
-#facets .filterOptions{max-height:265px;overflow:auto;overscroll-behavior:contain}
+
 .whiteNotice{font:500 14px/1.4 "Golos Text",sans-serif;display:flex;align-items:center;gap:10px;margin:12px 0;padding:12px 15px;border-radius:12px;background:#eff5f4;color:#003744}
 .whiteNotice:before{content:"";flex:none;width:20px;height:20px;border-radius:50%;border:1px solid #cad6d5;background:#fff}
 .viewer.wideSlab .frames .frame img.wideTile,.viewer .frame img.gtPackshot{object-fit:contain!important;background:#fff}

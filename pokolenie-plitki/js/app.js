@@ -269,6 +269,29 @@ function fields(p) {
   };
 }
 const savedCatalogs = new Map();
+const catalogWidths = [matchMedia("(min-width: 1101px)"),matchMedia("(min-width: 701px)")];
+let catalogDense = false;
+try { catalogDense = sessionStorage.getItem("gtCatalogDense") === "1"; } catch {}
+function syncCatalogDensity(toggle = false) {
+  const button = main.querySelector("button[data-view]");
+  const results = main.querySelector("#results");
+  if (!button || !results) return;
+  if (toggle) {
+    catalogDense = !catalogDense;
+    try { sessionStorage.setItem("gtCatalogDense",catalogDense ? "1" : "0"); } catch {}
+  }
+  const normal = catalogWidths[0].matches ? 3 : catalogWidths[1].matches ? 2 : 1;
+  const target = normal + (catalogDense ? 0 : 1);
+  results.classList.toggle("denseGrid", catalogDense);
+  results.style.setProperty("--catalog-columns", normal + Number(catalogDense));
+  button.title = target === 1 ? "Показывать по одной карточке в ряд" : "Показывать по " + target + " карточки в ряд";
+  button.setAttribute("aria-label",button.title);
+  button.setAttribute("aria-pressed",String(catalogDense));
+  const icon = button.firstElementChild;
+  icon.style.gridTemplateColumns = "repeat(" + target + ",1fr)";
+  icon.innerHTML = "<i></i>".repeat(target * (target > 2 ? 3 : 2));
+}
+for (const mq of catalogWidths) mq.addEventListener("change",()=>syncCatalogDensity());
 function catalog(cat, params) {
   const key = location.hash || document.body.dataset.route,
     special = ["3", "4", "5"].includes(cat);
@@ -291,8 +314,9 @@ function catalog(cat, params) {
   keys.sort((a,b)=>orderOf(a)-orderOf(b))
   main.innerHTML = page(
     cat === "" ? "Каталог материалов" : categories[cat],
-    `<div class="infoHits">${infoLinks(q)}</div><p>${esc([q, place, brand].filter(Boolean).join(" · "))}</p><small>Уточняйте цены и наличие при заказе</small><div class="chips categoryChoices">${categories.map((c, i) => !products.some(p=>inDepartment(p,i))?'':'<a href="#catalog/' + i + '" ' + (String(i) === cat ? 'aria-current="page"' : "") + ">" + c + "</a>").join("")}</div><div class="layout ${special ? "finishLayout" : ""}">${filterMarkup(keys, pool, special)}<div><div class="row"><b id="count"></b><button data-view aria-label="Показать списком" title="Показать списком"><img src="/portfolio/pokolenie-plitki/vendor/lucide/list.svg" alt=""></button><select aria-label="Сортировка"><option value="">По умолчанию</option><option value="1">Сначала дешевле</option><option value="-1">Сначала дороже</option><option value="name">По названию</option><option value="purpose">По назначению</option><option value="stock">Сначала в наличии</option></select></div><div class="quickTools"><input id="within" type="search" placeholder="Поиск в категории по названию или артикулу" aria-label="Поиск в категории"><button data-fast="Наличие">В наличии</button><button data-fast="Образец">Есть образец</button></div><div id="applied"></div><div id="results"></div></div></div>`,
+    `<div class="infoHits">${infoLinks(q)}</div><p>${esc([q, place, brand].filter(Boolean).join(" · "))}</p><small>Уточняйте цены и наличие при заказе</small><div class="chips categoryChoices">${categories.map((c, i) => !products.some(p=>inDepartment(p,i))?'':'<a href="#catalog/' + i + '" ' + (String(i) === cat ? 'aria-current="page"' : "") + ">" + c + "</a>").join("")}</div><div class="layout ${special ? "finishLayout" : ""}">${filterMarkup(keys, pool, special)}<div><div class="row"><b id="count"></b><button type="button" data-view aria-label="Изменить число карточек в ряду" aria-controls="results"><span aria-hidden="true"></span></button><select aria-label="Сортировка"><option value="">По умолчанию</option><option value="1">Сначала дешевле</option><option value="-1">Сначала дороже</option><option value="name">По названию</option><option value="purpose">По назначению</option><option value="stock">Сначала в наличии</option></select></div><div class="quickTools"><input id="within" type="search" placeholder="Поиск в категории по названию или артикулу" aria-label="Поиск в категории"><button data-fast="Наличие">В наличии</button><button data-fast="Образец">Есть образец</button></div><div id="applied"></div><div id="results"></div></div></div>`,
   );
+  syncCatalogDensity();
   if(off.includes("Цена")) document.querySelector("#min").closest("details").hidden=true;
   main.querySelectorAll("[data-fast]").forEach(b=>b.hidden=off.includes(b.dataset.fast));
   if(!document.querySelector("#facets details:not([hidden])")) document.querySelector(".filterColumn").classList.add("emptyFilters");
@@ -462,7 +486,7 @@ function catalog(cat, params) {
       );
     };
   }
-  setupSort($("select"));
+  if (!CSS.supports("appearance","base-select")) setupSort($("select"));
   $("aside").oninput = refresh;
   $("select").onchange = refresh;
   $("[data-reset]").onclick = () => {
