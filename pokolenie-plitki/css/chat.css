@@ -307,3 +307,5 @@
 .widget .chatClose:is(:hover,:focus-visible)::before {background:#fff;border-color:#fff}
 .widget .chatClose:is(:hover,:focus-visible) svg {color:#003546;transform:rotate(90deg)}
 .widget .chatClose:focus-visible {outline:2px solid white;outline-offset:1px}
+
+@media (max-width:760px){.liveChat.widget.demoHero .chatLaunch[aria-expanded="false"]{visibility:hidden}}

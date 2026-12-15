@@ -1,11 +1,11 @@
 const phone =
-  '<a class="phone" href="tel:+79165586400">' +
+  '<a class="phone" href="tel:'+gt.tel+'">' +
   icon(
     "M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a16 16 0 0 1-7-7l2-2Z",
   ) +
-  "+7 (916) 558 64 00</a>";
-const mail = "karanov.aa@yandex.ru",
-  address = "Москва, Калужское шоссе, 2с1, вход 5, павильон Г16";
+  gt.phone+"</a>";
+const mail = gt.email,
+  address = gt.address+", вход 5, павильон Г16";
 const mailIcon =
   '<svg aria-hidden="true" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><rect x="2" y="4.5" width="20" height="15" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m3 6 9 7 9-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 const telegram =
@@ -15,10 +15,10 @@ const whatsapp =
 const maxIcon =
   '<svg aria-hidden="true" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path fill-rule="evenodd" d="M12 1C5.7 1 1 5.7 1 12c0 3 1.5 5.4 1 9-.1 1.4.6 1.9 1.9 1.5l3.2-1A11 11 0 1 0 12 1Zm0 4.8a6.1 6.1 0 1 1-3.3 11.3l-2.4.8.4-2.6A6.2 6.2 0 0 1 12 5.8Z"/></svg>';
 function socials(max = true) {
-  return `<div class="socials"><a href="mailto:${mail}" aria-label="Электронная почта" title="${mail}">${mailIcon}</a><a href="https://t.me/Generation87" target="_blank" rel="noopener" title="Telegram" aria-label="Telegram">${telegram}</a><a href="https://wa.me/79165586400" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp">${whatsapp}</a>${max ? `<button data-max title="MAX" aria-label="MAX">${maxIcon}</button>` : ""}</div>`;
+  return `<div class="socials"><a href="https://t.me/Generation87" target="_blank" rel="noopener" title="Telegram" aria-label="Telegram">${telegram}</a><a href="https://wa.me/${gt.socialPhone}" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp">${whatsapp}</a>${max ? gt.maxUrl ? `<a href="${esc(gt.maxUrl)}" target="_blank" rel="noopener noreferrer" title="MAX" aria-label="Написать в MAX">${maxIcon}</a>` : `<button data-max title="MAX" aria-label="MAX" aria-haspopup="dialog">${maxIcon}</button>` : ""}</div>`;
 }
 function contacts() {
-  return `${phone}<a href="mailto:${mail}">${mail}</a>${socials()}<a href="${mapUrl}" target="_blank">${address}</a>`;
+  return `${phone}${socials()}<a href="${mapUrl}" target="_blank">${address}</a>`;
 }
 function setupNavigation() {
   const top = $(".top"),
@@ -36,49 +36,44 @@ function setupNavigation() {
       <button data-form="">Заказать звонок</button>
     </div>
     <div class="salonLinks">
-      <a class="salonBrand" href="#home"><span class="brandMark" aria-hidden="true"><img src="assets/logo-petals.svg" alt=""><span class="brandCore"></span></span>Поколение<br>плитки</a>
+      <a class="salonBrand" href="#home"><span class="brandMark" aria-hidden="true"><img src="/portfolio/pokolenie-plitki/assets/logo-petals.svg" alt=""><span class="brandCore"></span></span>Поколение<br>плитки</a>
       <div><b>Материалы</b>
         ${[0,2,3,4,5].map(i=>link("catalog/"+i,i===2?"Плитка":categories[i])).join("")}
       </div>
       <div><b>Покупателям</b>
         ${link("catalog","Каталог")}${link("sale","Акции")}${link("work","Интерьеры")}${link("questions","Частые вопросы")}
-        <button data-account aria-haspopup="dialog">Личный кабинет</button>
+        <a href="#profile">Личный кабинет</a>${gt.member?"":'<a href="#profile">Регистрация</a>'}
       </div>
       <div class="salonDetails"><b><a href="#salon">Контакты</a></b>
-        ${phone}<a href="mailto:${mail}">${mailIcon}${mail}</a>
+        ${phone}
         <a href="#salon/map">${icon("M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0")}${address}</a>
         ${socials()}
       </div>
     </div>
-    <div class="legal"><span>© 2026 Поколение плитки</span>${link("privacy", "Политика конфиденциальности")}${link("consent", "Персональные данные")}<a href="sitemap.html">Карта сайта</a><button data-cookie>Cookies</button></div><small>Демонстрационная версия. Цены, наличие и условия акций приведены для примера.</small>`;
+    <div class="legal"><span>© 2026 Поколение плитки</span>${link("privacy", "Политика конфиденциальности")}${link("consent", "Персональные данные")}<a href="#sitemap">Карта сайта</a><button data-cookie>Cookies</button></div><small>Демонстрационная версия. Цены, наличие и условия акций приведены для примера.</small>`;
 }
 function faq() {
-  const rows = [1,0,4,5,2,3,6,7].map((i,pos)=>{
+  const rows = questions.map((_,i)=>{
     const [q,a] = questions[i];
-    return `<article ${pos>=4 ? 'class="extra" hidden' : ""} data-group="${[1, 2, 1, 1, 3, 3, 2, 3][i]}"><button aria-expanded="false" aria-controls="answer${i}" data-question>${q}<span>${chevron}</span></button><div id="answer${i}" aria-hidden="true"><div><p>${a}</p></div></div></article>`;
+    return `<article ${i>=4 ? 'class="extra" hidden' : ""} data-group="${[2,1,3,3,1,1,2,3][i]||1}"><button aria-expanded="false" aria-controls="answer${i}" data-question>${q}<span>${chevron}</span></button><div id="answer${i}" aria-hidden="true"><div><p>${a}</p></div></div></article>`;
   });
-  return `<section class="wrap faq salonFaq"><div class="faqMenu"><h2>Частые вопросы</h2><button class="ask" data-form="">Задать вопрос</button></div><div>${rows.join("")}<button class="moreQuestions" aria-expanded="false">Ещё вопросы</button></div></section>`;
+  return `<section class="wrap faq salonFaq" id="questions"><div class="faqMenu"><h2>Частые вопросы</h2><button class="ask" data-form="">Задать вопрос</button></div><div>${rows.join("")}<button class="moreQuestions" ${rows.length<=4?"hidden":""} aria-expanded="false">Ещё вопросы</button></div></section>`;
 }
-questions.push(
-  [
-    "Где находится шоурум?",
-    address +
-      ". Перед поездкой позвоните в салон, чтобы уточнить наличие нужных образцов.",
-  ],
-  [
-    "Как узнать итоговую стоимость заказа?",
-    "Передайте менеджеру артикулы и количество материала. Стоимость доставки рассчитывается отдельно с учётом адреса и условий разгрузки.",
-  ],
-);
+
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
-  if (b.hasAttribute("data-max"))
-    modal(
-      "<h2>Связаться с салоном</h2><p>Ссылка на MAX пока не добавлена. Можно позвонить, написать на почту, в Telegram или WhatsApp.</p>" +
-        phone +
-        socials(false),
-    );
+  if (b.hasAttribute("data-max")) {
+    modal(`<h2 id="maxTitle">Написать в MAX</h2><p>Скопируйте номер салона и вставьте его в поиск по контактам в MAX.</p><input readonly type="text" aria-label="Телефон салона в MAX" value="+${gt.socialPhone}" id="maxPhone"><button type="button" class="primary" data-copy-max>Скопировать номер</button><p role="status" id="maxStatus"></p><a href="https://web.max.ru/" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">Открыть MAX</a>`)
+    dialog.setAttribute('aria-labelledby','maxTitle')
+  }
+  if (b.hasAttribute("data-copy-max")) {
+    const input=document.getElementById('maxPhone'),status=document.getElementById('maxStatus')
+    input.focus();input.select();input.setSelectionRange(0,input.value.length)
+    const fallback=()=>{status.textContent=document.execCommand('copy')?'Номер скопирован':'Скопируйте выделенный номер вручную'}
+    if(navigator.clipboard)navigator.clipboard.writeText(input.value).then(()=>status.textContent='Номер скопирован',fallback)
+    else fallback()
+  }
   if ("topic" in b.dataset) {
     document
       .querySelectorAll("[data-topic]")
@@ -109,7 +104,7 @@ function dressMenu() {
   ];
   choices.insertAdjacentHTML(
     "afterend",
-    `<div class="menuPhoto"><img src="assets/${photos[category] || "hall"}.webp" alt=""><b>${categories[category]}</b></div>`,
+    `<div class="menuPhoto"><img src="/portfolio/pokolenie-plitki/assets/${photos[category] || "hall"}.webp" alt=""><b>${categories[category]}</b></div>`,
   );
   if (!reduceMotion.matches)
     gsap.from([choices, $(".menuPhoto")], {
@@ -180,3 +175,6 @@ function setupMobileMenu() {
   compact.addEventListener("change", close);
   window.addEventListener("hashchange", close);
 }
+
+
+

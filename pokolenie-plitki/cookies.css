@@ -1,0 +1,22 @@
+#notice{position:fixed;inset:auto 0 max(20px,env(safe-area-inset-bottom));margin:0 auto;z-index:44;box-sizing:border-box;width:min(820px,calc(100% - 220px));background:white;color:#003546;border:1px solid #d5e4e4;box-shadow:0 6px 36px #001c3030;border-radius:22px;display:grid;grid-template-columns:auto 1fr auto auto;gap:18px;align-items:center;padding:17px 20px;font:400 15px/1.45 "Golos Text",sans-serif}
+#notice p{margin:0;font:inherit;color:inherit}
+#notice a,#notice [data-cookie]{color:#005865;text-decoration:underline;text-underline-offset:3px}
+#notice button{min-height:44px;font:500 15px/1.2 "Golos Text",sans-serif}
+#notice [data-save]{background:#005865;color:white;justify-content:center;padding:12px 25px;border-radius:40px}
+#notice [data-save]:hover{background:#003546}
+#notice :focus-visible{outline:2px solid #005865;outline-offset:3px}
+@media(max-width:900px){
+#notice{width:calc(100% - 24px);bottom:max(12px,env(safe-area-inset-bottom));font-size:14px;padding:15px;gap:12px}
+#notice svg{display:none}
+#notice{grid-template-columns:1fr auto auto}
+body:has(#notice:not([hidden])) .liveChat.widget:has(#chatPanel[hidden]){bottom:134px}
+}
+@media(max-width:620px){
+#notice{grid-template-columns:1fr 1fr;gap:10px;border-radius:18px}
+#notice p{grid-column:1/-1}
+body:has(#notice:not([hidden])) .liveChat.widget:has(#chatPanel[hidden]){bottom:calc(177px + env(safe-area-inset-bottom))}
+}
+@media(max-width:350px){body:has(#notice:not([hidden])) .liveChat.widget:has(#chatPanel[hidden]){bottom:205px}}
+@media(prefers-reduced-motion:no-preference){#notice{animation:gtCookieShow .25s ease-out}@keyframes gtCookieShow{from{opacity:0;transform:translateY(8px)}}}
+
+#notice[hidden]{display:none!important}

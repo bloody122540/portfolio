@@ -1,4 +1,4 @@
-// Первое изображение показывает сам материал. Остальные иллюстрируют применение.
+
 const scenesByFinish = {
   0: ["marble", "hall"],
   1: ["hall", "bed"],
@@ -24,14 +24,14 @@ const scenesByFinish = {
   "#817d54": ["room2", "bed"],
 };
 function slidesFor(p) {
-  if (p.photos?.length) return p.photos.map((src) => ({ src }));
+  if (p.photos?.length) return p.photos.map((src,i) => ({ src, cover:p.supply && p.kind!=="tile" && i===0 }));
   const pic = p.pic,
     src =
-      pic === "linen" || pic.startsWith("#") ? "" : "assets/" + pic + ".webp";
+      pic === "linen" || pic.startsWith("#") ? "" : "/portfolio/pokolenie-plitki/assets/" + pic + ".webp";
   return [
     { src },
     ...(scenesByFinish[pic] || []).map((name) => ({
-      src: "assets/" + name + ".webp",
+      src: "/portfolio/pokolenie-plitki/assets/" + name + ".webp",
       idea: true,
     })),
   ];
@@ -40,19 +40,19 @@ function productViewer(p, detail = false) {
   const slides = slidesFor(p),
     url = "#product/" + p.id;
   const frames = slides
-    .map(({ src, idea }, i) => {
+    .map(({ src, idea, cover }, i) => {
       if(!detail && /^assets\/xrock\/[a-z]+\.webp$/.test(src)) src=src.replace("/xrock/","/xrock/thumb/");
       const body =
         (src
-          ? `<img draggable="false" decoding="async" loading="${detail && !i ? "eager" : "lazy"}" src="${src}" alt="${esc(p.name)} · ${i + 1}">`
+          ? `<img ${cover?'class="gtPackshot"':''} draggable="false" decoding="async" loading="${detail && !i ? "eager" : "lazy"}" src="${src}" alt="${idea?"Пример сочетания с материалом ":""}${esc(productName(p))}${i&&!idea?", фото "+(i+1):""}">`
           : texture(p)) +
         (idea ? '<small class="idea">Пример сочетания</small>' : "");
       return detail
         ? `<div class="frame">${body}</div>`
-        : `<a class="frame" href="${url}">${body}</a>`;
+        : `<a class="frame" href="${url}" aria-label="Открыть товар ${esc(productName(p))}">${body}</a>`;
     })
     .join("");
-  return `<div class="viewer ${detail ? "large" : ""}"><div class="frames" tabindex="0" aria-label="Фото товара">${frames}</div>${!detail && p.sample ? '<span class="badge">Образец в салоне</span>' : ""}${slides.length > 1 ? `<button class="prev" data-turn="-1" aria-label="Предыдущее фото">${chevron}</button><button class="next" data-turn="1" aria-label="Следующее фото">${chevron}</button><div class="selectors">${slides.map(({ src }, i) => `<button data-index="${i}" aria-label="Фото ${i + 1}" aria-pressed="${!i}">${detail ? (src ? `<img src="${src}" alt="">` : texture(p)) : ""}</button>`).join("")}</div>` : ""}</div>`;
+  return `<div class="viewer ${detail ? "large" : ""}"><div class="frames" role="group" tabindex="0" aria-label="Фото товара">${frames}</div>${!detail && p.sample ? '<span class="badge">Образец в салоне</span>' : ""}${slides.length > 1 ? `<button class="prev" data-turn="-1" aria-label="Предыдущее фото">${chevron}</button><button class="next" data-turn="1" aria-label="Следующее фото">${chevron}</button><div class="selectors">${slides.map(({ src }, i) => `<button data-index="${i}" aria-label="Фото ${i + 1}" aria-pressed="${!i}">${detail ? (src ? `<img src="${src}" alt="">` : texture(p)) : ""}</button>`).join("")}</div>` : ""}</div>`;
 }
 const productGlides = new WeakMap();
 function slideProduct(view, index) {
@@ -65,7 +65,6 @@ function slideProduct(view, index) {
     track.scrollLeft = left;
     return;
   }
-  // Native snapping fights intermediate scroll positions. Restore it at rest.
   track.style.scrollSnapType = "none";
   const finish = () => {
     track.style.scrollSnapType = "";

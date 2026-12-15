@@ -36,7 +36,7 @@ function initializeMotion() {
     return {
       el,
       group,
-      sign: el.closest(".logos") ? -1 : 1,
+      sign: el.closest(".logos") ? 0 : 1,
       carry: 0,
       resume: 0,
     };
@@ -44,19 +44,19 @@ function initializeMotion() {
   document
     .querySelectorAll("nav a")
     .forEach((a) =>
-      a.toggleAttribute("aria-current", a.hash === location.hash),
+      a.href===location.href ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"),
     );
   if (performance.getEntriesByType("navigation")[0]?.type === "reload")
     window.openedStore = true;
-  if (!reduceMotion.matches && !window.openedStore) {
+  if (!reduceMotion.matches && !window.openedStore && !location.hash) {
     window.openedStore = true;
     if (!$(".hero")) {
-      gsap.from(main, { opacity: 0, y: 8, duration: 0.32, clearProps: "all" });
+      main.animate([{opacity:.94},{opacity:1}],{duration:180});
       return;
     }
     gsap
       .timeline()
-      .from("header", { y: -14, opacity: 0, duration: 0.42, clearProps: "all" })
+      
       .from(
         ".hero .scene.on",
         {
@@ -91,7 +91,7 @@ function tick(time) {
     if (el.scrollLeft < w * 0.5) el.scrollLeft += w;
     if (el.scrollLeft >= w * 2) el.scrollLeft -= w;
     if (
-      reduceMotion.matches ||
+      l.sign === 0 || reduceMotion.matches ||
       el === hovered ||
       (el.contains(document.activeElement) &&
         document.activeElement.matches(":focus-visible")) ||
@@ -111,7 +111,7 @@ function pauseTrack(el) {
   if (l) l.resume = performance.now() + 1700;
 }
 function edge(el, x) {
-  if (!el || el.matches(".frames")) return 0;
+  if (!el || el.matches(".frames,.logos .window")) return 0;
   if (el.matches(".rail")) {
     const rect = el.getBoundingClientRect(),
       zone = Math.min(rect.width * 0.28, 365);
@@ -208,18 +208,18 @@ document.addEventListener(
 document.addEventListener(
   "wheel",
   (e) => {
+    if (e.ctrlKey) return;
     const el = e.target.closest(".rail,.window");
-    if (!el || e.ctrlKey) return;
-    if (
-      el.matches(".rail") &&
-      Math.abs(e.deltaY) > Math.abs(e.deltaX) &&
-      !e.shiftKey
-    ) {
-      const now = performance.now();
-      if (now - (el.lastWheel || 0) > 420) el.wheelTravel = 0;
-      el.lastWheel = now;
-      el.wheelTravel = (el.wheelTravel || 0) + Math.abs(e.deltaY);
-      if (el.wheelTravel > 400) return;
+    if (!el) return;
+    if (el.matches(".rail,.logos .window")) {
+      if (e.deltaX || e.shiftKey) {
+        e.preventDefault();
+        if (e.deltaY && !e.shiftKey) {
+          const unit = e.deltaMode === 1 ? 20 : e.deltaMode === 2 ? innerHeight : 1;
+          window.scrollBy({ top: e.deltaY * unit, behavior: "instant" });
+        }
+      }
+      return;
     }
     pauseTrack(el);
     if (Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;

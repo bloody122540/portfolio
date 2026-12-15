@@ -1,4 +1,4 @@
-// Демонстрационные оттенки. Для реального каталога используйте палитры производителя.
+
 const demoTones = {
   oak: [
     ["Натуральный дуб", "#c98e53", "Дуб"],
@@ -113,13 +113,16 @@ function paintSelection(p) {
         b.setAttribute("aria-pressed", tones(p)[+b.dataset.tone] === active),
       );
     const area = wrap.closest(".productTile,.detail");
+    const meta=area?.querySelector(".gtItemMeta")
+    if(meta)meta.textContent=[area.matches(".detail")&&p.country,materialInfo(p)].filter(Boolean).join(" · ")
     area
       ?.querySelectorAll("[data-color-label]")
       .forEach((n) => (n.textContent = active[2]));
   });
 }
 function previewFinish(p, detail = false) {
-  if(!p.xrGroup && p.photos?.length)return productViewer(p,detail);
+  if(p.family&&!tileFamily(p))return `<div class="finishPreview tilePreview" data-tile="${esc(p.id)}">${productViewer(p,detail)}${variantPicker(p)}</div>`;
+  if(!p.xrGroup && p.photos?.length&&!tileFamily(p))return productViewer(p,detail);
   if (tileFamily(p)) return tileFinish(p, detail);
   const viewer = hasRoom(p) ? roomViewer(p, detail) : productViewer(p, detail);
   if (![3, 4, 5].includes(p.cat)) return viewer;
@@ -225,7 +228,7 @@ const sampleFormats = [
   "Пробник 0,9 л",
 ];
 function sampleButton(p) {
-  return p.cat === 5
+  return canSample(p)
     ? '<button class="primary orderSample" data-sample-order="' +
         esc(p.id) +
         '" aria-haspopup="dialog">Заказать выкрас</button>'
@@ -256,3 +259,104 @@ document.addEventListener("click", event => {
   input.dispatchEvent(new Event("input", { bubbles: true }));
   input.dispatchEvent(new Event("change", { bubbles: true }));
 });
+
+const shadeMemory=new Map()
+const fanCache=new Map()
+function canSample(p){
+ return p?.cat===5&&(!p.supply||p.tint&&['paint','decor'].includes(p.kind))
+}
+function shadeKey(p){return 'gt-shade:'+JSON.stringify([p.brand,p.family||p.id])}
+function shadeState(p){
+ const key=shadeKey(p)
+ if(!shadeMemory.has(key)){
+  let value
+  try{value=JSON.parse(sessionStorage.getItem(key))}catch{}
+  shadeMemory.set(key,{system:['RAL','NCS','Swiss Lake','Nuance','Другая'].includes(value?.system)?value.system:'RAL',code:typeof value?.code==='string'?value.code.slice(0,50):'',hex:/^[a-f0-9]{6}$/i.test(value?.hex)?value.hex:''})
+ }
+ return shadeMemory.get(key)
+}
+function shadeLabel(p){
+ if(!p.tint)return ''
+ const {system,code}=shadeState(p)
+ const name=code.trim().replace(/\s+/g,' ')
+ return !name?'':system==='Другая'||name.toLowerCase().startsWith(system.toLowerCase())?name:system+' '+name
+}
+function shadePanel(p){
+ if(!p.tint)return ''
+ const val=shadeState(p)
+ return `<details class="gtShade" data-shade="${esc(p.id)}"><summary>Оттенок <span>${esc(shadeLabel(p)||'Выбрать или ввести код')}</span></summary>
+ <div class="gtShadeBody"><label>Палитра<select aria-label="Палитра" data-system>${['RAL','NCS','Swiss Lake','Nuance','Другая'].map(n=>'<option '+(val.system===n?'selected':'')+'>'+n+'</option>').join('')}</select></label>
+ <label>Код оттенка<input type="text" data-code maxlength="50" autocomplete="off" value="${esc(val.code)}" placeholder="Например, 9010"></label>
+ <a class="gtReference" target="_blank" rel="noopener noreferrer" hidden></a>
+ <div class="gtFan" hidden><input type="search" data-find-shade placeholder="Поиск по названию или коду" aria-label="Найти оттенок"><div class="gtSwatches"></div><button type="button" data-shades-next>Ещё оттенки</button></div>
+ <small>Цвет на экране может отличаться от выкраса. Возможность и стоимость колеровки подтвердит менеджер.</small></div></details>`
+}
+function saveShade(el,p,next){
+ const value=shadeState(p)
+ Object.assign(value,next)
+ try{sessionStorage.setItem(shadeKey(p),JSON.stringify(value))}catch{}
+ for(const panel of document.querySelectorAll('[data-shade]')){
+  const entry=item(panel.dataset.shade)
+  if(!entry||shadeKey(entry)!==shadeKey(p))continue
+  const label=panel.querySelector('summary span')
+  label.textContent=shadeLabel(p)||'Выбрать или ввести код'
+  panel.querySelector('[data-code]').value=value.code
+  panel.querySelector('[data-system]').value=value.system
+  if(panel!==el){panel.revision=(panel.revision||0)+1;panel.querySelector('.gtFan').hidden=true;if(panel.open)renderFan(panel)}
+ }
+}
+async function renderFan(panel,limit=24){
+ const sys=panel.querySelector('[data-system]').value
+ const box=panel.querySelector('.gtFan'),grid=box.querySelector('.gtSwatches'),more=box.querySelector('[data-shades-next]')
+ const slug={'Swiss Lake':'fan',Nuance:'nuance'}[sys]
+ const ref=panel.querySelector('.gtReference')
+ const href={RAL:'https://www.ral-farben.de/en/all-ral-colours',NCS:'https://ncscolour.com/en-int/collections/colour-samples'}[sys]
+ ref.hidden=!href
+ if(href){ref.href=href;ref.textContent='Открыть палитру '+sys+' в новой вкладке'}
+ box.hidden=!slug
+ const rev=panel.revision=(panel.revision||0)+1
+ panel.querySelector('[data-code]').placeholder={RAL:'Например, 9010',NCS:'S 0502-Y','Swiss Lake':'SL-0001',Nuance:'NC10-0001'}[sys]||'Введите код'
+ if(!slug)return
+ if(!fanCache.has(slug))fanCache.set(slug,fetch('/portfolio/pokolenie-plitki/'+slug+'.json?v=dec14b').then(r=>{if(!r.ok)throw Error();return r.json()}))
+ more.hidden=true
+ grid.replaceChildren()
+ try{
+  const entries=await fanCache.get(slug)
+  if(panel.revision!==rev||!panel.isConnected)return
+  const query=box.querySelector('[data-find-shade]').value.toLowerCase().trim()
+  const results=entries.filter(([code,name])=>!query||(code+' '+name).toLowerCase().includes(query))
+  grid.innerHTML=results.slice(0,limit).map(([code,name,hex])=>`<button type="button" data-shade-code="${esc(code.toUpperCase())}" data-hex="${hex}" title="${esc(name)}" aria-label="${esc(code+' '+name)}"><i style="background:#${hex}"></i>${esc(code.toUpperCase())}</button>`).join('')
+  if(!results.length)grid.textContent='Совпадений нет. Можно ввести код вручную.'
+  more.hidden=limit>=results.length
+  more.dataset.shadesNext=limit+24
+ }catch{
+  if(panel.revision!==rev)return
+  fanCache.delete(slug)
+  grid.textContent='Палитра недоступна. Введите код вручную.'
+ }
+}
+document.addEventListener('toggle',e=>{
+ if(e.target.matches?.('[data-shade]')&&e.target.open)renderFan(e.target)
+},true)
+document.addEventListener('change',e=>{
+ if(!e.target.matches('[data-shade] [data-system]'))return
+ const el=e.target.closest('[data-shade]')
+ saveShade(el,item(el.dataset.shade),{system:e.target.value,code:'',hex:''})
+ el.querySelector('[data-find-shade]').value=''
+ renderFan(el)
+})
+document.addEventListener('input',e=>{
+ const el=e.target.closest('[data-shade]')
+ if(!el)return
+ if(e.target.matches('[data-code]'))saveShade(el,item(el.dataset.shade),{code:e.target.value,hex:''})
+ if(e.target.matches('[data-find-shade]'))renderFan(el)
+})
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-shade-code],[data-shades-next]')
+ if(!b)return
+ const panel=b.closest('[data-shade]')
+ if(b.hasAttribute('data-shades-next'))return renderFan(panel,+b.dataset.shadesNext)
+ saveShade(panel,item(panel.dataset.shade),{code:b.dataset.shadeCode,hex:b.dataset.hex})
+ panel.open=false
+ panel.querySelector('summary').focus({preventScroll:true})
+})

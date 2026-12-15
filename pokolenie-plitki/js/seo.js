@@ -1,4 +1,4 @@
-// Запросы сгруппированы по намерению и странице. Частотность не измерялась.
+
 const siteName = "Поколение плитки";
 const categorySlugs = [
   "porcelain",
@@ -188,7 +188,8 @@ function metadata(route, id = "") {
   );
 }
 function applySEO(route, id, query) {
-  const [file, title, description] = metadata(route, id);
+  const target=gt.pages[route+(id!==""?"/"+encodeURIComponent(id):"")];
+  const [file, title, description] = target ? ["",target.title,target.desc] : metadata(route, id);
   document.title = title + (title.includes(siteName) ? "" : " | " + siteName);
   $("meta[name=description]").content = description;
   if (!main.querySelector("h1")) {
@@ -203,17 +204,17 @@ function applySEO(route, id, query) {
   if (route === "catalog" && id === "1")
     h.textContent = "Крупноформатный керамогранит";
   if (route === "product" && h && item(id))
-    h.textContent = item(id).brand + " " + item(id).name;
+    h.textContent = productName(item(id));
   const store = {
     "@type": "Store",
     name: siteName,
-    telephone: "+79165586400",
+    telephone: gt.tel,
     email: mail,
     address: {
       "@type": "PostalAddress",
       addressCountry: "RU",
       addressLocality: "Москва",
-      streetAddress: "Калужское шоссе, 2с1, вход 5, павильон Г16",
+      streetAddress: gt.address,
     },
     geo: {
       "@type": "GeoCoordinates",
@@ -223,13 +224,16 @@ function applySEO(route, id, query) {
     hasMap: mapUrl,
   };
   const graph = [store];
-  if (route === "product" && item(id)?.attrs.Артикул) {
+  if(target&&route!=="home")graph.push({"@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:"Главная",item:gt.pages.home.url},{"@type":"ListItem",position:2,name:target.title,item:target.url}]});
+  if (route === "product" && item(id)?.attrs.Артикул && !target?.noindex) {
     const p = item(id);
     graph.push({
       "@type": "Product",
       name: title,
       description,
       sku: String(p.attrs.Артикул),
+      url:p.url,
+      ...(p.photos?.length?{image:p.photos}:p.pic&&/^[0-9]+$/.test(p.pic)?{image:new URL("/portfolio/pokolenie-plitki/assets/surface"+p.pic+".webp",location.origin).href}:{}),
       brand: { "@type": "Brand", name: p.brand },
       color: p.color,
     });

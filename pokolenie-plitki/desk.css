@@ -1,0 +1,102 @@
+.liveChat .gtTalk{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+.liveChat .dsContact{display:grid;grid-column:1/-1;gap:5px;font-size:13px;font-weight:500}
+.liveChat .dsContact input{border:1px solid #cbd9d9;border-radius:10px;padding:10px;font:inherit;font-size:15px;min-width:0;width:100%;background:#fff;color:#003546}
+.liveChat .gtTalk button{align-self:stretch}
+.liveChat #chatPanel{width:min(410px,calc(100vw - 32px))}
+@media(max-height:570px){.liveChat .gtStream{min-height:60px}.liveChat #chatPanel:not([hidden]){gap:7px;max-height:calc(100dvh - 45px)}}
+.dsTop,.dsLine,.dsFoot,.dsMeta,.dsToolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.cbDesk .dsTop{margin:8px 0 18px}
+.cbDesk .dsTop h1{margin:0}
+.cbDesk .cbTeam .cbSide{margin-bottom:24px}
+.cbDesk .cbTeam .cbSide nav{border-radius:16px;gap:4px}
+.cbDesk .cbTeam .cbSide nav a{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:12px clamp(10px,1.05vw,19px);font-size:clamp(14px,1.06vw,17px)}
+.cbDesk .cbTeam .cbSide nav a[aria-current]{background:#003546}
+.dsCount,.dsBadge{display:inline-flex;align-items:center;justify-content:center;background:#e8f0f0;color:#315960;border-radius:20px;white-space:nowrap;font-size:13px;font-weight:500;padding:6px 11px}
+.dsBadge.isNew,.dsCount{background:#b9f1dc;color:#004e47}
+.dsCount{min-width:21px;padding:3px 6px}
+.cbDesk .dsSoft,.cbDesk .dsText{font:500 15px/1.3 "Golos Text",sans-serif;color:#005865}
+.cbDesk .dsSoft{display:inline-flex;justify-content:center;align-items:center;padding:11px 18px;min-height:44px;background:#eaf3f3;border-radius:26px}
+.cbDesk .dsSoft:hover{background:#d7eeea}
+.cbDesk .dsText,.dsFoot a{text-decoration:underline;text-underline-offset:4px}
+.dsToolbar{display:grid;grid-template-columns:1fr minmax(155px,22%) auto;margin:0 0 18px}
+.cbDesk .dsToolbar label{max-width:none}
+.dsInbox,.dsAccess{display:grid;grid-template-columns:minmax(290px,32%) minmax(0,1fr);gap:20px;align-items:start}
+.dsInbox{border:1px solid #d5e4e3;border-radius:20px;overflow:hidden;gap:0;align-items:stretch}
+.dsList{background:#f4f8f7;max-height:620px;overflow-y:auto;scrollbar-width:thin}
+.cbDesk .dsList button,.cbDesk [data-person-list] button{width:100%;display:grid;gap:7px;text-align:left;border-bottom:1px solid #d6e5e3;padding:18px;color:#063e48;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.dsList .dsLine{gap:7px}
+.dsList button:hover,.cbDesk [data-person-list] button:hover{background:#edf5f4}
+.cbDesk .dsList [aria-pressed=true]{background:#dff1ed;box-shadow:inset 4px 0 #007569}
+.dsPreview{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%;color:#33575d}
+.dsList small,.dsMessages small,.dsAccess small{margin:0;font-size:13px}
+.dsDetail,.dsBox{padding:clamp(18px,2.1vw,36px);min-width:0;background:#fff}
+.dsEmpty{grid-template-columns:1fr}
+.dsEmpty .dsList{display:none}
+.dsEmpty .dsDetail{text-align:center;padding:clamp(32px,6vw,96px) 22px;background:#f4f8f7}
+.cbDesk .dsLine h3,.cbDesk .dsEmpty h3{margin:0}
+.dsMeta,.dsFoot,.dsMail,.dsBox p,.dsEmpty p{color:#46646a;line-height:1.5;font-size:15px}
+.dsMeta{margin:7px 0 16px}
+.dsFoot{margin-top:16px}
+.dsMessage,.dsMessages p{white-space:pre-line;line-height:1.5;font-size:16px;overflow-wrap:anywhere}
+.dsMessage{padding:16px 0;border-block:1px solid #d6e5e3}
+.dsMessages{padding:15px;border-radius:16px;background:#f2f7f7;max-height:clamp(210px,36vh,430px);overflow:auto;margin-bottom:16px}
+.cbDesk .dsMessages p{width:fit-content;max-width:88%;background:white;padding:11px 16px;border-radius:14px 14px 14px 3px;margin:0 0 10px}
+.cbDesk .dsMessages .dsOut{background:#005865;color:white;margin-left:auto;border-radius:14px 14px 3px 14px}
+.cbDesk .dsMessages small{margin:0 0 4px}
+.dsMessages .dsOut small{color:#c6eee6}
+.cbDesk .dsDetail form,.cbDesk .dsBox form,.cbDesk .dsBox label,.cbDesk .dsDetail label,.cbDesk form.dsProduct{max-width:none}
+.cbDesk .dsDetail textarea{min-height:77px;resize:vertical}
+.dsBox{border:1px solid #d5e4e3;border-radius:20px}
+.dsAccess>.dsBox:first-child,.dsAccess #notifications{background:#f4f8f7}
+.dsAccess #notifications{grid-column:1/-1}
+.dsBox .dsText{display:inline-block;margin-top:16px}
+.dsBox [data-person-list]{max-height:430px;overflow:auto}
+.dsFields,.dsChoices,.cbDesk form.dsProduct{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cbDesk form.dsProduct{grid-template-columns:repeat(3,minmax(0,1fr));border-radius:16px;background:#f3f8f7;padding:20px}
+.dsChoices{margin:0;border:0;padding:0;min-width:0}
+.dsChoices legend{font-weight:600;margin:8px 0 12px}
+.cbDesk label.dsChoice{display:flex;align-items:flex-start;padding:14px;gap:12px;cursor:pointer;border:1px solid #d0e0df;border-radius:13px;line-height:1.32}
+.cbDesk label.dsChoice:has(:checked){background:#e5f6ef;border-color:#509d8d}
+.cbDesk .dsChoice input{width:19px;height:19px;appearance:auto;accent-color:#005865;flex:none;margin:1px 0;padding:0}
+.dsCaution,.dsNote{padding:15px;border-radius:12px;background:#fff2dd;line-height:1.45;color:#62370a}
+.dsCaution{display:grid;gap:14px}
+.cbDesk .dsBox p{margin:6px 0 15px}
+.dsBox form>.gtTools{margin:0}
+.cbDesk button:disabled{opacity:.62;cursor:wait}
+.cbDesk .dsBox button[data-revoke]{color:#963921}
+.dsList button:focus-visible{outline-offset:-3px}
+@media(max-width:980px){
+.cbDesk .cbTeam .cbSide nav a{font-size:14px;padding:10px}
+.dsAccess{grid-template-columns:1fr}
+.dsFields{grid-template-columns:1fr 1fr}
+.cbDesk form.dsProduct{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+.dsInbox,.dsAccess,.dsChoices,.dsFields{grid-template-columns:1fr;gap:12px}
+.dsList{max-height:224px}
+.dsToolbar{grid-template-columns:1fr auto;gap:9px}
+.dsToolbar .dsSearch{grid-column:1/-1}
+.cbDesk .dsList button{padding:13px}
+.dsDetail,.dsBox,.cbDesk form.dsProduct{padding:15px}
+.cbDesk .cbTeam .cbSide nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:5px}
+.cbDesk .cbTeam .cbSide nav a{border-radius:12px;padding:9px 3px;line-height:1.15;text-align:center;min-height:42px}
+.cbDesk .dsTop h1{font-size:32px}
+.cbDesk .dsTop .dsSoft{font-size:13px}
+.dsMeta,.dsFoot{font-size:13px}
+.cbDesk .dsMessages{padding:9px}
+.cbDesk .dsMessages p{font-size:15px}
+}
+@media(max-width:460px){
+.cbDesk form.dsProduct,.cbDesk .gtCommon,.cbDesk .gtNewRow{grid-template-columns:minmax(0,1fr)}
+.cbDesk .cbTeam .cbSide nav a{font-size:13px}
+}
+
+.cbDesk .cbTeam>section{padding-top:0;margin-top:0}
+.cbDesk .cbTeam .cbSide{margin-bottom:clamp(20px,2.2vw,32px)}
+.cbDesk .dsTop h1{font-size:clamp(31px,3.4vw,48px)}
+.cbDesk :is(.dsBox,.dsDetail,#gtComposer,details[data-wpid],input,textarea,select){scroll-margin-top:168px}
+.cbDesk .dsNote a{text-decoration:underline;color:inherit}
+.cbDesk [hidden]{display:none!important}
+.liveChat .gtTalk textarea{min-width:0}
+.liveChat .gtStream p{overflow-wrap:anywhere;white-space:pre-wrap}
+@media(max-width:760px){.cbDesk .cbTeam .cbSide nav a{display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap}.cbDesk .dsCount{margin:0}}

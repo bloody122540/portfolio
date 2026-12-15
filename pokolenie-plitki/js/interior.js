@@ -1,4 +1,4 @@
-// Контуры в координатах исходной сцены. Квадрат кадрируется одинаково для фото и маски.
+
 const roomSurfaces = {
   bath: {
     photo: "bath",
@@ -67,15 +67,15 @@ function roomViewer(p, detail) {
     ? '<span class="tileMacro"></span>'
     : '<span class="texture materialSample"></span>';
   const photo = tileFamily(p)
-    ? '<img draggable="false" loading="lazy" src="assets/surface' +
+    ? '<img draggable="false" loading="lazy" src="/portfolio/pokolenie-plitki/assets/surface' +
       p.pic +
       '.webp" alt="' +
-      esc(p.name) +
+      esc(productName(p)) +
       '">'
-    : '<img draggable="false" loading="lazy" src="assets/finish-' +
+    : '<img draggable="false" loading="lazy" src="/portfolio/pokolenie-plitki/assets/finish-' +
       (p.cat === 5 ? "paint" : p.id) +
       '.webp" alt="' +
-      esc(p.name) +
+      esc(productName(p)) +
       '">';
   const frames = [
     p.cat === 4 && p.id !== "linen" ? '<span class="wallPanel"></span>' : photo,
@@ -92,12 +92,12 @@ function roomViewer(p, detail) {
   return (
     '<div class="viewer roomViewer ' +
     (detail ? "large" : "") +
-    '"><div class="frames" tabindex="0" aria-label="Материал и интерьер">' +
+    '"><div class="frames" role="group" tabindex="0" aria-label="Материал и интерьер">' +
     frames
       .map((frame) =>
         detail
           ? '<div class="frame">' + frame + "</div>"
-          : '<a class="frame" aria-label="Открыть товар" href="#product/' +
+          : '<a class="frame" aria-label="Открыть товар ' + esc(productName(p)) + '" href="#product/' +
             p.id +
             '">' +
             frame +
@@ -124,7 +124,6 @@ function roomViewer(p, detail) {
     "</div></div>"
   );
 }
-// Загружаем фотографию только при появлении кадра в видимой области.
 const roomObserver = new IntersectionObserver(
   (entries) => {
     for (const { target, isIntersecting } of entries)
@@ -133,7 +132,7 @@ const roomObserver = new IntersectionObserver(
           "--photo",
           "url(" +
             new URL(
-              "assets/preview-" + target.dataset.photo + ".webp",
+              "/portfolio/pokolenie-plitki/assets/preview-" + target.dataset.photo + ".webp",
               document.baseURI,
             ).href +
             ")",

@@ -15,12 +15,12 @@ const stockLabel = (p) =>
     ? ""
     : `<small class="availability">${p.stock > 0 ? "В наличии · " + p.stock + " " + p.unit : "Нет в наличии"}</small>`;
 const money = (p) => p.price == null ? "Цена по запросу" : p.price.toLocaleString("ru") + " ₽ / " + p.unit;
-const texture = (p) =>
+const texture = (p) => p.supply&&!p.photos?.length ? '<span class="gtTypeCover"><strong>'+esc(p.brand)+'</strong>'+esc(p.name)+'</span>' :
   p.photos?.length
-    ? `<img class="texture" src="${p.photos[0]}" alt="">`
-    : `<span class="texture" style="background:${p.pic.startsWith("#") ? p.pic : p.pic === "linen" ? "repeating-linear-gradient(86deg,#cbbca5,#e8e1d6 2px,#d8cbb8 4px)" : "center/cover url(assets/" + p.pic + ".webp)"}"></span>`;
+    ? `<img class="texture" src="${esc(p.photos[0])}" alt="${esc(productName(p))}">`
+    : `<span class="texture" style="background:${p.pic.startsWith("#") ? p.pic : p.pic === "linen" ? "repeating-linear-gradient(86deg,#cbbca5,#e8e1d6 2px,#d8cbb8 4px)" : "center/cover url(/portfolio/pokolenie-plitki/assets/" + p.pic + ".webp)"}"></span>`;
 const card = (p) =>
-  `<article class="card productTile">${previewFinish(p)}<a href="#product/${p.id}"><small>${p.brand} · <span data-color-label>${currentTone(p)?.[2] || p.attrs.Формат || p.color}</span></small><b>${p.name}</b>${money(p)}${stockLabel(p)}${tones(p).length ? '<span class="finishMore">Подробнее о материале</span>' : ""}</a>${
+  `<article class="card productTile">${previewFinish(p)}<a href="#product/${p.id}"><small>${esc([p.brand,p.country].filter(Boolean).join(" · "))}</small><b>${esc(materialTitle(p))}</b><small class="gtItemMeta">${esc(materialInfo(p))}</small>${money(p)}${stockLabel(p)}${tones(p).length ? '<span class="finishMore">Подробнее о материале</span>' : ""}</a>${
     [4, 5].includes(p.cat)
       ? `<details class="materialSpecs"><summary>Характеристики</summary><dl>${Object.entries(
           p.attrs || {},
@@ -28,7 +28,7 @@ const card = (p) =>
           .map(([key, value]) => `<dt>${esc(key)}</dt><dd>${esc(value)}</dd>`)
           .join("")}</dl></details>`
       : ""
-  }${sampleButton(p)}${addToBasketButton(p)}</article>`;
+  }${sampleButton(p)}${productPurchase(p,true)}</article>`;
 const cards = (items) =>
   '<div class="grid">' + items.slice(0,12).map(card).join("") + '</div>' +
   (items.length>12 ? '<button class="moreProducts" type="button" data-items="'+items.slice(12).map(p=>encodeURIComponent(p.id)).join(" ")+'">Показать ещё</button>' : "");
@@ -56,7 +56,7 @@ document.addEventListener("click",e=>{
 const formButton = (label = "Связаться с менеджером", id = "") =>
   `<button class="primary" data-form="${id}">${label}</button>`;
 const roomImage = (i) =>
-  `<img loading="lazy" decoding="async" src="assets/room${i}.webp" alt="${rooms[i][1]}">`;
+  `<img loading="lazy" decoding="async" src="${rooms[i][3]||"/portfolio/pokolenie-plitki/assets/room"+i+".webp"}" alt="${rooms[i][1]}">`;
 let slide = 0,
   category = 0,
   country = "",
@@ -72,16 +72,52 @@ const roomList = () =>
     .join("") +
   "</div>";
 function home() {
-  return `<div class="hero">${rooms.map((r, i) => `<img class="scene" fetchpriority="${i ? 'low' : 'high'}" src="assets/preview/room${i}.webp" alt="${r[1]}" draggable="false">`).join("")}<div class="shade"></div><div class="intro"><h1>Материалы <br>для интерьера</h1><div class="heroActions"><a class="primary catalogCTA" href="#catalog">Подобрать материалы</a><button class="sellerLink" data-form="">Связаться с продавцом</button></div></div><div id="pins"></div><div class="controls"><a href="#work">Интерьеры</a><button class="mobileSeller" data-form="">Связаться с продавцом</button></div></div>${homeSections()}`;
+  return `<div class="hero">${rooms.map((r, i) => `<img class="scene" fetchpriority="${i ? 'low' : 'high'}" src="${r[3]||"/portfolio/pokolenie-plitki/assets/preview/room"+i+".webp"}" alt="${r[1]}" draggable="false">`).join("")}<div class="shade"></div><div class="intro"><h1>${gt.hero}</h1><div class="heroActions"><a class="primary catalogCTA" href="#catalog">Подобрать материалы</a><button class="sellerLink" data-form="">Связаться с продавцом</button></div></div><div id="pins"></div><div class="controls"><a href="#work">Интерьеры</a><button class="mobileSeller" data-form="">Связаться с продавцом</button></div></div>${homeSections()}`;
 }
+const roomScreen=matchMedia('(min-width: 700px), (min-width: 600px) and (min-height: 760px)')
+const roomPhone=/iPhone|iPod|Android.+Mobile|Windows Phone/i.test(navigator.userAgent)
+const roomAllowed=()=>roomScreen.matches&&!roomPhone&&!(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<540)
+const roomSource=new URL('../',document.currentScript.src)
+function roomAssets(){
+  if(document.getElementById('gt-room-js'))return
+  const css=document.createElement('link'),script=document.createElement('script')
+  css.rel='stylesheet'
+  css.href=new URL('renovation.css?v=flowroom1',roomSource)
+  script.id='gt-room-js'
+  script.src=new URL('js/renovation.js?v=flowroom1',roomSource)
+  if(location.hash==='#section-interiors'&&matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const ready=el=>new Promise(resolve=>el.addEventListener('load',resolve,{once:true}))
+    Promise.all([ready(css),ready(script)]).then(()=>requestAnimationFrame(()=>{
+      if(location.hash==='#section-interiors'&&document.activeElement?.matches('gt-room')&&typeof goSection==='function')goSection('interiors',false)
+    }))
+  }
+  document.head.append(css,script)
+}
+function attachRoom(){
+  const listing=main.querySelector('.gtInteriors')
+  if(!listing)return
+  const scene=main.querySelector('gt-room')
+  if(!roomAllowed()){
+    scene?.remove()
+    listing.id='interiors'
+  }else if(!scene){
+    roomAssets()
+    listing.removeAttribute('id')
+    listing.before(Object.assign(document.createElement('gt-room'),{id:'interiors',className:'wrap'}))
+  }
+}
+roomScreen.addEventListener('change',attachRoom)
 function homeSections() {
-  return `${specials()}${materials()}${logos()}
+  const withRoom=roomAllowed()
+  if(withRoom)roomAssets()
+  return `${materials()}
 <section class="wrap"><h2>Популярные материалы</h2>${cards([7, 13, 2, 10].map(item))}</section>
-<section class="wrap"><h2>Интерьеры</h2>${roomList()}</section>
-${buyerGuide()}${testimonials()}${faq()}
-`.replace(/src="assets\/((?:room|material)\d)\.webp"/g,
-    'loading="lazy" decoding="async" src="assets/preview/$1.webp" srcset="assets/preview/$1-small.webp 768w, assets/preview/$1.webp 1536w" sizes="(max-width:760px) 100vw, 50vw"')
-  .replaceAll('loading="lazy" decoding="async" loading="lazy" decoding="async"', 'loading="lazy" decoding="async"');
+${specials()}
+${withRoom?'<gt-room class="wrap" id="interiors"></gt-room>':''}<section class="wrap gtInteriors"${withRoom?'':' id="interiors"'}><h2>Интерьеры</h2>${roomList()}</section>
+${buyerGuide()}${showroomBlock()}${faq()}${testimonials()}${logos()}
+`.replace(/src="\/portfolio\/pokolenie-plitki\/assets\/((?:room|material)\d)\.webp"/g,
+    'src="/portfolio/pokolenie-plitki/assets/preview/$1.webp" srcset="/portfolio/pokolenie-plitki/assets/preview/$1-small.webp 768w, /portfolio/pokolenie-plitki/assets/preview/$1.webp 1536w" sizes="(max-width:760px) 100vw, 50vw"')
+  ;
 }
 let heroTimer;
 function scheduleHero() {
@@ -102,7 +138,6 @@ function showSlide(delta = 0) {
   const hero = main.querySelector(".hero");
   const pictures = [...hero.querySelectorAll(".scene:not([data-outgoing])")];
   const previous = pictures.find(el => el.classList.contains("on"));
-  // Fade the previous photo over a fully opaque image to avoid a dark flash.
   if (previous && previous !== pictures[slide] && !reduceMotion.matches) {
     const layer = previous.cloneNode(false);
     layer.dataset.outgoing = "";
@@ -129,8 +164,9 @@ function positionPins() {
   const w = hero.clientWidth,
     h = hero.clientHeight,
     m = w <= 700,
-    W = Math.max(w, h * 1.5),
-    H = W / 1.5;
+    photo=hero.querySelector('.scene.on'),ratio=photo?.naturalWidth/photo?.naturalHeight||1.5,
+    W = Math.max(w, h * ratio),
+    H = W / ratio;
   document.querySelectorAll(".pin").forEach((el, i) => {
     const [, x, y] = rooms[slide][2][i];
     el.style.left =
@@ -149,9 +185,9 @@ function positionPins() {
   });
 }
 window.addEventListener("resize", positionPins);
-const brandLink = (b) => link("brand/" + encodeURIComponent(b), b);
+const brandLink = (b) => link("brand/" + encodeURIComponent(b==="MILQ"&&gt.pages["brand/Milq"]?"Milq":b), esc(b));
 const alphabet = (list, renderBrand = brandLink) =>
-  `<div class="chips">${["", ...new Set(list.map((b) => b[0]).sort())].map((l) => `<button class="${letter === l ? "active" : ""}" data-letter="${l}">${l || "Все"}</button>`).join("")}</div><div class="columns list">${list
+  `<div class="chips">${["", ...new Set(list.map((b) => b[0]).sort())].map((l) => `<button class="${letter === l ? "active" : ""}" data-letter="${esc(l)}">${esc(l) || "Все"}</button>`).join("")}</div><div class="columns list">${list
     .filter((b) => b.startsWith(letter))
     .sort()
     .map(renderBrand)
@@ -198,34 +234,12 @@ function drawMenu() {
   const off=menuRows.find(r=>r.id===category).off;
   if(off.includes("Страна")) country="";
   if(off.includes("Производитель")) menuBrand="";
-  const tile = [0, 1, 2, 6].includes(category);
-  const list = tile
-    ? country
-      ? [...factories[country]]
-      : Object.values(factories).flat()
-    : {
-        3: ["Quick-Step"],
-        4: brands.filter((b) =>
-          [
-            "A.S. Création",
-            "Erismann",
-            "Loymina",
-            "Milassa",
-            "Rasch",
-            "Wall Up",
-            "Zambaiti Parati",
-          ].includes(b),
-        ),
-        5: ["Charmant", "Milq", "Swiss Lake"],
-      }[category] || [];
-  for (const p of products)
-    if (
-      inDepartment(p,category) &&
-      (!country || country === p.country) &&
-      !list.includes(p.brand)
-    )
-      list.push(p.brand);
-  mega.innerHTML = `<div class="list"><div class="mobile"><a href="#work">Интерьеры</a><a href="#sale">Акции</a><a href="#salon">Шоурум</a></div><h3>Материалы</h3>${menuRows.map(({name:c,id:i}) => `<button class="${category === i ? "active" : ""}" data-cat="${i}">${c}</button>`).join("")}${link("catalog", "Весь каталог")}</div><div id="choices"><h3>${categories[category]}</h3>${tile && !off.includes('Страна') ? '<div class="chips">' + ["", ...Object.keys(factories)].map((c) => `<button class="${country === c ? "active" : ""}" data-country="${c}">${c || "Все страны"}</button>`).join("") + "</div>" : ""}${category === 7 ? "<h3>Затирки</h3>Полимерные · Эпоксидные<h3>Клей</h3>Для обоев, керамогранита, лепнины, универсальный" : ""}${off.includes("Производитель") ? "" : list.length ? "<b>По производителю</b>" + alphabet([...new Set(list)], makerChoice) : "<p>Список поставщиков уточняется</p>"}<div class="menuApply"><div class="menuSummary"><span id="menuSelection" aria-live="polite"></span><button id="clearMaker" aria-label="Снять выбор производителя" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><a id="applyCatalog" class="primary">Показать товары</a></div></div>`;
+  const goods=products.filter(p=>inDepartment(p,category));
+  const countries=[...new Set(goods.map(p=>p.country).filter(Boolean))].sort();
+  if(!countries.includes(country))country="";
+  const list=[...new Set(goods.filter(p=>!country||country===p.country).map(p=>p.brand).filter(Boolean))];
+  if(!list.some(b=>b.startsWith(letter)))letter="";
+  mega.innerHTML = `<div class="list"><div class="mobile"><a href="#work">Интерьеры</a>${offers.length?'<a href="#sale">Акции</a>':''}<a href="#salon">Шоурум</a></div><h3>Материалы</h3>${menuRows.map(({name:c,id:i}) => `<button class="${category === i ? "active" : ""}" data-cat="${i}">${c}</button>`).join("")}${link("catalog", "Весь каталог")}</div><div id="choices"><h3>${categories[category]}</h3>${countries.length && !off.includes('Страна') ? '<div class="chips">' + ["", ...countries].map((c) => `<button class="${country === c ? "active" : ""}" data-country="${esc(c)}">${esc(c) || "Все страны"}</button>`).join("") + "</div>" : ""}${category === 7 ? "<h3>Затирки</h3>Полимерные · Эпоксидные<h3>Клей</h3>Для обоев, керамогранита, лепнины, универсальный" : ""}${off.includes("Производитель") ? "" : list.length ? "<b>По производителю</b>" + alphabet([...new Set(list)], makerChoice) : "<p>Список поставщиков уточняется</p>"}<div class="menuApply"><div class="menuSummary"><span id="menuSelection" aria-live="polite"></span><button id="clearMaker" aria-label="Снять выбор производителя" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><a id="applyCatalog" class="primary">Показать товары</a></div></div>`;
   if (!list.includes(menuBrand)) menuBrand = "";
   dressMenu();
   syncMenuSelection();
@@ -261,7 +275,7 @@ function catalog(cat, params) {
     (p) =>
       (cat === "" || inDepartment(p,+cat)) &&
       (!place || p.country === place) &&
-      (!brand || p.brand === brand),
+      (!brand || norm(p.brand) === norm(brand)),
   );
   const off=disabledFilters(cat);
   const keys = [...new Set(pool.flatMap((p) => Object.keys(fields(p))))].filter(
@@ -269,7 +283,7 @@ function catalog(cat, params) {
   );
   main.innerHTML = page(
     cat === "" ? "Каталог материалов" : categories[cat],
-    `<div class="infoHits">${infoLinks(q)}</div><p>${esc([q, place, brand].filter(Boolean).join(" · "))}</p><small>Демонстрационные цены и наличие</small><div class="chips categoryChoices">${categories.map((c, i) => '<a href="#catalog/' + i + '" ' + (String(i) === cat ? 'aria-current="page"' : "") + ">" + c + "</a>").join("")}</div><div class="layout ${special ? "finishLayout" : ""}">${filterMarkup(keys, pool, special)}<div><div class="row"><b id="count"></b><button data-view aria-label="Показать списком" title="Показать списком"><img src="vendor/lucide/list.svg" alt=""></button><select aria-label="Сортировка"><option value="">По умолчанию</option><option value="1">Сначала дешевле</option><option value="-1">Сначала дороже</option><option value="name">По названию</option><option value="purpose">По назначению</option><option value="stock">Сначала в наличии</option></select></div><div class="quickTools"><input id="within" type="search" placeholder="Поиск в категории по названию или артикулу" aria-label="Поиск в категории"><button data-fast="Наличие">В наличии</button><button data-fast="Образец">Есть образец</button></div><div id="applied"></div><div id="results"></div></div></div>`,
+    `<div class="infoHits">${infoLinks(q)}</div><p>${esc([q, place, brand].filter(Boolean).join(" · "))}</p><small>Уточняйте цены и наличие при заказе</small><div class="chips categoryChoices">${categories.map((c, i) => '<a href="#catalog/' + i + '" ' + (String(i) === cat ? 'aria-current="page"' : "") + ">" + c + "</a>").join("")}</div><div class="layout ${special ? "finishLayout" : ""}">${filterMarkup(keys, pool, special)}<div><div class="row"><b id="count"></b><button data-view aria-label="Показать списком" title="Показать списком"><img src="/portfolio/pokolenie-plitki/vendor/lucide/list.svg" alt=""></button><select aria-label="Сортировка"><option value="">По умолчанию</option><option value="1">Сначала дешевле</option><option value="-1">Сначала дороже</option><option value="name">По названию</option><option value="purpose">По назначению</option><option value="stock">Сначала в наличии</option></select></div><div class="quickTools"><input id="within" type="search" placeholder="Поиск в категории по названию или артикулу" aria-label="Поиск в категории"><button data-fast="Наличие">В наличии</button><button data-fast="Образец">Есть образец</button></div><div id="applied"></div><div id="results"></div></div></div>`,
   );
   if(off.includes("Цена")) document.querySelector("#min").closest("details").hidden=true;
   main.querySelectorAll("[data-fast]").forEach(b=>b.hidden=off.includes(b.dataset.fast));
@@ -287,7 +301,6 @@ function catalog(cat, params) {
         (p.price != null || (!$("#min").value && !$("#max").value)) && p.price >= Number($("#min").value) &&
         p.price <= Number($("#max").value || Infinity),
     );
-    // Для каждой группы считаем варианты с учётом всех остальных фильтров.
     const entries = Object.entries(selected);
     const fits = (p, skip) =>
       entries.every(
@@ -390,9 +403,11 @@ function catalog(cat, params) {
               ? a.name.localeCompare(b.name)
               : a.price == null ? (b.price == null ? 0 : 1) : b.price == null ? -1 : (a.price - b.price) * Number(order),
       );
-    $("#count").textContent = "Найдено позиций: " + result.length;
+    if(!order&&!q&&+cat===5)result.sort((a,b)=>Number(!!b.supply)-Number(!!a.supply))
+    const models=groupedCatalog(result)
+    $("#count").textContent = models.length===result.length?"Найдено позиций: "+result.length:"Моделей: "+models.length+" · Артикулов: "+result.length;
     $("#results").innerHTML = result.length
-      ? cards(result)
+      ? cards(models)
       : "<p>В этой подборке пока нет товаров. Измените фильтры или запросите подбор у менеджера.</p>" +
         formButton();
     watchProducts();
@@ -527,7 +542,7 @@ function buyerGuide() {
     <ol aria-label="Как оформить заказ">${steps
       .map(
         ([title, text, action], i) => `
-      <li><div class="buyPhoto"><img loading="lazy" src="assets/buy-step-${i}.webp" width="892" height="506" alt=""></div>
+      <li><div class="buyPhoto"><img loading="lazy" src="/portfolio/pokolenie-plitki/assets/buy-step-${i}.webp" width="892" height="506" alt=""></div>
       <h3>${title}</h3><p>${text}</p>${action}</li>`,
       )
       .join("")}</ol>
@@ -547,4 +562,6 @@ document.addEventListener("click", (event) => {
   trigger.setAttribute("aria-expanded", String(expand));
   trigger.nextElementSibling.inert = !expand;
 });
+
+
 

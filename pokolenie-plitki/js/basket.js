@@ -16,7 +16,6 @@ function flyBasketSample(button, product) {
   const picture = card?.querySelector(".frames, .viewer, .finishPreview");
   const photo = picture?.querySelector("img");
   if (!bag) return;
-  // Expose the actual header before the sample arrives at its resting position.
   const header = bag.closest("header");
   const modal = button.closest("dialog[open]");
   const buttonBounds = button.getBoundingClientRect();
@@ -57,7 +56,6 @@ function flyBasketSample(button, product) {
   document.querySelector(".basketFlight")?.remove();
   document.body.append(chip);
   if (chip.showPopover) {chip.popover = "manual";chip.showPopover();}
-  // Ease continuously into the bag, keeping the card visible until the final frames.
   const frames = Array.from({length:13}, (_,index) => {
     const t = index / 12;
     const rise = Math.min(20, -dy / 5) * Math.sin(Math.PI * t);
@@ -76,39 +74,38 @@ function refreshBag() {
   bag.setAttribute("aria-label", "Корзина, позиций: " + count);
 }
 function positionText(row) {
-  return [row.name, row.sku && "арт. " + row.sku, row.tone, row.qty + " " + row.unit,
+  return [row.name, row.sku && "арт. " + row.sku, row.tone, areaText(row.qty) + " " + row.unit,row.label,
     row.price == null ? "цена по запросу" : basketMoney(row.price * row.qty)].filter(Boolean).join(" · ");
 }
 function basketPage() {
-  const rows = readList(basketKey);
+  const rows = updateBasketRows(readList(basketKey));
   if (!rows.length) return page("Корзина", '<p>Здесь появятся выбранные материалы.</p><a class="primary" href="#catalog">Открыть каталог</a>');
   const total = rows.reduce((sum,row) => sum + row.qty * (row.price || 0), 0);
   return page("Корзина", `<div class="basketLayout"><div>${rows.map((row,i)=>{
     const photo = item(row.id) && slidesFor(item(row.id))[0]?.src;
-    return `<article class="basketRow"><a class="basketThumb" href="#product/${encodeURIComponent(row.id)}">${photo ? '<img alt="" src="'+esc(photo)+'">' : bagIcon}</a><div><a class="basketName" href="#product/${encodeURIComponent(row.id)}">${esc(row.name)}</a><small>${[row.sku && "Арт. "+row.sku,row.tone].filter(Boolean).map(esc).join(" · ")}</small><label>Количество <input aria-label="Количество: ${esc(row.name)}" type="number" value="${row.qty}" step="any" min="0.01" max="99999" data-basket-qty="${i}"> ${esc(row.unit)}</label></div><div class="basketPrice"><b>${row.price == null ? "По запросу" : basketMoney(row.qty*row.price)}</b><button type="button" data-basket-remove="${i}">Удалить</button></div></article>`;
-  }).join("")}</div><section class="basketSummary"><h2>Ваша подборка</h2><p>Позиций <b>${rows.length}</b></p><p>Сумма по указанным ценам <b>${basketMoney(total)}</b></p><small>Менеджер уточнит наличие, стоимость и доставку.</small><button class="primary" data-basket-checkout>Связаться с менеджером</button></section></div>`);
-}
-function checkoutForm() {
-  return `<form id="basketForm"><h2>Уточнить детали</h2><label>ФИО<input name="name" autocomplete="name" maxlength="120" required></label><label>Номер телефона<input name="phone" type="tel" autocomplete="tel" maxlength="24" required placeholder="+7"></label><label>Комментарий и пожелания<textarea name="comment" rows="3" maxlength="800" placeholder="Например, когда удобно позвонить"></textarea></label><label class="basketConsent"><input type="checkbox" required> <span>Соглашаюсь на <a href="#consent" target="_blank" rel="noopener">обработку персональных данных</a></span></label>${portfolioDemo ? "<small>Демоверсия. Используйте тестовые контакты. Заявка сохранится в этом браузере.</small>" : ""}<output role="alert"></output><button class="primary">Отправить</button></form>`;
-}
-function demoInquiries() {
-  const orders = readList(inquiryKey);
-  return orders.length ? orders.map(order => `<details class="basketInquiry"><summary>${esc(order.name)} · ${new Date(order.date).toLocaleDateString("ru")}</summary><p>${esc(order.phone)}</p><ul>${order.rows.map(row=>"<li>"+esc(positionText(row))+"</li>").join("")}</ul><p>${esc(order.comment)}</p></details>`).join("") : "<p>Здесь появятся заявки из корзины этого браузера.</p>";
+    return `<article class="basketRow"><a class="basketThumb" aria-label="Открыть товар" href="#product/${encodeURIComponent(row.id)}">${photo ? '<img alt="" src="'+esc(photo)+'">' : bagIcon}</a><div><a class="basketName" href="#product/${encodeURIComponent(row.id)}">${esc(row.name)}</a><small>${[row.sku && "Арт. "+row.sku,row.tone].filter(Boolean).map(esc).join(" · ")}</small>${qtyStep(row.unit,row.asked||row.qty,'data-basket-qty="'+i+'"')}<small>${esc(row.label||'')}</small></div><div class="basketPrice"><b>${row.price == null ? "По запросу" : basketMoney(row.qty*row.price)}</b><button type="button" data-basket-remove="${i}">Удалить</button></div></article>`;
+  }).join("")}</div><section class="basketSummary"><h2>Ваша подборка</h2><p>Позиций <b>${rows.length}</b></p><p>Стоимость материалов <b>${rows.every(r=>r.price==null)?"По запросу":basketMoney(total)}</b></p><small>Заявка без оплаты. Наличие и доставку согласуем по телефону.</small><button class="primary" data-basket-checkout>Оформить заявку</button></section></div>`);
 }
 document.addEventListener("click", event => {
   const add = event.target.closest("[data-basket-add]");
   const remove = event.target.closest("[data-basket-remove]");
-  if (event.target.closest("[data-basket-checkout]")) return modal(checkoutForm());
+  if (event.target.closest("[data-basket-checkout]")) return demoInfo();
   if (!add && !remove) return;
   const rows = readList(basketKey);
   if (remove) rows.splice(Number(remove.dataset.basketRemove),1);
   if (add) {
     const p = item(add.dataset.basketAdd);
     if (!p) return;
-    const tone = currentTone(p)?.[2] || p.color || "";
-    const old = rows.find(row=>row.id === p.id && row.tone === tone);
-    if (old) old.qty = Math.min(99999, old.qty + 1);
-    else rows.push({id:p.id,name:p.name,sku:p.attrs?.Артикул || p.id,tone,qty:1,unit:p.unit,price:p.price ?? null});
+    const tone = currentToneSafe(p) || p.color || "";
+
+    const box=add.closest('.qCalc')
+    const value=box?refreshQty(box):tileResult(p,tileInfo(p).units[0],1)
+    if(!value)return
+    const old=rows.find(row=>row.id===p.id&&row.tone===tone&&row.unit===value.unit)
+    const n=old&&value.unit==='м²'&&value.piece&&old.pieces?+((old.pieces+value.pieces)*value.piece).toFixed(8):+(((old?.qty||0)+value.qty).toFixed(8))
+    if(n>99999)return
+    if(old)Object.assign(old,tileResult(p,value.unit,n))
+    else rows.push({id:p.id,name:productName(p),sku:p.attrs?.Артикул||p.id,tone,...value})
   }
   localStorage.setItem(basketKey,JSON.stringify(rows));
   refreshBag();
@@ -120,34 +117,11 @@ document.addEventListener("change", event => {
   if (!field) return;
   const rows = readList(basketKey), row = rows[Number(field.dataset.basketQty)];
   if (!row) return render();
-  if (!field.value || !field.checkValidity()) {field.value=row.qty;return;}
-  row.qty = Number(field.value);
+  const n=readQty(field,row.unit)
+  if(!n||!item(row.id)){field.value=areaText(row.asked||row.qty);return}
+  Object.assign(row,tileResult(item(row.id),row.unit,n))
   localStorage.setItem(basketKey,JSON.stringify(rows));
   render();
-});
-document.addEventListener("submit", async event => {
-  const form = event.target;
-  if (form.id !== "basketForm") return;
-  event.preventDefault();
-  const output = form.querySelector("output"), data = new FormData(form);
-  const rows = readList(basketKey);
-  const order = {date:Date.now(),name:data.get("name").trim(),phone:data.get("phone").trim(),comment:data.get("comment").trim(),rows};
-  if (!order.name || !/^[+\d\s()\-]+$/.test(order.phone) || !/^\d{7,15}$/.test(order.phone.replace(/\D/g,""))) {output.textContent="Проверьте имя и номер телефона.";return;}
-  if (!rows.length) {output.textContent="Корзина пуста.";return;}
-  const message = ["Заявка из корзины",order.name,order.phone,...rows.map(positionText),order.comment].filter(Boolean).join("\n");
-  const submit = form.querySelector("button");
-  if (submit.disabled) return;
-  submit.disabled = true;
-  try {
-    if (portfolioDemo) localStorage.setItem(inquiryKey,JSON.stringify([order,...readList(inquiryKey)]));
-    else {
-      const result = await fetch("/api/basket",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({body:message})});
-      if (!result.ok) throw Error();
-    }
-  } catch {output.textContent="Заявку не удалось сохранить. Корзина сохранена. Попробуйте ещё раз.";submit.disabled=false;return;}
-  localStorage.removeItem(basketKey);
-  render();
-  modal(`<div class="basketSuccess" role="status"><h2>${portfolioDemo ? "Демозаявка сохранена" : "С вами скоро свяжутся"}</h2><p>${portfolioDemo ? "Она доступна в кабинете менеджера этого браузера. Чтобы обратиться в салон, отправьте подборку по почте." : "Менеджер получил подборку и уточнит детали по указанному номеру."}</p>${portfolioDemo ? '<a class="primary" href="mailto:'+mail+'?subject='+encodeURIComponent("Подборка материалов")+'&amp;body='+encodeURIComponent(message)+'">Открыть письмо в салон</a>' : ""}<a href="#catalog">Вернуться в каталог</a></div>`);
 });
 document.querySelector(".bar [data-account]")?.insertAdjacentHTML("beforebegin",`<a href="#basket" class="basketLink" aria-label="Корзина">${bagIcon}<b></b></a>`);
 refreshBag();

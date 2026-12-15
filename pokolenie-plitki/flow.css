@@ -1,0 +1,187 @@
+@media(pointer:fine) and (min-width:1000px){html{scrollbar-gutter:stable}}
+body>header{will-change:translate}
+html.gtScrolling body>header{translate:0 0!important}
+html:has(dialog[open]){overflow:hidden}
+body .productSpecs{margin:18px 0}
+.productSpecs .row{gap:16px;flex-wrap:wrap;overflow-wrap:anywhere}
+.productSpecs .row b{margin-left:auto;text-align:right}
+dialog:has(.quickView):not(#mobileMenu){width:min(1190px,96vw);max-height:calc(100dvh - 26px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+#content .quickView{--padQuick:clamp(20px,2.4vw,36px);height:auto;grid-template-columns:48% minmax(0,1fr);grid-template-rows:auto;align-items:start}
+#content .quickView>.viewer{position:sticky;top:0;height:min(630px,calc(100dvh - 26px));max-height:100%;align-self:start}
+#content .quickView .quickInfo{display:grid;grid-template-columns:100%;gap:16px;padding:32px var(--padQuick) 24px;min-width:0;justify-content:normal;align-content:center;align-self:stretch}
+#content .quickView .quickScroll{overflow:visible;padding:0;min-width:0}
+#content .quickView .quickBrand{font-size:14px;padding-right:42px}
+#content .quickView h2{font-size:clamp(28px,2.5vw,40px);margin:7px 0}
+#content .quickView .quickPrice{font-size:22px;margin:0 0 12px}
+#content .quickView .tonePicker{font-size:15px;overflow:visible;max-height:none}
+#content .quickView .toneRow{gap:8px;margin:9px 0 0;padding:3px;overflow:visible;flex-wrap:wrap;max-height:none}
+#content .quickView .toneRow button{width:clamp(32px,3vw,42px);height:clamp(32px,3vw,42px);min-width:0}
+#content .quickView .quickActions{padding:0;display:grid;gap:12px;min-width:0;grid-template-columns:100%}
+#content .quickView .quickActions>div{margin:0}
+#content .quickView .quickActions>.qCalc{display:grid;grid-template-columns:1fr 1fr;grid-row:auto;gap:8px 14px;align-items:center}
+#content .quickView .qStep{grid-column:2;grid-row:1}
+#content .quickView .qRelation,#content .quickView .qSummary{margin:0;line-height:1.35;font-size:13px}
+#content .quickView .qSummary{text-align:right}
+#content .quickView .qBottom{grid-column:1/-1;flex-wrap:nowrap;gap:14px}
+#content .quickView .qBottom output{flex:1 1 auto;font-size:20px;white-space:nowrap}
+#content .quickView .qBottom .basketAdd{flex:0 1 54%;width:auto;min-height:44px}
+#content .quickView .quickActions>.primary{min-height:44px;margin:0;font-size:16px;padding:10px 12px;color:#005864;background:#edf4f4}
+#content .quickView .quickActions>.primary:hover{color:white;background:#005864}
+#content .quickView .quickSpecs{margin:0;min-width:0}
+#content .quickView .quickSpecs summary{padding:12px 16px;font-size:16px}
+#content .quickView .quickSpecs dl{gap:10px;font-size:15px}
+.quickSpecs summary svg{flex:none}
+.quickView .viewer img,.detail .viewer img{transition:opacity .2s}
+.detail,.productTile,.quickView{overflow-anchor:none}
+@media(max-width:980px) and (min-width:741px){#content .quickView{grid-template-columns:42% 58%}}
+@media(max-width:740px) and (orientation:portrait){
+dialog:has(.quickView):not(#mobileMenu){max-width:100%;width:min(100%,520px);max-height:100dvh;border-radius:16px}
+#content .quickView{grid-template-columns:100%;grid-template-rows:auto auto}
+#content .quickView>.viewer{position:relative;height:clamp(105px,calc(100dvh - 555px),310px)}
+#content .quickView .quickInfo{padding:15px 16px 16px;gap:11px}
+#content .quickView .quickBrand{font-size:13px;padding:0}
+#content .quickView h2{font-size:26px;margin:4px 0}
+#content .quickView .quickPrice{font-size:19px;margin-bottom:7px}
+#content .quickView .tonePicker{font-size:14px}
+#content .quickView .toneRow{gap:7px;margin:4px 0 0}
+#content .quickView .toneRow button{width:clamp(30px,8.2vw,38px);height:clamp(30px,8.2vw,38px)}
+#content .quickView .quickActions{gap:10px}
+#content .quickView .quickActions>.qCalc{gap:7px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+#content .quickView .qStep input{min-width:0;padding:0}
+#content .quickView .qUnits button{padding:0 3px;font-size:12px}
+#content .quickView .qRelation,#content .quickView .qSummary{font-size:12px}
+#content .quickView .qBottom output{font-size:17px}
+#content .quickView .quickActions>div:last-child{font-size:14px;gap:9px}
+}
+@media(max-height:700px){#content .quickView .quickInfo{padding:12px 16px;gap:9px}#content .quickView h2{font-size:24px;margin:4px 0}#content .quickView .toneRow button{width:30px;height:30px}#content .quickView .quickPrice{margin-bottom:6px;font-size:19px}}
+@media(prefers-reduced-motion:reduce){*,*:after,*:before{transition-duration:0s!important;animation-duration:0s!important;scroll-behavior:auto!important}}
+
+#content .quickView .quickSpecs{padding:0;border:none}
+#content .quickView .quickSpecs summary{line-height:1.28}
+#content .quickView .quickSpecs[open] small{padding-bottom:8px}
+dialog:has(.quickView):not(#mobileMenu){scrollbar-width:thin}
+#content .quickView .qBottom{margin-top:2px}
+#content .quickView .quickActions>.primary{border:1px solid #d6e8e8}
+#content .quickView .quickInfo{align-content:start}
+#content .quickView .quickActions>div:last-child{line-height:1.25}
+@media(min-width:741px) and (min-height:701px){#content .quickView>.viewer{height:min(610px,calc(100dvh - 26px))}#content .quickView .quickInfo{padding-top:40px}}
+@media(max-height:680px) and (orientation:portrait){
+#content .quickView>.viewer{height:clamp(90px,calc(100dvh - 468px),170px)}
+#content .quickView .quickInfo{padding:10px 12px;gap:8px}
+#content .quickView .quickActions{gap:8px}
+#content .quickView .quickBrand{font-size:12px}
+#content .quickView .quickPrice{margin:0;font-size:17px}
+#content .quickView .toneRow{gap:6px;margin-top:3px}
+#content .quickView .toneRow button{height:29px;width:29px}
+#content .quickView .quickActions>.primary,#content .quickView .qBottom .basketAdd{min-height:39px;padding:8px;font-size:14px}
+#content .quickView .quickSpecs summary{padding:9px 14px;font-size:15px}
+}
+@media(max-height:555px) and (orientation:landscape){
+dialog:has(.quickView):not(#mobileMenu){max-height:100dvh;width:100vw;max-width:100vw;border-radius:0}
+#content .quickView{grid-template-columns:37% 63%}
+#content .quickView>.viewer{height:100dvh}
+#content .quickView .quickInfo{padding:10px 14px;gap:7px 10px;grid-template-columns:1fr 1fr;align-content:center}
+#content .quickView .quickScroll{grid-column:1/-1}
+#content .quickView .quickBrand{font-size:12px;line-height:1.3}
+#content .quickView h2{display:inline;font-size:21px;margin-right:10px}
+#content .quickView .quickPrice{display:inline;white-space:nowrap;font-size:16px}
+#content .quickView .tonePicker{font-size:13px;line-height:1.25}
+#content .quickView .toneRow{gap:7px;margin:3px 0 0}
+#content .quickView .toneRow button{width:28px;height:28px}
+#content .quickView .quickActions{display:contents}
+#content .quickView .quickActions>.qCalc{grid-column:1/-1;gap:4px 10px}
+#content .quickView .qBottom .basketAdd{min-height:36px;padding:6px}
+#content .quickView .qRelation,#content .quickView .qSummary{font-size:11px}
+#content .quickView .quickActions>.primary,#content .quickView .quickSpecs summary{font-size:14px;min-height:38px;padding:7px 10px}
+#content .quickView .quickActions>div:last-child{grid-row:4;grid-column:1/-1;font-size:13px}
+#content .quickView .quickSpecs[open]{grid-column:1/-1;grid-row:5}
+#content .quickView .quickInfo:has(details[open])>.quickActions>.primary{grid-column:1/-1}
+dialog:has(.quickView)>.close{top:6px;right:6px;width:36px;height:36px}
+}
+@media(max-width:740px) and (orientation:portrait){dialog:has(.quickView):not(#mobileMenu){width:calc(100vw - 12px);max-width:520px;max-height:calc(100dvh - 8px)}}
+@media(max-width:740px){body[data-route^="product/"] main h1{font-size:clamp(26px,7vw,34px);line-height:1.13;text-wrap:balance}body[data-route^="product/"] .detail .toneRow{flex-wrap:wrap;overflow:visible}}
+
+
+dialog:has(.quickView)>.close:focus-visible{outline:2px solid #005865;outline-offset:1px}
+#content .quickView .qBottom .basketAdd{transition:background .18s ease, color .18s ease}
+.quickView .viewer .frame>*{max-width:100%}
+body[data-route^="product/"] main h1{overflow-wrap:anywhere}
+body[data-route^="product/"] .detail .tonePicker{max-width:100%;min-width:0}
+body[data-route^="product/"] .detail .toneRow{display:flex;flex-wrap:wrap;gap:10px;padding:4px;overflow:visible}
+@media(max-width:740px){body[data-route^="product/"] .detail .toneRow button{max-width:42px;max-height:42px}}
+
+body[data-route^="product/"] .liveChat.widget:has(#chatPanel[hidden]){position:static;display:flex;justify-content:center;margin:15px auto 30px}
+body[data-route^="product/"] .liveChat .chatLaunch{width:auto;height:auto;min-height:48px;white-space:nowrap;padding:12px 24px;box-shadow:none;background:#edf4f4;color:#005865}
+
+.storeStarting body>main,.storeStarting body>footer,.storeStarting .gtRelated,.storeStarting #visitSlot{visibility:hidden}
+.storeStarting body[data-route="home"]>header{position:fixed;inset:0 0 auto}
+.storeStarting body[data-route="home"]{background:#003546}
+header .top nav .navMarker,header .smallNav .navMarker{background:#98e3e3;position:absolute;top:0;left:0;bottom:auto;height:2px;pointer-events:none}
+header [data-section][aria-current="location"]{color:#b4f2ee}
+body:has(main>.hero) header .top nav a{white-space:nowrap}
+@media(min-width:1021px) and (max-width:1220px){header .top.wrap nav{gap:12px;font-size:13px}header .top.wrap{gap:10px;font-size:13px}header .top.wrap .socials{gap:5px;padding-left:9px}}
+@media(max-width:1020px){
+body:has(main>.hero) header .smallNav{display:flex;position:absolute;top:100%;left:0;right:0;height:44px;background:#003546;align-items:center;justify-content:flex-start;gap:21px;padding:0 18px;font-size:14px;white-space:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;border-top:1px solid #ffffff24;visibility:hidden}
+body:has(main>.hero) header.isFloating .smallNav{visibility:visible;pointer-events:auto}
+body:has(main>.hero) header .smallNav a{height:44px;display:inline-flex;align-items:center;flex:none;color:white;padding:0}
+body:has(main>.hero) header .smallNav a[aria-current="location"]{color:#b4f2ee}
+body:has(main>.hero) header.isRetracted{translate:0 -100%}
+}
+
+.gtItemMeta{color:#345963;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.gtItemMeta:empty{display:none}
+.productTile a .gtItemMeta{display:block;margin:4px 0 9px}
+.detail .gtItemMeta{margin:8px 0 16px}
+.gtOptions{display:flex;flex-wrap:wrap;gap:7px;min-width:0}
+.gtOptions button{display:inline-flex;align-items:center;gap:7px;border-radius:10px;padding:5px 9px;border:1px solid #c1d3d4;background:#fff;color:#003546;font:inherit;font-size:14px;line-height:1.25;min-height:44px;max-width:100%;text-align:left;overflow-wrap:anywhere}
+.gtOptions button img{width:30px;height:30px;border-radius:5px;object-fit:cover}
+.gtOptions button[aria-pressed=true]{border-color:#005865;background:#e7f4f3;box-shadow:inset 0 0 0 1px #005865;font-weight:600}
+.gtOptions button:focus-visible{outline:2px solid #005865;outline-offset:2px}
+.qCalc .qBottom output::before{content:"Итого";display:block;font-size:12px;line-height:1.2;font-weight:400;color:#365b62}
+
+.gtProject{min-width:0;margin:0}
+.gtCredit{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px;padding:18px 0;color:#004352;border-bottom:1px solid #ccdcdd}
+.gtCredit span{color:#46646a;font-size:14px}
+.gtCredit strong{margin-right:auto;overflow-wrap:anywhere}
+.gtCredit a{font-size:15px;text-decoration:underline;text-underline-offset:4px}
+.viewer .frames .frame img.gtPackshot{object-fit:contain!important;background:white}
+.gtTypeCover{display:flex;flex-direction:column;justify-content:center;align-items:center;width:100%;height:100%;color:#184855;background:#f4f0e9;font-size:16px;gap:10px}
+.gtTypeCover strong{font-size:22px;letter-spacing:.04em}
+.gtShade{margin:12px 0;min-width:0;width:100%;grid-column:1/-1;color:#003546;border-block:1px solid #c5d8d8}
+.gtShade summary{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-size:15px;font-weight:600;list-style:none;padding:8px 0}
+.gtShade summary::-webkit-details-marker{display:none}
+.gtShade summary span{flex:1;font-weight:400;font-size:14px;text-align:right;overflow-wrap:anywhere;color:#006268}
+.gtShade summary:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 5px 4px 0}
+.gtShade[open] summary:after{transform:rotate(225deg);margin-bottom:-2px}
+.gtShadeBody{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:12px;padding:6px 0 16px}
+.gtShadeBody label{font-size:14px;font-weight:500;min-width:0;display:grid;gap:5px}
+.gtShadeBody input,.gtShadeBody select{font:inherit;font-size:16px;font-weight:400;background:#fff;color:#003546;border:1px solid #97b7b9;border-radius:8px;min-height:44px;width:100%;padding:8px;min-width:0;box-sizing:border-box}
+.gtShadeBody small,.gtFan{grid-column:1/-1;min-width:0}
+.gtShadeBody small{font-size:13px;color:#425f63;line-height:1.45}
+.gtFan[hidden],.gtFan [hidden]{display:none!important}
+.gtSwatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(86px,100%),1fr));gap:8px;padding:8px 2px;max-height:242px;overflow:auto}
+.gtSwatches button{font-size:12px;line-height:1.4;padding:2px;display:grid;gap:5px;min-width:0;color:#003546;background:none;text-align:center;overflow-wrap:anywhere;border:0}
+.gtSwatches i{width:100%;height:42px;border-radius:6px;box-shadow:inset 0 0 0 1px #00354619}
+.gtSwatches button:hover i,.gtSwatches button:focus-visible i{outline:2px solid #008078}
+.gtFan [data-shades-next]{padding:10px 0;color:#006268;font-size:14px;text-decoration:underline}
+.gtShade :focus-visible{outline:2px solid #007b79;outline-offset:1px}
+.gtChoice .gtOptions button{cursor:pointer}
+.gtChoice .gtOptions button:hover{border-color:#005865}
+
+.card.productTile,.productTile .materialSpecs,.productTile .materialSpecs summary,.productTile .materialSpecs dl,.productTile .materialSpecs dt,.productTile .materialSpecs dd,.detail .productSpecs .line>*{min-width:0;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
+.productTile .materialSpecs dl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.productTile .materialSpecs summary{white-space:normal}
+.productTile .materialSpecs dd{margin-inline-start:0}
+@media(max-width:480px){.productTile .materialSpecs summary{font-size:13px;padding-inline:0}.productTile .materialSpecs dl{display:block}.productTile .materialSpecs dt{margin-top:8px;font-size:12px}.productTile .materialSpecs dd{text-align:left}}
+
+.gtDocuments{display:flex;gap:8px 18px;flex-wrap:wrap;margin:20px 0}
+.gtDocuments a,.gtShade .gtReference{font-size:14px;color:#005963;text-decoration:underline;text-underline-offset:4px;line-height:1.55}
+.gtShade .gtReference{grid-column:1/-1}
+.gtShade .gtReference[hidden]{display:none}
+
+@supports(grid-template-rows:subgrid){
+ .grid:has(> .productTile > .gtShade) > .card.productTile,#results .grid:has(> .productTile > .gtShade) > .card.productTile{grid-row:span 6;grid-template-columns:minmax(0,1fr)}
+ .grid:has(> .productTile > .gtShade) > .productTile > .gtShade{grid-row:4;grid-column:1}
+ .grid:has(> .productTile > .gtShade) > .productTile > .orderSample{grid-row:5;grid-column:1}
+ .grid:has(> .productTile > .gtShade) > .productTile > .qCalc{grid-row:6;grid-column:1}
+}

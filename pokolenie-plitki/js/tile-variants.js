@@ -1,4 +1,4 @@
-// Объединяем только совместимые позиции из каталога. Каждый образец ведёт к своему артикулу.
+
 function tileFamily(p) {
   if (p.xrGroup) return "X-ROCK";
   if (p.local) return "";
@@ -9,23 +9,57 @@ function tileFamily(p) {
     );
   return "";
 }
-function compatibleTiles(p) {
-  const family = tileFamily(p);
-  if (!family) return [];
-  return products.filter(
-    (v) =>
-      tileFamily(v) === family &&
-      p.xrGroup === v.xrGroup && p.cat === v.cat &&
-      p.attrs.Формат === v.attrs.Формат &&
-      p.attrs.Поверхность === v.attrs.Поверхность,
-  );
+function productFamilyKey(p){
+ const common=[p.cat,p.brand]
+ if(p.family?.trim())return JSON.stringify(['wp',p.family.trim()])
+ const family=tileFamily(p)
+ if(!family)return ''
+ return JSON.stringify([...common,'catalog',family,p.xrGroup,p.attrs.Формат,p.attrs.Поверхность])
+}
+const variantIndex=new Map()
+function compatibleTiles(p){
+ const key=productFamilyKey(p)
+ if(!key)return []
+ if(!variantIndex.size){
+  for(const entry of products){
+   const id=productFamilyKey(entry)
+   if(!id)continue
+   if(!variantIndex.has(id))variantIndex.set(id,[])
+   variantIndex.get(id).push(entry)
+  }
+ }
+ return variantIndex.get(key)||[]
+}
+function groupedCatalog(list){
+ const seen=new Set()
+ return list.filter(p=>{
+  const key=productFamilyKey(p)
+  if(!key)return true
+  if(seen.has(key))return false
+  seen.add(key)
+  return true
+ })
+}
+function variantPicker(p){
+ const siblings=compatibleTiles(p)
+ if(siblings.length<2)return ''
+ const pack=p.supply&&p.kind!=='tile'
+ const name=v=>[pack?(v.base?'База '+v.base:''):v.color||v.name,v.attrs.Формат].filter(Boolean).join(' · ')
+ const labels=siblings.map(name)
+ const items=siblings.map((v,i)=>{
+  const photo=pack?"":v.photos?.[0]||(/^\d+$/.test(v.pic)?'/portfolio/pokolenie-plitki/assets/chip'+v.pic+'.webp':'')
+  const label=labels.indexOf(labels[i])===labels.lastIndexOf(labels[i])?labels[i]:labels[i]+' · '+(v.attrs.Артикул||v.name)
+  return `<button type="button" aria-pressed="${v===p}" data-variant="${esc(v.id)}" aria-label="${esc(label)}">${photo?'<img loading="lazy" src="'+esc(photo)+'" width="30" height="30" alt="">':''}<span>${esc(label)}</span></button>`
+ }).join('')
+ const title=pack?(p.base?'База и фасовка':'Фасовка'):'Варианты модели'
+ return '<div class="tonePicker gtChoice"><div>'+title+'</div><div class="gtOptions" role="group" aria-label="'+title+'">'+items+'</div></div>'
 }
 function tileFinish(p, detail) {
   const group = compatibleTiles(p),
     family = tileFamily(p),
     label = family === "I Classici" ? "Рисунок" : "Оттенок";
   const name = (v) => v.xrTone || v.name.slice(family.length + 1);
-  const buttons = group
+  const buttons = p.family ? '' : group
     .map(
       (v) =>
         '<button data-variant="' +
@@ -36,10 +70,10 @@ function tileFinish(p, detail) {
         esc(name(v) + " · " + v.attrs.Артикул) +
         '" aria-pressed="' +
         (v.id === p.id) +
-        '" style="--chip:url(../' + (v.xrGroup ? 'assets/'+v.pic.replace('xrock/','xrock/thumb/')+'.webp' : 'assets/chip'+v.pic+'.webp') + ')"></button>',
+        '" style="--chip:url(' + (v.xrGroup ? '/portfolio/pokolenie-plitki/assets/'+v.pic.replace('xrock/','xrock/thumb/')+'.webp' : '/portfolio/pokolenie-plitki/assets/chip'+v.pic+'.webp') + ')"></button>',
     )
     .join("");
-  const picker =
+  const picker = p.family ? variantPicker(p) :
     group.length > 1
       ? '<div class="tonePicker"><div aria-live="polite">' +
         label +
@@ -51,10 +85,9 @@ function tileFinish(p, detail) {
         buttons +
         "</div></div>"
       : "";
-  if(p.xrGroup) return `<div class="finishPreview tilePreview" data-tile="${p.id}">${productViewer(p,detail)}${picker}<small>Арт. ${esc(p.attrs.Артикул)} · ${esc(p.attrs.Формат)}</small></div>`;
+  if(p.xrGroup||p.photos?.length||!/^\d+$/.test(p.pic)) return `<div class="finishPreview tilePreview" data-tile="${esc(p.id)}">${productViewer(p,detail)}${picker}</div>`;
   const format = p.attrs.Формат.split(" × ").map(parseFloat);
   const size = Math.max(16, Math.min(65, format[1] * 0.37));
-  // Базовый цвет глазури. Швы и блики берём с фотографии ванной.
   const glaze = [
     "abc3c4",
     "d19d94",
@@ -71,7 +104,7 @@ function tileFinish(p, detail) {
     "--glaze:#" +
     (glaze || "ffffff") +
     ";" +
-    "--tile:url(../assets/surface" +
+    "--tile:url(/portfolio/pokolenie-plitki/assets/surface" +
     p.pic +
     ".webp);--slab:" +
     size +
@@ -86,11 +119,6 @@ function tileFinish(p, detail) {
     '">' +
     roomViewer(p, detail) +
     picker +
-    "<small>Арт. " +
-    esc(p.attrs.Артикул) +
-    " · " +
-    esc(p.attrs.Формат) +
-    "</small>" +
     (detail
       ? '<p class="tileNote">Раскладка и оттенок в интерьере показаны для примера.</p>'
       : "") +
@@ -119,13 +147,14 @@ document.addEventListener("click", (e) => {
   const p = item(button.dataset.variant),
     wrap = button.closest(".tilePreview"),
     previous = item(wrap.dataset.tile);
-  if (!p || !compatibleTiles(previous).includes(p)) return;
+  if (!p || p===previous || !compatibleTiles(previous).includes(p)) return;
   if (wrap.closest(".quickView")) return openQuickView(p, true);
-  const tile = wrap.closest(".productTile"),
-    oldTop = button.getBoundingClientRect().top;
+  const tile = wrap.closest(".productTile");
   const oldTrack = wrap.querySelector(".frames");
   const oldFrame = oldTrack.children[Math.round(oldTrack.scrollLeft / oldTrack.clientWidth)];
   const cover = !reduceMotion.matches && oldFrame ? oldFrame.cloneNode(true) : null;
+  const idx=Math.round(oldTrack.scrollLeft/oldTrack.clientWidth)
+  const prior=tile||wrap.closest(".detail")
   let next;
   if (tile) {
     const t = document.createElement("template");
@@ -135,18 +164,30 @@ document.addEventListener("click", (e) => {
     const modalForm = next.closest("#content")?.querySelector("[data-form]");
     if (modalForm) modalForm.dataset.form = p.id;
   } else {
-    const url = new URL(location.href);
-    url.hash = "product/" + p.id;
-    history.replaceState(null, "", url.href);
-    main.innerHTML = product(p);
-    applySEO("product", p.id, "");
-    next = main.querySelector(".detail");
+    history.replaceState(null,"",p.url)
+    document.body.dataset.route="product/"+p.id
+    main.dataset.destination="product/"+p.id
+    const temp=document.createElement('template')
+    temp.innerHTML=product(p)
+    next=temp.content.querySelector('.detail')
+    if(prior.querySelector('.productSpecs')?.open)next.querySelector('.productSpecs').open=true
+    prior.replaceWith(next)
+    for(const selector of ['.otherScenes','.relatedMaterials']){
+      const old=main.querySelector(selector),fresh=temp.content.querySelector(selector)
+      if(old&&fresh)old.replaceWith(fresh)
+      else if(old)old.remove()
+      else if(fresh)next.after(fresh)
+    }
+    applySEO("product",p.id,"")
+    gtPage("product/"+p.id,"")
+    watchProducts()
   }
+  keepChoice(prior,next)
+  if(prior.querySelector('.gtShade[open]')&&next.querySelector('.gtShade'))next.querySelector('.gtShade').open=true
   const track = next.querySelector(".frames"),
     active = next.querySelector("[data-variant][aria-pressed=true]");
-  track.scrollTo({ left: track.clientWidth * 2, behavior: "instant" });
+  track.scrollTo({ left: track.clientWidth * Math.min(idx,track.children.length-1), behavior: "instant" });
   if (cover) {
-    // Keep the previous finish visible until the replacement photograph is ready.
     const overlay = document.createElement("div");
     overlay.className = "finishFade";
     overlay.inert = true;
@@ -154,7 +195,7 @@ document.addEventListener("click", (e) => {
     overlay.style.cssText = wrap.style.cssText;
     overlay.append(cover);
     track.parentElement.append(overlay);
-    const image = track.children[2]?.querySelector("img");
+    const image = track.children[idx]?.querySelector("img");
     const fade = () => {
       if (!overlay.isConnected) return;
       const animation = overlay.animate([{opacity:1},{opacity:0}], {
@@ -168,8 +209,5 @@ document.addEventListener("click", (e) => {
     } else fade();
   }
   active?.focus({ preventScroll: true });
-  if (!active) return;
-  const delta = active.getBoundingClientRect().top - oldTop;
-  if (Math.abs(delta) > 1 && !next.closest("dialog"))
-    window.scrollBy({ top: delta, behavior: "instant" });
+
 });

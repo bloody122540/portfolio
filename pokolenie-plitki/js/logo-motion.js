@@ -6,6 +6,7 @@
       mark.classList.add("spinning");
     });
   }
+  requestAnimationFrame(() => requestAnimationFrame(spin));
   function finish(event) {
     if (event.animationName === "petalTurn")
       event.target.closest(".brandMark")?.classList.remove("spinning");
@@ -15,7 +16,7 @@
   document.addEventListener("click", event => {
     const link = event.target.closest("header .brand, footer .salonBrand");
     if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    // Keep normal hash navigation. Start after the destination has been laid out.
+
     if (location.hash === "#home" || (!location.hash && document.body.dataset.route === "home")) {
       spin();
     } else {

@@ -75,3 +75,21 @@ header .bar [data-account] svg { width:32px; height:32px; flex:none; }
 }
 @media (max-width: 1100px) { .layout #results.compact { --catalog-columns: 2; } }
 @media (max-width: 700px) { .layout #results, .layout #results.compact { --catalog-columns: 1; } }
+.tileCalc{max-width:460px;margin:12px 0 18px;color:#002339}
+.detail .tileCalc h2{margin:0 0 14px;font-size:clamp(38px,3.8vw,56px)}
+.tileCalc h2 small{font:400 17px "Golos Text",sans-serif;color:#496675}
+.tileUnits,.tileStep{display:flex;padding:4px;border-radius:14px;background:#edf4f4;margin-top:16px}
+.tileUnits button,.tileStep button{flex:1;background:transparent;color:#005865;border:none;min-height:44px;border-radius:11px;font:inherit;transition:background .2s,color .2s}
+.tileUnits button:hover,.tileStep button:hover{background:#dcebec}
+.tileUnits button[aria-pressed=true],.tileCalc .basketAdd{background:#005865;color:white}
+.tileStep{border:1px solid #bdd2d6;background:white;align-items:center;margin-top:12px}
+.tileStep button{font-size:26px;flex:0 0 46px}
+.tileStep input{font:500 20px "Golos Text",sans-serif;text-align:center;min-width:0;flex:1;width:0;border:none;background:white;color:inherit;padding:5px}
+.tileStep:focus-within{border-color:#005865}
+.tileCalc button:disabled{opacity:.42;cursor:default}
+.tileRelation,.tileNote,.tileTotal{font-size:15px;color:#506874;margin-top:9px}
+.tileStep:has([aria-invalid=true])+.tileNote{color:#a53624}
+.tileTotal{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #d6e4e6;padding-top:16px;margin-top:16px}
+.tileTotal output{display:block;color:#002339;font-size:clamp(24px,2vw,32px);font-weight:600}
+.tileCalc .basketAdd{padding:12px 20px;margin:0;font-size:16px;border:0;min-height:50px}
+.tileCalc .basketAdd:hover{background:#003343}
