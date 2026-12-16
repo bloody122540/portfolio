@@ -10,14 +10,49 @@ const esc = (s) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 const link = (url, title) => `<a href="#${url}">${title}</a>`;
+const stockDay = 86400000;
+function publicStock(p, now=Date.now()) {
+  const age=now-Number(p.stockAt)*1000;
+  return Number.isFinite(p.stock) && age>=0 && age<stockDay ? p.stock : null;
+}
+function availabilityText(p) {
+  const qty=publicStock(p);
+  return qty==null?"По запросу":qty>0?"В наличии":"Нет в наличии";
+}
 const stockLabel = (p) => {
-  const unknown=p.stock==null || p.stock==="" || !Number.isFinite(+p.stock);
-  const state=unknown?"pending":+p.stock>0?"available":"empty";
-  const label=unknown?"Наличие уточняется":+p.stock>0
-    ? "В наличии · "+areaText(+p.stock)+" "+esc(p.unit)
+  const qty=publicStock(p);
+  const state=qty==null?"pending":qty>0?"available":"empty";
+  const label=qty==null?"Наличие по запросу":qty>0
+    ? "В наличии · "+areaText(qty)+" "+esc(p.unit)
     : "Нет в наличии";
-  return '<small class="availability" data-stock-state="'+state+'">'+label+'</small>';
+  const until=qty==null?"":' data-valid-until="'+(p.stockAt*1000+stockDay)+'"';
+  return '<small class="availability" data-stock-state="'+state+'"'+until+'>'+label+'</small>';
 };
+{
+  let timer;
+  function checkAvailability() {
+    clearTimeout(timer);
+    const now=Date.now();
+    let next=Infinity;
+    for(const p of products) {
+      if(publicStock(p,now)!=null) next=Math.min(next,p.stockAt*1000+stockDay);
+    }
+    for(const el of document.querySelectorAll(".availability[data-valid-until]")) {
+      if(+el.dataset.validUntil>now)continue;
+      el.removeAttribute("data-valid-until");
+      el.dataset.stockState="pending";
+      el.textContent="Наличие по запросу";
+      for(const field of el.closest(".detail,.quickView")?.querySelectorAll(".productSpecs .line,.quickSpecs dt")||[]) {
+        const name=field.matches("dt")?field:field.firstElementChild;
+        if(name?.textContent==="Наличие"&&name.nextElementSibling)name.nextElementSibling.textContent="По запросу";
+      }
+    }
+    document.dispatchEvent(new Event("gt:availability"));
+    if(Number.isFinite(next))timer=setTimeout(checkAvailability,Math.max(1,next-now+5));
+  }
+  window.addEventListener("pageshow",checkAvailability);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkAvailability()});
+}
 const money = (p) => p.price == null ? "Цена по запросу" : p.price.toLocaleString("ru") + " ₽ / " + p.unit;
 const texture = (p) => p.supply&&!p.photos?.length ? '<span class="gtTypeCover"><strong>'+esc(p.brand)+'</strong>'+esc(p.name)+'</span>' :
   p.photos?.length
@@ -287,14 +322,9 @@ function fields(p) {
     Страна: p.country,
     Производитель: p.brand,
     Цвет: p.color,
-    Наличие:
-      p.stock == null
-        ? "Уточнить"
-        : p.stock > 0
-          ? "В наличии"
-          : "Нет в наличии",
     Единица: p.unit,
     ...p.attrs,
+    Наличие: availabilityText(p),
     Образец: p.sample ? "В салоне" : "",
   };
 }

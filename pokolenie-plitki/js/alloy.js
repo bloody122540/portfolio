@@ -45,7 +45,7 @@ const gtMetal=(()=>{
    const light=(a[i]+a[i+1]*2+a[i+2])>>2
    const dark=Math.min(a[i],a[i+1],a[i+2])
    if(!x||!y||x===w-1||y===h-1){total++;if(dark<239&&a[i+3]>100)border++}
-   if(a[i+3]<8||dark>=252&&a[i+3]===255)continue
+   if(a[i+3]<8||dark>=252&&a[i+3]===255){a[i+3]=0;continue}
    if(dark<226){top=Math.min(top,y);bottom=Math.max(bottom,y)}
    if(dark<247)hist[light]++
    active.push(i)
@@ -211,21 +211,28 @@ const gtMetal=(()=>{
    paint(photo,sample(p.color)?p.color:photo.dataset.metal)
   }
  }
- let lastX,lastY,hovered
+ const leaveTimers=new WeakMap()
+ let lastX,lastY,hovered,paintTimer
  for(const type of ['pointermove','pointerout'])document.addEventListener(type,e=>{
   if(e.pointerType!=='mouse')return
   const b=e.target.closest('.metalChoice')
   if(type==='pointerout'){
    if(!b||b!==hovered||b.contains(e.relatedTarget))return
    hovered=null
-   preview(b,false)
+   clearTimeout(paintTimer)
+   const strip=b.closest('.metalStrip')
+   clearTimeout(leaveTimers.get(strip))
+   leaveTimers.set(strip,setTimeout(()=>{if(b.isConnected)preview(b,false)},90))
    return
   }
   if(e.clientX===lastX&&e.clientY===lastY)return
   lastX=e.clientX;lastY=e.clientY
   if(!b||b===hovered)return
+  clearTimeout(paintTimer)
+  clearTimeout(leaveTimers.get(b.closest(".metalStrip")))
+  if(hovered&&hovered.closest('.metalStrip')!==b.closest('.metalStrip'))preview(hovered,false)
   hovered=b
-  preview(b,true)
+  paintTimer=setTimeout(()=>{if(b.isConnected&&hovered===b)preview(b,true)},45)
  })
  function restore(from,to){
   const old=from?.querySelector('.metalStrip'),strip=to.querySelector('.metalStrip')
@@ -233,5 +240,37 @@ const gtMetal=(()=>{
   if(old)strip.scrollLeft=old.scrollLeft
   reveal(strip)
  }
- return {picker,photoData,restore,chip,isProfile,names:Object.keys(palette)}
+ function select(wrap,fresh,button,p){
+  const photo=wrap.querySelector('.frames img[data-metal]')
+  const target=fresh.querySelector('.frames img[data-metal]')
+  if(!photo||!target||photo.getAttribute('src')!==target.getAttribute('src')||!button.matches('.metalChoice'))return false
+  if(wrap.querySelectorAll('.frames>.frame').length!==1)return false
+  clearTimeout(paintTimer)
+  clearTimeout(leaveTimers.get(button.closest(".metalStrip")))
+  queue.delete(photo)
+  photo.dataset.metal=target.dataset.metal
+  photo.alt=target.alt
+  paint(photo,p.color)
+  const frame=photo.closest('a.frame')
+  if(frame){
+   frame.setAttribute('href',p.url||target.parentElement.getAttribute('href'))
+   frame.setAttribute('aria-label',target.parentElement.getAttribute('aria-label'))
+  }
+  wrap.dataset.tile=p.id
+  wrap.querySelector('.gtShowroomFlag')?.remove()
+  if(p.sample)wrap.querySelector('.viewer').insertAdjacentHTML('beforeend',showroomFlag(p))
+  wrap.querySelector('.metalHead strong').textContent=button.getAttribute('aria-label')
+  const strip=button.closest('.metalStrip')
+  for(const b of strip.children){
+   b.tabIndex=b===button?0:-1
+   b.setAttribute('aria-pressed',String(b===button))
+  }
+  const old=wrap.querySelector('select[data-decor]')
+  const sizes=fresh.querySelector('select[data-decor]')
+  if(old&&sizes)old.closest('label').replaceWith(sizes.closest('label'))
+  wrap.querySelector('[data-variant][hidden]').dataset.variant=p.id
+  reveal(strip)
+  return true
+ }
+ return {picker,photoData,restore,select,chip,isProfile,names:Object.keys(palette)}
 })()

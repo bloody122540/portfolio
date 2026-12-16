@@ -51,9 +51,13 @@ function catalogIndex(pool, cat, params) {
   for (const [key,set] of options) {
     const param = key==="Страна" ? "country" : key==="Производитель" ? "brand" : "f."+key;
     const label = labels.get(key) || key;
-    const incoming = params.getAll(param);
+    const incoming = params.getAll(param).map(v=>key==="Наличие" && v==="Уточнить"?"По запросу":v);
     if(combine && key==="Рисунок") incoming.push(...params.getAll("f.Эффект"));
     const values = [...set.keys()].sort((a,b)=>a.localeCompare(b,"ru",{numeric:true}));
+    if(key==="Наличие")for(const v of incoming){
+      if(["В наличии","Нет в наличии","По запросу"].includes(v)&&!values.includes(v))values.push(v);
+    }
+    if(key==="Наличие" && values.some(v=>v!=="По запросу") && !set.has("По запросу"))values.push("По запросу");
     if (values.length===1 && set.get(values[0])===pool.length && !incoming.length) {
       if (["Формат","Материал","Поверхность"].includes(key)) fixed.push(values[0]);
       continue;
@@ -231,7 +235,7 @@ function catalog(cat,params) {
   const special = ["3","4","5"].includes(cat);
   const options = [["","По умолчанию"],["1","Сначала дешевле"],["-1","Сначала дороже"],["name","По названию"]];
   if (pool.some(p=>p.attrs.Назначение || p.attrs.Тип)) options.push(["purpose","По назначению"]);
-  if (pool.some(p=>p.stock>0)) options.push(["stock","Сначала в наличии"]);
+  if (pool.some(p=>publicStock(p)>0)) options.push(["stock","Сначала в наличии"]);
   const shortcuts = [["Наличие","В наличии","В наличии"],["Образец","В салоне","Образец в шоуруме"]]
     .filter(([key,v])=>facets.some(f=>f.key===key && f.values.includes(v)));
   const departments = liveStructure().rows.filter(r=>products.some(p=>inDepartment(p,r.id)));
@@ -421,7 +425,7 @@ function catalog(cat,params) {
       if(matched!==-1) rememberTone(p,matched);
     }
     if(order) list.sort((a,b)=>{
-      if(order==="stock")return Number(b.stock>0)-Number(a.stock>0);
+      if(order==="stock")return Number(publicStock(b)>0)-Number(publicStock(a)>0);
       if(order==="name")return a.name.localeCompare(b.name,"ru",{numeric:true});
       if(order==="purpose")return (a.attrs.Назначение||a.attrs.Тип||"я").localeCompare(b.attrs.Назначение||b.attrs.Тип||"я","ru");
       if(a.price==null || b.price==null) return Number(a.price==null)-Number(b.price==null);
@@ -504,7 +508,23 @@ function catalog(cat,params) {
   };
   resized();
   mobile.addEventListener("change",resized);
+  function updateAvailability(){
+    let changed=false;
+    for(const {p,values} of index.rows){
+      const current=values.get("Наличие");
+      if(!current || current[0]===availabilityText(p))continue;
+      current[0]=availabilityText(p);
+      changed=true;
+    }
+    if(!changed)return;
+    const facet=facets.find(f=>f.key==="Наличие");
+    lastSelection=null;
+    if(facet?.selected.length || sort.value==="stock")refresh();
+    else if(facet)highlight(catalogMatches(index.rows,facets,...budget.read(),input.value.trim()).counts);
+  }
+  document.addEventListener("gt:availability",updateAvailability);
   activeCatalog={sheet:toggle,dispose(){
+    document.removeEventListener("gt:availability",updateAvailability);
     jumpObserver?.disconnect();
     tabResize?.disconnect();
     mobile.removeEventListener("change",resized);

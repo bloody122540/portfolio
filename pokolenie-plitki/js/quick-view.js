@@ -46,6 +46,15 @@ function openQuickView(p, switching=false) {
   information.append(information.querySelector("details"))
   wrap.replaceChildren(viewer,information);
   if(switching&&old){
+    const choice=old.querySelector('.metalChoice[data-variant="'+CSS.escape(String(p.id))+'"]')
+    if(choice&&gtMetal.select(old,wrap,choice,p)){
+      keepChoice(old,wrap)
+      const palette=old.querySelector('.tonePicker')
+      if(palette)wrap.querySelector('.tonePicker')?.replaceWith(palette)
+      old.querySelector('.quickInfo').replaceWith(wrap.querySelector('.quickInfo'))
+      choice.focus({preventScroll:true})
+      return
+    }
     keepChoice(old,wrap)
     old.replaceWith(wrap)
   }else{
@@ -78,7 +87,7 @@ function openHeroPreview(p, pin) {
     <div class="materialImage${p.kind === "paint" ? " isPack" : ""}">${photo}</div>
     <h2 id="materialName">${esc(title)}</h2>
     <div class="materialDetail">${esc(detail)}${attrs.Формат ? `<br>${esc(attrs.Формат)}` : ""}</div>
-    <strong class="materialCost">${esc(money(p))}</strong>${p.stock==null?"":stockLabel(p)}
+    <strong class="materialCost">${esc(money(p))}</strong>${stockLabel(p)}
     <a class="materialLink" href="${esc(p.url)}">Смотреть в каталоге</a>
   </article><span class="materialAnchor" aria-hidden="true" hidden></span>`);
   dialog.setAttribute("aria-labelledby","materialName");

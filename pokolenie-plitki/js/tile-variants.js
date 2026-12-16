@@ -148,41 +148,68 @@ function moreTilePhotos(p) {
         "</div></details>"
     : "";
 }
-document.addEventListener("click", (e) => {
+const pendingFinishes=new WeakMap();
+document.addEventListener("click", async (e) => {
   const button = e.target.closest("[data-variant]");
   if (!button) return;
   const p = item(button.dataset.variant),
     wrap = button.closest(".tilePreview"),
     previous = item(wrap.dataset.tile);
+  pendingFinishes.delete(wrap);
   if (!p || p===previous || !compatibleTiles(previous).includes(p)) return;
+  const src=p.photos?.[0];
+  if(src && src!==previous.photos?.[0]){
+    const image=new Image();
+    pendingFinishes.set(wrap,image);
+    image.src=src;
+    try{await image.decode()}catch{}
+    if(!wrap.isConnected||pendingFinishes.get(wrap)!==image)return;
+    pendingFinishes.delete(wrap);
+  }
   if (wrap.closest(".quickView")) return openQuickView(p, true);
   const tile = wrap.closest(".productTile");
   const oldTrack = wrap.querySelector(".frames");
   const oldFrame = oldTrack.children[Math.round(oldTrack.scrollLeft / oldTrack.clientWidth)];
-  const cover = !reduceMotion.matches && oldFrame ? oldFrame.cloneNode(true) : null;
+  const stripLeft=wrap.querySelector('.metalStrip')?.scrollLeft;
+  const cover = !reduceMotion.matches && oldFrame && !button.matches('.metalChoice') ? oldFrame.cloneNode(true) : null;
   if(cover&&oldFrame.querySelector('.metalRender')){
     const canvas=cover.querySelector('.metalRender')
     canvas.getContext('2d').drawImage(oldFrame.querySelector('.metalRender'),0,0)
   }
-  const idx=Math.round(oldTrack.scrollLeft/oldTrack.clientWidth)
+  const idx=Math.round(oldTrack.scrollLeft/oldTrack.clientWidth) || 0
   const prior=tile||wrap.closest(".detail")
-  let next;
+  let next,retained=false;
+  function replaceCard(fresh){
+    const preview=fresh.querySelector(".tilePreview")
+    if(preview&&wrap===prior.firstElementChild&&preview===fresh.firstElementChild&&gtMetal.select(wrap,preview,button,p)){
+      retained=true
+      const old=document.createElement("div")
+      while(wrap.nextSibling)old.append(wrap.nextSibling)
+      preview.remove()
+      prior.append(...fresh.childNodes)
+      keepChoice(old,prior)
+      button.focus({preventScroll:true})
+      return prior
+    }
+    prior.replaceWith(fresh)
+    return fresh
+  }
   if (tile) {
     const t = document.createElement("template");
     t.innerHTML = card(p);
     next = t.content.firstElementChild;
-    tile.replaceWith(next);
+    next=replaceCard(next);
     const modalForm = next.closest("#content")?.querySelector("[data-form]");
     if (modalForm) modalForm.dataset.form = p.id;
   } else {
     history.replaceState(null,"",p.url)
-    document.body.dataset.route="product/"+p.id
+    if(!location.hash)document.body.dataset.route="product/"+p.id
     main.dataset.destination="product/"+p.id
     const temp=document.createElement('template')
     temp.innerHTML=product(p)
     next=temp.content.querySelector('.detail')
     if(prior.querySelector('.productSpecs')?.open)next.querySelector('.productSpecs').open=true
-    prior.replaceWith(next)
+    next=replaceCard(next)
     for(const selector of ['.otherScenes','.relatedMaterials']){
       const old=main.querySelector(selector),fresh=temp.content.querySelector(selector)
       if(old&&fresh)old.replaceWith(fresh)
@@ -193,7 +220,10 @@ document.addEventListener("click", (e) => {
     gtPage("product/"+p.id,"")
     watchProducts()
   }
+  if(retained)return
   keepChoice(prior,next)
+  const strip=next.querySelector('.metalStrip')
+  if(strip&&stripLeft!=null){strip.scrollLeft=stripLeft;gtMetal.restore(null,next)}
   if(prior.querySelector('.gtShade[open]')&&next.querySelector('.gtShade'))next.querySelector('.gtShade').open=true
   const track = next.querySelector(".frames"),
     active = next.querySelector("[data-variant][aria-pressed=true]");
@@ -204,13 +234,18 @@ document.addEventListener("click", (e) => {
     overlay.inert = true;
     overlay.setAttribute("aria-hidden","true");
     overlay.style.cssText = wrap.style.cssText;
+    overlay.style.height = track.offsetHeight+"px";
+    overlay.style.width = track.offsetWidth+"px";
+    overlay.style.aspectRatio = "auto";
+    cover.style.width="100%";
+    cover.style.height="100%";
     overlay.append(cover);
     track.parentElement.append(overlay);
-    const image = track.children[idx]?.querySelector("img");
+    const image = track.children[Math.min(idx,track.children.length-1)]?.querySelector("img");
     const fade = () => {
       if (!overlay.isConnected) return;
       const animation = overlay.animate([{opacity:1},{opacity:0}], {
-        duration:gtMetal.isProfile(p)?170:480,easing:"cubic-bezier(.32,0,.18,1)",fill:"both"
+        duration:190,easing:"cubic-bezier(.32,0,.18,1)",fill:"both"
       });
       animation.onfinish = animation.oncancel = () => overlay.remove();
     };

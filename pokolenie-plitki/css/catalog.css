@@ -202,7 +202,7 @@
 .viewer.tileStudio,.tileStudio .finishFade>.slabFace[data-stone=graphite]{
   --backdrop:radial-gradient(ellipse at 20% 0%,#ffffff26,transparent 70%),linear-gradient(128deg,#535858 0%,#34393b 68%,#424749);
   --step-ink:#fff;
-  --slab-shade:0 1px 1px #0005,0 3px 4px #0003,2px 9px 14px -5px #0008;
+  --slab-shade:0 1px 0 #c8c6bc,1px 3px 2px #121514ab,3px 7px 8px -2px #080c0bb3,7px 18px 22px -7px #070d0caa;
 }
 .viewer.tileStudio[data-stone=slate],.tileStudio .finishFade>.slabFace[data-stone=slate]{
   --backdrop:radial-gradient(ellipse at 15% 0%,#ffffff21,transparent 70%),linear-gradient(128deg,#404848,#22292c 72%,#343c3e);
@@ -210,7 +210,7 @@
 .viewer.tileStudio:is([data-stone=porcelain],.paleStone:not([data-stone])),.tileStudio .finishFade>.slabFace[data-stone=porcelain]{
   --backdrop:radial-gradient(ellipse at 25% 5%,#fff,transparent 74%),linear-gradient(128deg,#f6f5f2,#e3e3df 76%,#f0efec);
   --step-ink:#23383e;
-  --slab-shade:0 1px 1px #1f222336,0 3px 5px #1f22232b,3px 9px 14px -5px #2526275c;
+  --slab-shade:0 1px 0 #8e908c,1px 3px 2px #242b2a57,3px 7px 9px -2px #20292857,7px 18px 22px -7px #15211e63;
 }
 .viewer.tileStudio .frames{border-radius:12px;isolation:isolate}
 .viewer.tileStudio .frame:is(.frames>:first-child,.slabFace){
@@ -249,7 +249,7 @@
 @media(hover:hover) and (pointer:fine){
   .productTile:hover .tileStudio .frames{box-shadow:0 4px 12px #242b3021,0 14px 26px -10px #242b3045}
   .productTile:hover .tileStudio .frame:is(.frames>:first-child,.slabFace)>img{
-    translate:0 calc(-4% - 3px);box-shadow:var(--slab-shade),3px 14px 18px -7px #0004
+    box-shadow:var(--slab-shade),3px 14px 18px -7px #0004
   }
 }
 @media(prefers-reduced-motion:reduce){
@@ -308,7 +308,7 @@
   background:var(--tile-bg);
   color:var(--tile-ink);
   border-radius:var(--tile-radius);
-  box-shadow:inset 0 0 0 1px var(--tile-line),0 4px 12px #242b2808;
+  box-shadow:inset 0 0 0 1px var(--tile-line),0 2px 4px #15282314,0 10px 24px -8px #13252238;
   transition:box-shadow .3s ease
 }
 :is(.productTile,.detail):has(.tileStudio:is([data-stone=porcelain],.paleStone:not([data-stone]))){
@@ -382,10 +382,10 @@
   box-shadow:0 0 0 2px var(--tile-bg),0 0 0 4px var(--tile-ring)
 }
 .productTile:has(.tileStudio):is(:focus-within,:active){
-  box-shadow:inset 0 0 0 1px var(--tile-line),0 6px 12px #22292312,0 16px 30px -12px #2229233d
+  box-shadow:inset 0 0 0 1px var(--tile-line),0 4px 9px #172a2521,0 18px 34px -10px #14282552
 }
 @media(hover:hover) and (pointer:fine){
-  .productTile:has(.tileStudio):hover{box-shadow:inset 0 0 0 1px var(--tile-line),0 6px 12px #22292312,0 16px 30px -12px #2229233d}
+  .productTile:has(.tileStudio):hover{box-shadow:inset 0 0 0 1px var(--tile-line),0 4px 9px #172a2521,0 18px 34px -10px #14282552}
 }
 #results.denseGrid .productTile:has(.tileStudio){--tile-padding:clamp(10px,1vw,18px)}
 @media(min-width:1051px){
@@ -555,6 +555,18 @@ main .grid>.productTile:has(.tileStudio)>a .gtItemMeta{
   .cfCatalog .cfSingle #results .productTile:has(.tileStudio):only-child .qMini{align-self:start}
 }
 
+.productTile:not(:has(.tileStudio)):has(.gtPackshot) .frames{
+ box-shadow:0 2px 5px #15282312,0 10px 21px -9px #13252240;
+ transition:box-shadow .25s ease
+}
+.productTile:not(:has(.tileStudio)):has(.gtPackshot):is(:hover,:focus-within) .frames{
+ box-shadow:0 3px 8px #15282318,0 15px 26px -9px #13252254
+}
+.viewer .frame canvas.metalRender{filter:drop-shadow(1px 2px 1px #17262240) drop-shadow(4px 8px 5px #17262247)}
+.cbDesk .gx fieldset input[type=checkbox]{appearance:auto;accent-color:#006757;width:18px;height:18px;flex-shrink:0;padding:0;margin:0}
+@media(prefers-reduced-motion:reduce){
+ .productTile:not(:has(.tileStudio)):has(.gtPackshot) .frames{transition:none}
+}
 .viewer .gtShowroomFlag{
  position:absolute;z-index:3;inset:12px auto auto 12px;display:inline-flex;align-items:center;gap:5px;
  padding:6px 10px 6px 7px;border-radius:20px;max-width:calc(100% - 24px);
@@ -574,4 +586,43 @@ main .grid>.productTile:has(.tileStudio)>a .gtItemMeta{
 
 .viewer.tileStudio.emcSurface.squareSlab .frames .frame:first-child>img{
  height:76%;width:auto;aspect-ratio:1;object-fit:cover!important
+}
+
+main #results .productTile{
+ --edge:var(--tile-line,#18383724);
+ --lift:inset 0 0 0 1px var(--edge),0 2px 4px #0e29251a,0 9px 18px -8px #13272647;
+ --raise:inset 0 0 0 1px #28585763,0 4px 8px #0a24242b,0 17px 30px -7px #0e252567;
+ box-shadow:var(--lift);
+ border-radius:15px;
+ transition:box-shadow .22s ease-out
+}
+main #results .productTile:not(:has(.tileStudio)){
+ background:#fff;
+ padding:clamp(12px,1vw,18px);
+ box-sizing:border-box
+}
+main #results .productTile:not(:has(.tileStudio)) .viewer .frames{
+ box-shadow:0 1px 0 #1d383820,0 4px 10px -4px #15272342;
+ border-radius:10px
+}
+main #results .productTile .viewer .frame img.gtPackshot{transform:none}
+main #results .productTile:focus-within{box-shadow:var(--raise)}
+@media(hover:hover) and (pointer:fine){
+ main #results .productTile:hover{box-shadow:var(--raise)}
+ main #results .productTile:hover .viewer.tileStudio .frame:is(.frames>:first-child,.slabFace)>img{
+  box-shadow:var(--slab-shade),4px 14px 18px -4px #0b15145c
+ }
+}
+@media(max-width:900px){
+ body:has(.cfCatalog):has(#notice:not([hidden])) .liveChat.widget:has(#chatPanel[hidden]){
+  position:static;display:flex;justify-content:center;padding:12px
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ main #results .productTile{transition:none}
+}
+@media(min-width:761px){.ghDesk .wkCatalog>div+div{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media(max-width:350px){
+ main #results .productTile:has(.tonePicker) .gtItemMeta{min-height:2lh}
 }

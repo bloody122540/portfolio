@@ -35,7 +35,7 @@
 @media (prefers-reduced-motion:reduce){.metalPicker .metalStrip .metalChoice{transition:none}}
 
 .viewer .frames>.frame:has(img[data-metal]),.basketThumb:has(img[data-metal]){isolation:isolate;background:linear-gradient(145deg,#f9faf9,#eef1f0)}
-.viewer .frame canvas.metalRender,.basketThumb canvas.metalRender{mix-blend-mode:multiply}
+.viewer .frame canvas.metalRender,.basketThumb canvas.metalRender{background:transparent}
 .layout #results .productTile .viewer:has(img[data-metal]) .frames{aspect-ratio:1.55}
 .detail .viewer.large:has(img[data-metal]) .frame{aspect-ratio:1.42}
 .layout #results .productTile:has(.metalPicker)>a{align-self:start}

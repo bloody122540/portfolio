@@ -99,19 +99,19 @@ dialog:has(.quickView):not(#mobileMenu){max-height:100dvh;width:100vw;max-width:
 dialog:has(.quickView)>.close{top:6px;right:6px;width:36px;height:36px}
 }
 @media(max-width:740px) and (orientation:portrait){dialog:has(.quickView):not(#mobileMenu){width:calc(100vw - 12px);max-width:520px;max-height:calc(100dvh - 8px)}}
-@media(max-width:740px){body[data-route^="product/"] main h1{font-size:clamp(26px,7vw,34px);line-height:1.13;text-wrap:balance}body[data-route^="product/"] .detail .toneRow{flex-wrap:wrap;overflow:visible}}
+@media(max-width:740px){main[data-destination^="product/"] h1{font-size:clamp(26px,7vw,34px);line-height:1.13;text-wrap:balance}main[data-destination^="product/"] .detail .toneRow{flex-wrap:wrap;overflow:visible}}
 
 
 dialog:has(.quickView)>.close:focus-visible{outline:2px solid #005865;outline-offset:1px}
 #content .quickView .qBottom .basketAdd{transition:background .18s ease, color .18s ease}
 .quickView .viewer .frame>*{max-width:100%}
-body[data-route^="product/"] main h1{overflow-wrap:anywhere}
-body[data-route^="product/"] .detail .tonePicker{max-width:100%;min-width:0}
-body[data-route^="product/"] .detail .toneRow{display:flex;flex-wrap:wrap;gap:10px;padding:4px;overflow:visible}
-@media(max-width:740px){body[data-route^="product/"] .detail .toneRow button{max-width:42px;max-height:42px}}
+main[data-destination^="product/"] h1{overflow-wrap:anywhere}
+main[data-destination^="product/"] .detail .tonePicker{max-width:100%;min-width:0}
+main[data-destination^="product/"] .detail .toneRow{display:flex;flex-wrap:wrap;gap:10px;padding:4px;overflow:visible}
+@media(max-width:740px){main[data-destination^="product/"] .detail .toneRow button{max-width:42px;max-height:42px}}
 
-body[data-route^="product/"] .liveChat.widget:has(#chatPanel[hidden]){position:static;display:flex;justify-content:center;margin:15px auto 30px}
-body[data-route^="product/"] .liveChat .chatLaunch{width:auto;height:auto;min-height:48px;white-space:nowrap;padding:12px 24px;box-shadow:none;background:#edf4f4;color:#005865}
+body:has(main[data-destination^="product/"]) .liveChat.widget:has(#chatPanel[hidden]){position:static;display:flex;justify-content:center;margin:15px auto 30px}
+body:has(main[data-destination^="product/"]) .liveChat .chatLaunch{width:auto;height:auto;min-height:48px;white-space:nowrap;padding:12px 24px;box-shadow:none;background:#edf4f4;color:#005865}
 
 .storeStarting body>main,.storeStarting body>footer,.storeStarting .gtRelated,.storeStarting #visitSlot{visibility:hidden}
 .storeStarting body[data-route="home"]>header{position:fixed;inset:0 0 auto}
