@@ -31,7 +31,7 @@ function openQuickView(p, switching=false) {
   information.innerHTML=`<div class="quickScroll">
     <div class="quickBrand">${esc(p.brand)} · ${esc(type)}${p.attrs.Поверхность?" · "+esc(p.attrs.Поверхность):""}</div>
     <h2 id="quickTitle">${esc(title)}</h2>
-    <div class="quickPrice">${esc(money(p))}</div>
+    <div class="quickPrice">${esc(money(p))}</div>${stockLabel(p)}
     <details class="quickSpecs" ${expanded?"open":""}><summary>Характеристики${chevron}</summary>
       <dl>${specs.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
       <small>На визуализации показан похожий материал. Оттенок и фактуру уточните по образцу в салоне.</small>
@@ -78,7 +78,7 @@ function openHeroPreview(p, pin) {
     <div class="materialImage${p.kind === "paint" ? " isPack" : ""}">${photo}</div>
     <h2 id="materialName">${esc(title)}</h2>
     <div class="materialDetail">${esc(detail)}${attrs.Формат ? `<br>${esc(attrs.Формат)}` : ""}</div>
-    <strong class="materialCost">${esc(money(p))}</strong>
+    <strong class="materialCost">${esc(money(p))}</strong>${p.stock==null?"":stockLabel(p)}
     <a class="materialLink" href="${esc(p.url)}">Смотреть в каталоге</a>
   </article><span class="materialAnchor" aria-hidden="true" hidden></span>`);
   dialog.setAttribute("aria-labelledby","materialName");

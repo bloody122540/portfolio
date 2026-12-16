@@ -192,3 +192,9 @@
   .cfCatalog .cfSingle .cfTools.row:has(#count){grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
   main .cfCatalog .cfLayout.cfSingle #results .grid>.productTile:only-child{grid-column:1/-1}
 }
+.availability[data-stock-state]{display:block;font-size:14px;line-height:1.42;font-weight:450;margin:6px 0 2px;color:#006560}
+.availability[data-stock-state=pending]{color:#536b74}
+.availability[data-stock-state=empty]{color:#84471e}
+.quickInfo .quickPrice:has(+.availability),.heroPreview .materialCost:has(+.availability){margin-bottom:4px}
+.quickInfo .availability[data-stock-state],.heroPreview .availability[data-stock-state]{margin:0 0 12px}
+.qCalc:not(.qMini) .availability[data-stock-state]{grid-column:1/-1;margin:0 0 8px}

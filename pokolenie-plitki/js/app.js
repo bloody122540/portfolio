@@ -10,10 +10,14 @@ const esc = (s) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 const link = (url, title) => `<a href="#${url}">${title}</a>`;
-const stockLabel = (p) =>
-  p.stock == null
-    ? ""
-    : `<small class="availability">${p.stock > 0 ? "В наличии · " + p.stock + " " + p.unit : "Нет в наличии"}</small>`;
+const stockLabel = (p) => {
+  const unknown=p.stock==null || p.stock==="" || !Number.isFinite(+p.stock);
+  const state=unknown?"pending":+p.stock>0?"available":"empty";
+  const label=unknown?"Наличие уточняется":+p.stock>0
+    ? "В наличии · "+areaText(+p.stock)+" "+esc(p.unit)
+    : "Нет в наличии";
+  return '<small class="availability" data-stock-state="'+state+'">'+label+'</small>';
+};
 const money = (p) => p.price == null ? "Цена по запросу" : p.price.toLocaleString("ru") + " ₽ / " + p.unit;
 const texture = (p) => p.supply&&!p.photos?.length ? '<span class="gtTypeCover"><strong>'+esc(p.brand)+'</strong>'+esc(p.name)+'</span>' :
   p.photos?.length
