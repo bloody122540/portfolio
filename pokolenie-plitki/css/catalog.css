@@ -286,49 +286,49 @@
 }
 
 :is(.productTile,.detail):has(.tileStudio){
-  --tile-bg:#003546;
-  --tile-lit:#205965;
-  --tile-ink:#fff;
-  --tile-muted:#c1d9dd;
-  --tile-fine:#b4d2d7;
-  --tile-accent:#92ebdb;
-  --tile-control:#154858;
-  --tile-edge:#52818a;
-  --tile-hover:#256071;
-  --tile-selected:#e5f6f4;
-  --tile-selected-ink:#003546;
-  --tile-action:#86e1d0;
-  --tile-action-hover:#adf2e6;
-  --tile-action-ink:#002f3b;
-  --tile-warn:#ffc2ac;
-  --tile-ring:#92ebdb;
-  --tile-line:#ffffff26;
+  --tile-bg:#303435;
+  --tile-lit:#505452;
+  --tile-ink:#faf9f5;
+  --tile-muted:#c6cac8;
+  --tile-fine:#bbc2c0;
+  --tile-accent:#bfdfd6;
+  --tile-control:#3c4142;
+  --tile-edge:#747e7d;
+  --tile-hover:#4b5353;
+  --tile-selected:#eeefeb;
+  --tile-selected-ink:#253636;
+  --tile-action:#f5f4ef;
+  --tile-action-hover:#dce9e5;
+  --tile-action-ink:#1e373b;
+  --tile-warn:#ffd2be;
+  --tile-ring:#a7d8ce;
+  --tile-line:#ffffff28;
   --tile-padding:clamp(14px,1.35vw,24px);
-  --tile-radius:18px;
+  --tile-radius:15px;
   background:var(--tile-bg);
   color:var(--tile-ink);
   border-radius:var(--tile-radius);
-  box-shadow:inset 0 0 0 1px var(--tile-line),0 3px 8px #0035460a;
+  box-shadow:inset 0 0 0 1px var(--tile-line),0 4px 12px #242b2808;
   transition:box-shadow .3s ease
 }
 :is(.productTile,.detail):has(.tileStudio:is([data-stone=porcelain],.paleStone:not([data-stone]))){
-  --tile-bg:#f0f6f5;
+  --tile-bg:#f5f5f1;
   --tile-lit:#fff;
-  --tile-ink:#002d3c;
-  --tile-muted:#405e68;
-  --tile-fine:#45656d;
-  --tile-accent:#006258;
-  --tile-control:#fff;
-  --tile-edge:#a9c5c6;
-  --tile-hover:#d8eae9;
-  --tile-selected:#005865;
+  --tile-ink:#233536;
+  --tile-muted:#536160;
+  --tile-fine:#51605f;
+  --tile-accent:#235d54;
+  --tile-control:#e7eae6;
+  --tile-edge:#9faaa8;
+  --tile-hover:#dce2de;
+  --tile-selected:#334c4c;
   --tile-selected-ink:#fff;
-  --tile-action:#005865;
-  --tile-action-hover:#003d4a;
+  --tile-action:#124b52;
+  --tile-action-hover:#0b383e;
   --tile-action-ink:#fff;
-  --tile-warn:#962e20;
-  --tile-ring:#00646d;
-  --tile-line:#00354624
+  --tile-warn:#8e3326;
+  --tile-ring:#176661;
+  --tile-line:#20393827
 }
 :is(.productTile,.detail):has(.tileStudio) .viewer.tileStudio{
   --backdrop:radial-gradient(ellipse 90% 95% at 26% 0%,var(--tile-lit),var(--tile-bg) 85%);
@@ -382,10 +382,10 @@
   box-shadow:0 0 0 2px var(--tile-bg),0 0 0 4px var(--tile-ring)
 }
 .productTile:has(.tileStudio):is(:focus-within,:active){
-  box-shadow:inset 0 0 0 1px var(--tile-line),0 5px 12px #00354618,0 16px 30px -12px #0035464d
+  box-shadow:inset 0 0 0 1px var(--tile-line),0 6px 12px #22292312,0 16px 30px -12px #2229233d
 }
 @media(hover:hover) and (pointer:fine){
-  .productTile:has(.tileStudio):hover{box-shadow:inset 0 0 0 1px var(--tile-line),0 5px 12px #00354618,0 16px 30px -12px #0035464d}
+  .productTile:has(.tileStudio):hover{box-shadow:inset 0 0 0 1px var(--tile-line),0 6px 12px #22292312,0 16px 30px -12px #2229233d}
 }
 #results.denseGrid .productTile:has(.tileStudio){--tile-padding:clamp(10px,1vw,18px)}
 @media(min-width:1051px){
@@ -443,4 +443,114 @@
 @supports(grid-template-rows:subgrid){
   .cfCatalog .cfTiles:not(.cfSingle) #results.denseGrid .grid>.productTile:has(.tileStudio){container-type:normal}
   .cfCatalog .cfTiles:not(.cfSingle) #results.denseGrid .grid>.productTile:has(.tileStudio)>:is(a,.qMini){container-type:inline-size}
+}
+.productTile:has(.tileStudio) .stoneMark{
+  display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px 8px;line-height:1.35
+}
+.productTile:has(.tileStudio) .stoneMark>span:first-child{
+  font-size:11px;letter-spacing:.11em;font-weight:550;text-transform:uppercase
+}
+.productTile:has(.tileStudio) .stoneMark>span+span{
+  font-size:11px;letter-spacing:.025em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums
+}
+main .cfCatalog .cfLayout #results .grid>.productTile:has(.tileStudio)>a b,
+main .grid>.productTile:has(.tileStudio)>a b{
+  font:400 clamp(24px,1.93vw,32px)/1.1 Oranienbaum,Georgia,serif;
+  letter-spacing:-.02em;margin:8px 0 6px;overflow-wrap:anywhere
+}
+main .cfCatalog .cfLayout #results.denseGrid .grid>.productTile:has(.tileStudio)>a b{
+  font-size:clamp(22px,1.65vw,27px)
+}
+main .cfCatalog .cfLayout #results .grid>.productTile:has(.tileStudio)>a .gtItemMeta,
+main .grid>.productTile:has(.tileStudio)>a .gtItemMeta{
+  margin:0 0 13px;font-size:13px;font-weight:400;line-height:1.45;text-wrap:pretty
+}
+.productTile:has(.tileStudio) .stoneCost{
+  display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px 10px;
+  line-height:1.3;font-size:clamp(16px,1.28vw,20px);font-weight:550;letter-spacing:-.015em
+}
+.productTile:has(.tileStudio) .stoneCost .availability{
+  margin:0;font-size:12px;line-height:1.4;font-weight:400;letter-spacing:normal
+}
+.productTile:has(.tileStudio) .stoneCost .availability[data-stock-state=available]{font-weight:550}
+.productTile:has(.tileStudio) .qMini{
+  container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr);
+  row-gap:6px;align-items:start;align-self:stretch;grid-template-rows:auto 1fr auto;margin-top:14px
+}
+.productTile:has(.tileStudio) .qMini>.stoneControls{
+  display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:8px;
+  border-top:1px solid var(--tile-line);padding-top:12px
+}
+.productTile:has(.tileStudio) .qMini .qUnits{
+  padding:0;gap:0;background:transparent;border-radius:0
+}
+.productTile:has(.tileStudio) .qMini .qUnits button{
+  position:relative;border-radius:5px;height:36px;font-size:13px;color:var(--tile-muted);font-weight:450
+}
+.productTile:has(.tileStudio) .qMini .qUnits button[aria-pressed=true]{
+  background:transparent;color:var(--tile-ink);font-weight:600
+}
+.productTile:has(.tileStudio) .qMini .qUnits button[aria-pressed=true]::after{
+  content:"";position:absolute;inset:auto 15% 0;height:2px;background:var(--tile-ink);border-radius:1px
+}
+.productTile:has(.tileStudio) .qMini .qStep{
+  border-radius:9px;padding:1px;gap:0;min-height:38px
+}
+.productTile:has(.tileStudio) .qMini .qStep button{
+  flex:0 0 32px;background:transparent;border-radius:7px;min-width:0;height:34px
+}
+.productTile:has(.tileStudio) .qMini .qStep input{
+  font-size:16px;font-weight:450;min-width:0;font-variant-numeric:tabular-nums
+}
+.productTile:has(.tileStudio) .qMini .stoneControls:has(.qUnits) .qStep span{display:none}
+.productTile:has(.tileStudio) .qMini .stoneMath{min-width:0;padding:2px 0;border:0}
+.productTile:has(.tileStudio) .qMini .stoneMath summary{
+  display:flex;align-items:center;justify-content:space-between;gap:7px;
+  margin:0;min-height:32px;list-style:none;cursor:pointer;line-height:1.45;
+  border-radius:5px;font-size:12px;color:var(--tile-muted)
+}
+.productTile:has(.tileStudio) .qMini .stoneMath summary::-webkit-details-marker{display:none}
+.productTile:has(.tileStudio) .qMini .stoneMath summary>span:last-child{
+  display:inline-flex;align-items:center;gap:4px;flex-shrink:0
+}
+.productTile:has(.tileStudio) .qMini .stoneMath svg{width:15px;height:15px;transition:transform .2s}
+.productTile:has(.tileStudio) .qMini .stoneMath[open] svg{transform:rotate(180deg)}
+.productTile:has(.tileStudio) .qMini .stoneMath .qRelation{
+  background:var(--tile-control);padding:9px 12px;border-radius:7px;margin:2px 0 8px;font-size:13px
+}
+.productTile:has(.tileStudio) .qMini .stoneMath summary:hover{color:var(--tile-ink)}
+.productTile:has(.tileStudio) .qMini .qSummary{
+  font-weight:400;font-size:12px;line-height:1.45;min-height:0;margin:0;
+  color:var(--tile-muted);overflow-wrap:anywhere
+}
+.productTile:has(.tileStudio) .qMini:has([aria-invalid=true]) .qSummary{color:var(--tile-warn)}
+.productTile:has(.tileStudio) .qMini .qBottom{align-self:end;margin-top:2px;gap:10px}
+.productTile:has(.tileStudio) .qMini .qBottom output{font-size:17px;font-weight:550;flex:1 1 78px;line-height:1.25}
+.productTile:has(.tileStudio) .qMini .qBottom output::before{font-size:12px;letter-spacing:0}
+.productTile:has(.tileStudio) .qMini .qBottom .basketAdd{
+  flex:1 1 120px;border-radius:10px;min-height:42px;font-size:14px;font-weight:550;gap:7px
+}
+.productTile:has(.tileStudio) .qMini .basketAdd svg{width:18px;height:18px}
+@container(min-width:240px){
+  .productTile:has(.tileStudio) .qMini>.stoneControls:has(.qUnits){
+    grid-template-columns:minmax(112px,1fr) minmax(120px,1.05fr)
+  }
+}
+@container(max-width:239px){
+  .productTile:has(.tileStudio) .qMini .qBottom output{flex-basis:100%}
+}
+@media(pointer:coarse){
+  .productTile:has(.tileStudio) .qMini :is(.qUnits button,.qStep button,.stoneMath summary){min-height:40px}
+}
+@media(prefers-reduced-motion:reduce){
+  .productTile:has(.tileStudio) .qMini .stoneMath svg{transition:none}
+}
+.productTile:has(.tileStudio) .stoneMeasure{white-space:nowrap}
+.productTile:has(.tileStudio) .stoneMeasure:not(:last-child)::after{content:" · ";white-space:pre}
+@container(max-width:239px){
+  .productTile:has(.tileStudio) .stoneMeasure{display:block}
+  .productTile:has(.tileStudio) .stoneMeasure:not(:last-child)::after{content:none}
+}
+@media(min-width:1051px){
+  .cfCatalog .cfSingle #results .productTile:has(.tileStudio):only-child .qMini{align-self:start}
 }

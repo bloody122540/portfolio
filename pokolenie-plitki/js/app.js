@@ -26,12 +26,24 @@ const texture = (p) => p.supply&&!p.photos?.length ? '<span class="gtTypeCover">
 function whiteNotice(p){
  return p.brand==='MILQ'&&p.name==='Extra White'?'<p class="whiteNotice">Для потолков · Только ультрабелый</p>':''
 }
-function cardInfo(p) {
-  const info = esc(materialInfo(p));
-  return p.kind === "tile" || [0, 1, 2].includes(p.cat) ? info.replace(" · Арт. ", "<br>Арт.&nbsp;") : info;
+function isTileCard(p) {
+  return p.kind === "tile" || [0, 1, 2].includes(p.cat);
+}
+function cardCaption(p) {
+  const maker = esc([p.brand,p.country].filter(Boolean).join(" · "));
+  const title = materialTitle(p);
+  if (!isTileCard(p)) return '<small>'+maker+'</small><b>'+esc(title)+'</b><small class="gtItemMeta">'+esc(materialInfo(p))+'</small>'+money(p)+stockLabel(p);
+  const size = String(p.attrs?.Формат || "").trim();
+  const sku = p.attrs?.Артикул;
+  const name = size && title.endsWith(size) ? title.slice(0, -size.length).trim() || title : title;
+  const finish = [p.attrs?.Поверхность, p.color].filter(Boolean).map(esc).join("&nbsp;· ");
+  const format = name !== title ? '<span class="stoneMeasure">'+esc(size)+'</span>' : "";
+  const info = format + (finish ? '<span>'+finish+'</span>' : "");
+  const code = sku ? '<span>Арт. '+esc(sku)+'</span>' : "";
+  return '<small class="stoneMark"><span>'+maker+'</span>'+code+'</small><b>'+esc(name)+'</b><small class="gtItemMeta">'+info+'</small><span class="stoneCost">'+money(p)+stockLabel(p)+'</span>';
 }
 const card = (p) =>
-  `<article class="card productTile">${previewFinish(p)}<a href="#product/${p.id}"><small>${esc([p.brand,p.country].filter(Boolean).join(" · "))}</small><b>${esc(materialTitle(p))}</b><small class="gtItemMeta">${cardInfo(p)}</small>${money(p)}${stockLabel(p)}${tones(p).length ? '<span class="finishMore">Подробнее о материале</span>' : ""}</a>${
+  `<article class="card productTile">${previewFinish(p)}<a href="#product/${p.id}">${cardCaption(p)}${tones(p).length ? '<span class="finishMore">Подробнее о материале</span>' : ""}</a>${
     [4, 5].includes(p.cat)
       ? `<details class="materialSpecs"><summary>Характеристики</summary><dl>${Object.entries(
           p.attrs || {},
@@ -39,7 +51,7 @@ const card = (p) =>
           .map(([key, value]) => `<dt>${esc(key)}</dt><dd>${esc(value)}</dd>`)
           .join("")}</dl></details>`
       : ""
-  }${p.brand==="MILQ"&&p.name==="Extra White"?whiteNotice(p):sampleButton(p)}${productPurchase(p,true)}</article>`;
+  }${p.brand==="MILQ"&&p.name==="Extra White"?whiteNotice(p):sampleButton(p)}${productPurchase(p,true,isTileCard(p))}</article>`;
 const cards = (items) =>
   '<div class="grid">' + items.slice(0,12).map(card).join("") + '</div>' +
   (items.length>12 ? '<button class="moreProducts" type="button" data-items="'+items.slice(12).map(p=>encodeURIComponent(p.id)).join(" ")+'">Показать ещё</button>' : "");

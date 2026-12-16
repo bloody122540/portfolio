@@ -58,15 +58,20 @@ function steppedQuantity(p,unit,n,direction){
 function qtyStep(unit,n,key=''){
  return `<div class="qStep"><button type="button" data-qstep="-1" aria-label="Уменьшить количество">−</button><input type="text" inputmode="${unit==='м²'?'decimal':'numeric'}" maxlength="14" value="${areaText(n)}" aria-label="Количество в ${esc(unit)}" ${key}><span>${esc(unit)}</span><button type="button" data-qstep="1" aria-label="Увеличить количество">+</button></div>`
 }
-function productPurchase(p,small=false){
+function productPurchase(p,small=false,compactTile=false){
  const f=tileInfo(p),unit=f.units[0],initial=quantityStep(p,unit),v=tileResult(p,unit,initial)
  const relation=[f.piece&&f.units.includes('м²')?'1 шт. '+(f.piece===+f.piece.toFixed(8)?'= ':'≈ ')+areaText(f.piece)+' м²':'',f.count?'1 уп. = '+f.count+' шт.'+(f.area?' = '+areaText(f.area)+' м²':''):f.area?'1 уп. = '+areaText(f.area)+' м²':''].filter(Boolean)
+ const units=f.units.length>1?`<div class="qUnits" role="group" aria-label="Единица измерения">${f.units.map((u,i)=>`<button type="button" data-qunit="${u}" aria-pressed="${i===0}">${small?u:({'шт.':'Штуки','м²':'м²','упак.':'Упаковки'})[u]}</button>`).join('')}</div>`:''
+ const conversions=relation.length?'<div class="qRelation">'+relation.join('<br>')+'</div>':''
+ const stepper=qtyStep(unit,initial)
+ const summary='<span class="qSummary" aria-live="polite">'+esc(v.label)+'</span>'
+ const calculation=compactTile&&conversions
+   ? '<details class="stoneMath"><summary>'+summary+'<span>Расчёт '+chevron+'</span></summary>'+conversions+'</details>'
+   : '<div class="qSummary" aria-live="polite">'+esc(v.label)+'</div>'
+ const controls=compactTile ? '<div class="stoneControls">'+units+stepper+'</div>' : units+conversions+stepper
  return `${shadePanel(p)}<div role="group" class="tileCalc qCalc${small?' qMini':''}" data-id="${esc(p.id)}" data-unit="${esc(unit)}" aria-label="Количество и стоимость">
  ${small?'':'<h2><span class="gtPriceLabel">Цена </span>'+money(p)+'</h2>'+stockLabel(p)}
- ${f.units.length>1?`<div class="qUnits" role="group" aria-label="Единица измерения">${f.units.map((u,i)=>`<button type="button" data-qunit="${u}" aria-pressed="${i===0}">${small?u:({'шт.':'Штуки','м²':'м²','упак.':'Упаковки'})[u]}</button>`).join('')}</div>`:''}
- ${relation.length?'<div class="qRelation">'+relation.join('<br>')+'</div>':''}
- ${qtyStep(unit,initial)}
- <div class="qSummary" aria-live="polite">${v.label}</div>
+ ${controls}${calculation}
  <div class="qBottom"><output aria-label="Итого">${v.price==null?'По запросу':basketMoney(v.qty*v.price)}</output>${addToBasketButton(p)}</div></div>`
 }
 function readQty(input,unit){
