@@ -121,7 +121,7 @@ function paintSelection(p) {
   });
 }
 function previewFinish(p, detail = false) {
-  if(p.family&&!tileFamily(p))return `<div class="finishPreview tilePreview" data-tile="${esc(p.id)}">${productViewer(p,detail)}${variantPicker(p,detail)}</div>`;
+  if(gtMetal.isProfile(p)||p.family&&!tileFamily(p))return `<div class="finishPreview tilePreview" data-tile="${esc(p.id)}">${productViewer(p,detail)}${variantPicker(p,detail)}</div>`;
   if(!p.xrGroup && p.photos?.length&&!tileFamily(p))return productViewer(p,detail);
   if (tileFamily(p)) return tileFinish(p, detail);
   const viewer = hasRoom(p) ? roomViewer(p, detail) : productViewer(p, detail);

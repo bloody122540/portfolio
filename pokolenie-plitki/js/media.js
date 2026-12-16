@@ -80,6 +80,7 @@ const scenesByFinish = {
   "#817d54": ["room2", "bed"],
 };
 function slidesFor(p) {
+  if(gtMetal.isProfile(p)&&!p.photos?.length)return [{src:''}];
   if(p.brand==='Imola'&&p.attrs.Формат==='60 × 120 см'&&p.photos?.[1]?.endsWith('layout.webp')){
     const [sample,layout,...rest]=p.photos
     return [layout,sample,...rest].map(src=>({src}))
@@ -106,8 +107,8 @@ function productViewer(p, detail = false) {
       if(!detail && /^assets\/xrock\/[a-z]+\.webp$/.test(src)) src=src.replace("/xrock/","/xrock/thumb/");
       const body =
         (src
-          ? `<img ${surface&&!i?'class="wideTile"':cover?'class="gtPackshot"':''} draggable="false" decoding="async" loading="${detail && !i ? "eager" : "lazy"}" src="${src}" alt="${idea?"Пример сочетания с материалом ":""}${esc(productName(p))}${i&&!idea?", фото "+(i+1):""}">`
-          : texture(p)) +
+          ? `<img ${!i?gtMetal.photoData(p):''} ${surface&&!i?'class="wideTile"':cover?'class="gtPackshot"':''} draggable="false" decoding="async" loading="${detail && !i ? "eager" : "lazy"}" src="${src}" alt="${idea?"Пример сочетания с материалом ":""}${esc(productName(p))}${gtMetal.isProfile(p)&&p.color?', '+esc(p.color):''}${i&&!idea?", фото "+(i+1):""}">`
+          : gtMetal.isProfile(p)?'<span class="metalMissing">Фотография уточняется</span>':texture(p)) +
         (idea ? '<small class="idea">Пример сочетания</small>' : "");
       return detail
         ? `<div class="frame">${body}</div>`

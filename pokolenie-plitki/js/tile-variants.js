@@ -11,6 +11,7 @@ function tileFamily(p) {
 }
 function productFamilyKey(p){
  const common=[p.cat,p.brand]
+ if(p.family?.trim()&&gtMetal.isProfile(p))return JSON.stringify(['profile',p.brand.trim().toLowerCase(),p.family.trim()])
  if(p.family?.trim())return JSON.stringify(['wp',p.family.trim()])
  const family=tileFamily(p)
  if(!family)return ''
@@ -46,8 +47,9 @@ function catalogVariants(p,detail) {
 }
 function variantPicker(p,detail){
  const siblings=catalogVariants(p,detail)
+ if(gtMetal.isProfile(p))return decorPicker(p,siblings.length?siblings:[p],detail)
  if(siblings.length<2)return ''
- if(['profile','moulding'].includes(p.kind))return decorPicker(p,siblings)
+ if(p.kind==='moulding')return decorPicker(p,siblings)
  const pack=p.supply&&p.kind!=='tile'
  const name=v=>[pack?(v.base?'База '+v.base:''):v.color||v.name,v.attrs.Формат].filter(Boolean).join(' · ')
  const labels=siblings.map(name)
@@ -158,6 +160,10 @@ document.addEventListener("click", (e) => {
   const oldTrack = wrap.querySelector(".frames");
   const oldFrame = oldTrack.children[Math.round(oldTrack.scrollLeft / oldTrack.clientWidth)];
   const cover = !reduceMotion.matches && oldFrame ? oldFrame.cloneNode(true) : null;
+  if(cover&&oldFrame.querySelector('.metalRender')){
+    const canvas=cover.querySelector('.metalRender')
+    canvas.getContext('2d').drawImage(oldFrame.querySelector('.metalRender'),0,0)
+  }
   const idx=Math.round(oldTrack.scrollLeft/oldTrack.clientWidth)
   const prior=tile||wrap.closest(".detail")
   let next;
@@ -204,7 +210,7 @@ document.addEventListener("click", (e) => {
     const fade = () => {
       if (!overlay.isConnected) return;
       const animation = overlay.animate([{opacity:1},{opacity:0}], {
-        duration:480,easing:"cubic-bezier(.32,0,.18,1)",fill:"both"
+        duration:gtMetal.isProfile(p)?170:480,easing:"cubic-bezier(.32,0,.18,1)",fill:"both"
       });
       animation.onfinish = animation.oncancel = () => overlay.remove();
     };
@@ -217,19 +223,19 @@ document.addEventListener("click", (e) => {
 
 });
 
-function decorPicker(p,list){
+function decorPicker(p,list,detail=false){
  const size=p.attrs.Формат
- const sizes=[...new Set(list.map(v=>v.attrs.Формат))].sort((a,b)=>a.localeCompare(b,'ru',{numeric:true}))
+ const sizes=[...new Set(list.map(v=>v.attrs.Формат))].sort((a,b)=>String(a||'').localeCompare(b,'ru',{numeric:true}))
  const bySize=sizes.map(s=>list.find(v=>v.attrs.Формат===s&&v.color===p.color)||list.find(v=>v.attrs.Формат===s))
  const options=(label,items,describe)=>items.length<2?'':`<label>${label}<select data-decor="${label}" aria-label="${label}">${items.map(v=>`<option value="${esc(v.id)}" ${p===v?'selected':''}>${esc(describe(v))}</option>`).join('')}</select></label>`
  const colors=list.filter(v=>v.attrs.Формат===size)
  const name=v=>v.color&&colors.filter(x=>x.color===v.color).length===1?v.color:[v.color,v.attrs.Артикул].filter(Boolean).join(' · ')
- return `<div class="tonePicker decorPicker">${options('Размер',bySize,v=>v.attrs.Формат)}${options(p.kind==='profile'?'Цвет и отделка':'Вариант',colors,name)}<button type="button" hidden data-variant="${esc(p.id)}" aria-label="Выбрать вариант"></button></div>`
+ return `<div class="tonePicker decorPicker">${options('Размер',bySize,v=>v.attrs.Формат)}${gtMetal.isProfile(p)?gtMetal.picker(p,colors,name,detail):options('Вариант',colors,name)}<button type="button" hidden data-variant="${esc(p.id)}" aria-label="Выбрать вариант"></button></div>`
 }
 document.addEventListener('change',e=>{
  const control=e.target.closest('select[data-decor]')
  if(!control)return
- const btn=control.closest('.decorPicker').querySelector('[data-variant]')
+ const btn=control.closest('.decorPicker').querySelector('[data-variant][hidden]')
  btn.dataset.variant=control.value
  btn.click()
  const root=dialog.open?dialog:main

@@ -59,6 +59,7 @@ document.addEventListener('click',e=>{
  goSection(id)
 },true)
 function keepChoice(from,to){
+ gtMetal.restore(from,to)
  const old=from?.querySelector('.qCalc'),box=to.querySelector('.qCalc')
  if(!old||!box)return
  const unit=old.dataset.unit
