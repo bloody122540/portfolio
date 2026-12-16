@@ -7,7 +7,7 @@
     const walls=paper?[['Шпаклёвка'],['Обойный клей'],['Обои Loymina','linen']]:[['Шпаклёвка'],['Грунтовка'],['Краска Swiss Lake',salonPaint]]
     const floor=oak?[['Подложка'],['Ламинат Quick-Step','oak'],['Плинтус']]:[['Плиточный клей'],['Керамогранит Imola','x-rock-12b'],['Затирка']]
     return [
-      ['Голые стены','Запустите показ или выберите кадр под комнатой. Листайте вниз или ведите по фото вправо и влево.',ground],
+      ['Голые стены','Нажмите на фото, чтобы начать ремонт. Выберите этап под фото или проведите по комнате влево и вправо.',ground],
       ['Ровное основание','Выравниваем стены штукатуркой, пол заливаем самовыравнивающейся смесью.',ground],
       [paper?'Обои с птицами':'Матовая краска',paper?'На стене панно по рисунку Уильяма Морриса. В карточке Loymina обои под лён.':'Красим стены в приглушённый зелёный.',walls],
       [oak?'Дубовый ламинат':'Керамогранит',oak?'Укладываем ламинат на подложку. Завершаем стык пола и стены плинтусом.':'Укладываем керамогранит под камень и заполняем швы. В карточке похожий оттенок Imola X-ROCK Beige.',floor],
@@ -21,7 +21,7 @@
         <div class="rnHead"><h2 id="rnTitle">От бетона до интерьера</h2>
         <div class="rnChoices">${finishes.map((set,k)=>`<div class="rnStyles" role="group" aria-label="${k?'Покрытие пола':'Отделка стен'}">${set.map((label,j)=>`<button type="button" data-finish="${k}" data-option="${j}" aria-pressed="${!j}"><i aria-hidden="true"></i>${label}</button>`).join('')}</div>`).join('')}</div></div>
         <div class="rnLayout">
-          <div class="rnScene"><img alt="" width="1200" height="800"><canvas width="1200" height="800" aria-hidden="true" hidden></canvas>
+          <div class="rnScene"><img alt="Этап ремонта гостиной" width="1200" height="800"><canvas width="1200" height="800" aria-hidden="true" hidden></canvas>
           <div class="rnMarks" role="group" aria-label="Материалы в готовой комнате" hidden>
             ${['Стена','Пол'].map((name,k)=>`<button type="button" class="rnMark" data-material="${k}" aria-label="${name}" aria-haspopup="dialog"><span class="rnPlus" aria-hidden="true"></span><span class="rnTip" aria-hidden="true"><b></b><small></small></span></button>`).join('')}
           </div>
@@ -63,7 +63,7 @@
       const controller=this.controller=new AbortController(),signal=controller.signal
       const motion=matchMedia('(prefers-reduced-motion: reduce)')
       const pics={}
-      let oak=0,paper=0,night=0,steps=plan(0,0),phase=-1,active=false,frame=0,top=0,draw,started=false
+      let oak=0,paper=0,night=0,steps=plan(0,0),phase=-1,active=false,frame=0,draw,started=false
       let manual=0,current=null,time=0,checked=-1,slow=0,starting=false
       const reduced=()=>motion.matches||!!navigator.connection?.saveData
       const moving=()=>!reduced()&&!!(draw||starting)
@@ -95,7 +95,7 @@
       },{once:true})
       const chapters=[...all('[data-phase]')]
       const play=one('.rnPlay'),playText=one('.rnPlayText')
-      let travel=null,playing=false,lastTick=0,dwell=0,position=0,parked=null,playTimer=0
+      let travel=null,playing=false,lastTick=0,dwell=0,position=0,playTimer=0
       function thumbnails(){
         names[2]=paper?'Обои':'Краска'
         names[3]=oak?'Ламинат':'Плитка'
@@ -123,23 +123,22 @@
         if(!playing)return
         playing=false
         clearTimeout(playTimer)
-        parked=position
         lastTick=0
         transport()
       }
       function togglePlay(){
         if(playing)return pause()
+        startView(Math.round(position))
         travel=null
         if(comparing)comparison(false)
         position=position>=3.995?0:position
         playing=true
-        parked=null
         lastTick=0
         dwell=position===0?550:0
         transport()
         update()
       }
-      function advance(now,rect){
+      function advance(now){
         const next=Math.min(4,Math.floor(position)+1)
         const still=!moving()
         const ready=prepare(position,next)&&(!starting||still)
@@ -150,7 +149,7 @@
           position=still?next:Math.min(next,position+dt/[0,2650,3430,4120,6200][next])
           if(position===next)dwell=still?2400:420
         }
-        syncPosition(position,rect)
+        manual=position
         if(position>=4)pause()
         else if(dwell>0){
           clearTimeout(playTimer)
@@ -159,7 +158,7 @@
         return position
       }
       for(const event of ['touchstart','pointerdown']){
-        window.addEventListener(event,e=>{if(!e.composedPath().includes(play))pause()},{signal,passive:true,capture:true})
+        window.addEventListener(event,e=>{if(!e.composedPath().includes(play)&&e.target!==img&&e.target!==canvas)pause()},{signal,passive:true,capture:true})
       }
       window.addEventListener('wheel',pause,{signal,passive:true,capture:true})
       window.addEventListener('touchmove',pause,{signal,passive:true,capture:true})
@@ -172,7 +171,6 @@
       },{signal,capture:true})
       window.addEventListener('popstate',()=>{
         pause()
-        parked=null
         if(comparing)comparison(false)
         update()
       },{signal})
@@ -185,34 +183,7 @@
           if(lighting)lighting.tick=0
         }else update()
       },{signal})
-      const stops=[0,.82,1.78,2.89,4]
-      const shape=u=>u-.036*Math.sin(2*Math.PI*u)-.024*Math.sin(4*Math.PI*u)
-      function frameAt(offset){
-        if(offset<=0)return 0
-        if(offset>=4)return 4
-        const i=stops.findIndex(stop=>stop>offset)-1
-        return i+shape((offset-stops[i])/(stops[i+1]-stops[i]))
-      }
-      function offsetAt(value){
-        const i=Math.floor(value)
-        if(value===i)return stops[i]
-        let lo=0,hi=1
-        for(let n=0;n<13;n++){
-          const mid=(hi+lo)/2
-          if(shape(mid)<value-i)lo=mid
-          else hi=mid
-        }
-        return stops[i]+(lo+hi)*.5*(stops[i+1]-stops[i])
-      }
-      let velocity=0
-      function syncPosition(value,rect){
-        velocity=0
-        manual=value
-        if(innerHeight<=520)return
-        const dest=scrollY+rect.top-top+(rect.height-pin.offsetHeight)*(offsetAt(value)+.15)/4.5
-        if(Math.abs(dest-scrollY)>.5)scrollTo({top:dest,behavior:'instant'})
-      }
-      function follow(now,rect){
+      function follow(now){
         const {from,to,duration}=travel
         if(!travel.requested&&moving()){
           prepare(from,to)
@@ -229,22 +200,21 @@
         travel.tick=now
         travel.elapsed=elapsed
         travel.value=value
-        syncPosition(value,rect)
-        if(t===1){parked=to;travel=null}
+        manual=value
+        if(t===1)travel=null
         else update()
         return value
       }
       function seek(v,instant=false){
+        startView(Math.round(position))
         pause()
         if(comparing)comparison(false)
-        parked=null
         const from=current??position,distance=Math.abs(from-v)
         if(!instant&&moving()&&distance>.03){
           const duration=distance>1.01?Math.min(1900,1250+(distance-1)*300):Math.max(380,distance*(v===4?2000:1250))
           travel={from,to:v,value:from,duration,tick:0,elapsed:0}
         }else{
-          parked=v
-          syncPosition(v,pin.parentElement.getBoundingClientRect())
+          manual=v
         }
         update()
       }
@@ -277,11 +247,15 @@
             drag=null
             return
           }
+          pause()
           drag.moving=true
           scene.classList.add('rnDragging')
         }
         const v=Math.max(0,Math.min(4,drag.start+dx*4/drag.width))
         seek(v,true)
+      },{signal})
+      scene.addEventListener('pointerup',e=>{
+        if(drag?.id===e.pointerId&&!drag.moving&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)togglePlay()
       },{signal})
       scene.addEventListener('lostpointercapture',e=>{
         if(drag?.id!==e.pointerId)return
@@ -417,7 +391,7 @@
           })
           count.textContent=n+' из 3'
           const material=steps[phase][2][Math.max(0,n-1)]
-          label.textContent=phase===0?'Листайте вниз':phase===4?(n===3?'Готовая гостиная':'Мебель и свет'):material[0]
+          label.textContent=phase===0?'Запустить показ':phase===4?(n===3?'Готовая гостиная':'Мебель и свет'):material[0]
           tag.dataset.tone=phase===0?'start':phase===4?'finish':material[1]||'mix'
           if(n===3&&phase===3){
             label.textContent=steps[phase][2][1][0]
@@ -640,43 +614,24 @@
         if(comparing&&Math.abs(scrollY-startY)>32)comparison(false)
         if(comparing){lighting=null;return showSplit()}
         const rect=this.getBoundingClientRect()
-        this.toggleAttribute('data-pinned',rect.top<=Math.max(top,60)+12 && rect.bottom>top+80)
         if(rect.top>innerHeight||rect.bottom<0){
           pause()
-          const cover=picture(rect.top>0?0:4,rect.top<0&&night)
+          const cover=picture(Math.round(manual),manual>=3.96&&night)
           if(cover&&!img.src)display(cover)
           current=null
-          velocity=time=0
+          time=0
           return
         }
-        const autoplay=playing||!!travel
-        const rawTarget=travel?follow(now,rect):playing?advance(now,rect):innerHeight<=520?manual:frameAt((top-rect.top)/Math.max(1,rect.height-pin.offsetHeight)*4.5-.15)
-        if(parked!==null&&Math.abs(rawTarget-parked)>.0015)parked=null
-        const target=parked??(Math.abs(rawTarget-Math.round(rawTarget))<.002?Math.round(rawTarget):rawTarget)
+        const value=travel?follow(now):playing?advance(now):manual
         const dt=!time||now-time>160?16:Math.min(64,now-time)
         const animated=moving()
-        let value=target
-        if(autoplay||current===null||!animated||drag?.moving||parked!==null)velocity=0
-        else{
-          const distance=target-current
-          if(velocity*distance<0)velocity=0
-          const rate=.018+Math.min(.014,Math.abs(distance)*.016)
-          const decay=Math.exp(-rate*dt)
-          const slope=velocity-rate*distance
-          const rest=(distance-slope*dt)*decay
-          velocity=(velocity-rate*slope*dt)*decay
-          if(rest*distance<=0||Math.abs(rest)<.0015){
-            velocity=0
-          }else value=target-rest
-        }
         const ready=prepare(value,value)
-        warm(target)
+        warm(value)
         if(!ready||starting&&animated&&value>0&&value<4){
-          velocity=time=0
+          time=0
           if(!img.src&&canvas.hidden)display(picture(0))
           return
         }
-        if(value!==target)update()
         if(draw&&current!==null&&value!==current&&canvas.width>800){
           const elapsed=now-time
           slow=elapsed>34&&elapsed<160?slow+1:Math.max(0,slow-1)
@@ -718,11 +673,6 @@
         if(Math.abs(x-tx)+Math.abs(y-ty)>.005)update()
       }
       const resize=()=>{
-        const bar=document.querySelector('body>header')
-        const small=bar.querySelector('.smallNav').offsetHeight
-        const gap=(small||bar.offsetHeight)+16
-        top=Math.max(0,Math.min(gap,innerHeight-pin.offsetHeight-8))
-        this.style.setProperty('--pin',top+'px')
         if(comparing)split()
         alignSpots()
         update()
@@ -765,16 +715,15 @@
         if(signal.aborted)return
         active=entry.isIntersecting
         if(active){
-          const above=entry.boundingClientRect.bottom<0
-          picture(above?4:0,above&&night)
+          picture(Math.round(manual),manual>=3.96&&night)
           thumbnails()
-          startView(above?4:0)
+          if(manual>0)startView(Math.round(manual))
         }
-        else{pause();current=null;time=velocity=0}
+        else{pause();current=null;time=0}
         update()
       },{rootMargin:'360px 0px'})
       this.watch.observe(this)
-      const changeMotion=()=>{startView();update()}
+      const changeMotion=()=>{if(manual||playing||travel)startView(Math.round(manual));update()}
       motion.addEventListener('change',changeMotion,{signal})
       navigator.connection?.addEventListener('change',changeMotion,{signal})
       window.addEventListener('scroll',update,{passive:true,signal})

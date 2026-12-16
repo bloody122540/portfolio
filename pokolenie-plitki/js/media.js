@@ -1,3 +1,4 @@
+function showroomFlag(p){return p.sample ? '<span class="gtShowroomFlag"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8l3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Образец в шоуруме</span>' : ""}
 function tileStudioClass(p) {
   if (p.kind !== "tile" && ![0, 1, 2].includes(p.cat)) return "";
   return /графит|черн|чёрн|темн|тёмн|антрацит/i.test(p.color || "") ? "tileStudio paleStone" : "tileStudio";
@@ -98,6 +99,7 @@ function slidesFor(p) {
 function productViewer(p, detail = false) {
   const slides = slidesFor(p),
     url = "#product/" + p.id;
+  const emcSurface=p.photos?.[0]?.includes('/gt-showroom16-')
   const surface=p.attrs?.Формат==='60 × 120 см'&&p.cat===0
   const frames = slides
     .map(({ src, idea, cover }, i) => {
@@ -112,7 +114,7 @@ function productViewer(p, detail = false) {
         : `<a class="frame" href="${url}" aria-label="Открыть товар ${esc(productName(p))}">${body}</a>`;
     })
     .join("");
-  return `<div class="viewer ${tileStudioClass(p)} ${surface?"wideSlab":""} ${detail ? "large" : ""}"><div class="frames" role="group" tabindex="0" aria-label="Фото товара">${frames}</div>${!detail && p.sample ? '<span class="badge">Образец в салоне</span>' : ""}${slides.length > 1 ? `<button class="prev" data-turn="-1" aria-label="Предыдущее фото">${chevron}</button><button class="next" data-turn="1" aria-label="Следующее фото">${chevron}</button><div class="selectors">${slides.map(({ src }, i) => `<button data-index="${i}" aria-label="Фото ${i + 1}" aria-pressed="${!i}">${detail ? (src ? `<img src="${src}" alt="">` : texture(p)) : ""}</button>`).join("")}</div>` : ""}</div>`;
+  return `<div class="viewer ${tileStudioClass(p)} ${emcSurface?"emcSurface":""} ${surface?"wideSlab":p.cat===1?"verticalSlab":emcSurface&&/^(30|120) × \1 см$/.test(p.attrs.Формат)?"squareSlab":""} ${detail ? "large" : ""}"><div class="frames" role="group" tabindex="0" aria-label="Фото товара">${frames}</div>${showroomFlag(p)}${slides.length > 1 ? `<button class="prev" data-turn="-1" aria-label="Предыдущее фото">${chevron}</button><button class="next" data-turn="1" aria-label="Следующее фото">${chevron}</button><div class="selectors">${slides.map(({ src }, i) => `<button data-index="${i}" aria-label="Фото ${i + 1}" aria-pressed="${!i}">${detail ? (src ? `<img src="${src}" alt="">` : texture(p)) : ""}</button>`).join("")}</div>` : ""}</div>`;
 }
 const productGlides = new WeakMap();
 function slideProduct(view, index) {

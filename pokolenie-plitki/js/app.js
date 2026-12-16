@@ -105,9 +105,9 @@ function roomAssets(){
   if(document.getElementById('gt-room-js'))return
   const css=document.createElement('link'),script=document.createElement('script')
   css.rel='stylesheet'
-  css.href=new URL('renovation.css?v=studio16b',roomSource)
+  css.href=new URL('renovation.css?v=room16k',roomSource)
   script.id='gt-room-js'
-  script.src=new URL('js/renovation.js?v=studio16b',roomSource)
+  script.src=new URL('js/renovation.js?v=room16k',roomSource)
   if(location.hash==='#section-interiors'&&matchMedia('(prefers-reduced-motion: reduce)').matches){
     const ready=el=>new Promise(resolve=>el.addEventListener('load',resolve,{once:true}))
     Promise.all([ready(css),ready(script)]).then(()=>requestAnimationFrame(()=>{
@@ -295,7 +295,7 @@ function fields(p) {
           : "Нет в наличии",
     Единица: p.unit,
     ...p.attrs,
-    Образец: p.sample ? "В салоне" : "Уточнить",
+    Образец: p.sample ? "В салоне" : "",
   };
 }
 const savedCatalogs = new Map();

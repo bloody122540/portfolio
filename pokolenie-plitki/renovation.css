@@ -1,6 +1,6 @@
-gt-room.wrap{display:block;overflow-anchor:none;position:relative;margin:64px auto 0;--teal:#005865;--pin:156px}
-gt-room::after{content:"";display:block;height:220svh}
-gt-room .rnPin{position:sticky;top:var(--pin);margin:0;padding:0}
+gt-room.wrap{display:block;overflow-anchor:none;position:relative;margin:64px auto 0;--teal:#005865}
+
+gt-room .rnPin{position:relative;top:0;margin:0;padding:0}
 .rnHead,.rnStyles,.rnLayout,.rnSteps,.rnDetails,.rnDetails li button{display:flex;align-items:center}
 .rnHead{justify-content:space-between;gap:12px;margin-bottom:22px}
 gt-room h2{margin:0;font-size:clamp(32px,3.3vw,60px);line-height:1.07}
@@ -55,9 +55,7 @@ gt-room p{display:none}
 .rnScene{height:clamp(195px,calc(100svh - 367px),59vw)}
 }
 @media(prefers-reduced-motion:reduce){gt-room *{transition:none!important}}
-@media(max-width:1020px){
-body:has(gt-room[data-pinned])>header:not(:has(.top :focus-visible,input:focus,#mega:not([hidden]))){translate:0 -100%}
-}
+
 gt-room .rnDetails svg{border:0;background:none;width:19px;height:19px;padding:0}
 @media(max-width:760px){
 gt-room [data-consult]{width:calc(100% - 65px);font-size:clamp(12px,3.55vw,15px);padding-inline:3px}
@@ -71,8 +69,8 @@ gt-room h3{margin-top:5px;font-size:26px}
 }
 @media(max-height:520px){
 gt-room .rnPin{position:relative;top:0}
-gt-room::after{display:none}
-gt-room[data-pinned] .rnScene{scroll-margin:60px}
+
+
 }
 gt-room [data-consult],gt-room .rnStyles button{display:flex;align-items:center;justify-content:center;text-align:center}
 gt-room [data-consult]{font-weight:500}
@@ -86,9 +84,9 @@ gt-room .rnDetails button svg{border-radius:50%}
 }
 @media(max-height:520px){
 gt-room .rnPin{position:relative}
-gt-room::after{height:0}
+
 }
-gt-room::after{height:290svh}
+
 .rnTag{position:absolute;top:5%;left:4%;display:flex;align-items:center;gap:9px;padding:8px 15px 8px 9px;border-radius:32px;color:#fff;background:#092d36da;backdrop-filter:blur(8px);font-size:13px;font-weight:500;pointer-events:none}
 .rnTag i{display:block;width:21px;height:21px;border-radius:50%;border:1px solid #fff9;background:linear-gradient(135deg,#d9d6cb,#938e81)}
 .rnTag[data-tone="2"] i{background:linear-gradient(130deg,#d4c6ae 34%,#ece5db 36%,#b4a492 39%,#e0dbce 62%,#d1c5ae)}
@@ -118,15 +116,15 @@ gt-room::after{height:290svh}
 }
 @media(min-width:761px) and (max-width:950px) and (min-height:800px){.rnOrder{grid-area:1/2/3/3}}
 @media(max-height:740px){.rnOrderTitle{display:none}}
-@media(max-height:520px){gt-room::after{height:0}}
-@media(prefers-reduced-motion:reduce){gt-room *{animation:none!important}gt-room::after{height:160svh}}
+
+@media(prefers-reduced-motion:reduce){gt-room *{animation:none!important}}
 .rnOrder li{position:relative}
 .rnOrder .rnHint{display:none}
 .rnOrder .rnNext .rnHint{display:flex;align-items:center;gap:10px;position:absolute;inset:0;border-top:1px solid #00586523;color:#546a6e;font-size:13px}
 .rnHint:before{content:"";width:16px;height:16px;border:1px dashed #7b9999;border-radius:50%}
 .rnOrder .rnNext button{visibility:hidden}
 @media(min-width:761px) and (max-height:700px){.rnDetails{padding:14px;gap:8px}.rnDetails li button{min-height:37px}}
-@media(max-height:520px){gt-room::after{height:0}}
+
 gt-room .rnBuy[hidden],gt-room .rnTag[hidden]{display:none}
 .rnOrder .rnPlain{display:flex;align-items:center;gap:10px;border-top:1px solid #00586523;min-height:clamp(42px,6vh,62px);color:#51646a;font-size:15px}
 .rnPlain:before{content:"";width:7px;height:7px;margin:0 6px;border-radius:50%;background:#90a6a7}
@@ -274,8 +272,7 @@ gt-room .rnChoices .rnStyles button{font-size:13px;gap:5px;padding:5px 10px;min-
 .rnChoices button i{width:18px}
 .rnStyles{width:auto}
 }
-@media(max-width:950px),(max-height:765px){
-}
+
 @media(max-width:760px),(max-height:640px){
 .rnLight{padding:2px}
 gt-room .rnLight button{font-size:12px;min-height:31px;padding:4px 8px}
@@ -411,3 +408,6 @@ gt-room .rnScene>img,gt-room .rnScene>canvas,gt-room .rnScene .rnBefore{object-p
 .rnPlate{animation-duration:.31s;animation-delay:.15s}
 .rnBuy:after{animation-duration:.18s;animation-delay:.04s}
 }
+
+gt-room .rnScene>:is(img,canvas){cursor:pointer;touch-action:pan-y pinch-zoom}
+gt-room .rnScene.rnDragging>:is(img,canvas){cursor:grabbing}

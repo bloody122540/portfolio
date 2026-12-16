@@ -12,7 +12,7 @@ function goSection(id,move=true){
  const el=document.getElementById(id)
  if(!el)return false
  const bar=document.querySelector('body>header')
- const offset=()=>el.matches('gt-room')?(bar.querySelector('.smallNav').offsetHeight||bar.offsetHeight)+16:bar.offsetHeight+bar.querySelector('.smallNav').offsetHeight+16
+ const offset=()=>bar.offsetHeight+bar.querySelector('.smallNav').offsetHeight+16
  const top=Math.max(0,el.getBoundingClientRect().top+scrollY-offset())
  const smooth=move&&!reduceMotion.matches
  document.documentElement.classList.add('gtScrolling')

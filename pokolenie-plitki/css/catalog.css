@@ -554,3 +554,24 @@ main .grid>.productTile:has(.tileStudio)>a .gtItemMeta{
 @media(min-width:1051px){
   .cfCatalog .cfSingle #results .productTile:has(.tileStudio):only-child .qMini{align-self:start}
 }
+
+.viewer .gtShowroomFlag{
+ position:absolute;z-index:3;inset:12px auto auto 12px;display:inline-flex;align-items:center;gap:5px;
+ padding:6px 10px 6px 7px;border-radius:20px;max-width:calc(100% - 24px);
+ background:#175942;color:#fff;box-shadow:0 2px 8px #12281e21;
+ font-family:inherit;font-weight:600;font-size:12px;line-height:1.2;pointer-events:none
+}
+.viewer .gtShowroomFlag svg{flex:none}
+.cfCatalog .cfLayout #results:not(.compact) .productTile .viewer.tileStudio.verticalSlab .frames{aspect-ratio:1.03}
+.productTile .viewer.tileStudio.verticalSlab .frames .frame:first-child>img{max-height:88%;translate:none}
+.viewer.tileStudio.verticalSlab.large .frames .frame:first-child>img{max-height:90%}
+.viewer.tileStudio.emcSurface.wideSlab .frames .frame:first-child>img.wideTile{
+ width:86%;height:auto;max-height:none;aspect-ratio:2/1;object-fit:cover!important
+}
+@media(max-width:620px){
+ .viewer .gtShowroomFlag{inset:7px auto auto 7px;max-width:calc(100% - 14px);padding:5px 8px 5px 5px;font-size:11px;gap:3px}
+}
+
+.viewer.tileStudio.emcSurface.squareSlab .frames .frame:first-child>img{
+ height:76%;width:auto;aspect-ratio:1;object-fit:cover!important
+}

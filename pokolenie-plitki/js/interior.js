@@ -104,7 +104,7 @@ function roomViewer(p, detail) {
             "</a>",
       )
       .join("") +
-    '</div><button class="prev" data-turn="-1" aria-label="Назад">' +
+    '</div>' + showroomFlag(p) + '<button class="prev" data-turn="-1" aria-label="Назад">' +
     chevron +
     '</button><button class="next" data-turn="1" aria-label="Вперёд">' +
     chevron +

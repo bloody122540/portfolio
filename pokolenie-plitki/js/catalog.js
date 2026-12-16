@@ -232,7 +232,7 @@ function catalog(cat,params) {
   const options = [["","По умолчанию"],["1","Сначала дешевле"],["-1","Сначала дороже"],["name","По названию"]];
   if (pool.some(p=>p.attrs.Назначение || p.attrs.Тип)) options.push(["purpose","По назначению"]);
   if (pool.some(p=>p.stock>0)) options.push(["stock","Сначала в наличии"]);
-  const shortcuts = [["Наличие","В наличии","В наличии"],["Образец","В салоне","Есть образец"]]
+  const shortcuts = [["Наличие","В наличии","В наличии"],["Образец","В салоне","Образец в шоуруме"]]
     .filter(([key,v])=>facets.some(f=>f.key===key && f.values.includes(v)));
   const departments = liveStructure().rows.filter(r=>products.some(p=>inDepartment(p,r.id)));
   const tabs = [{id:"",name:"Все"},...departments].map(({id,name})=>
