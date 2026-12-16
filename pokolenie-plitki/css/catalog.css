@@ -284,3 +284,163 @@
 .tileStudio.large>.selectors:not(.sceneTabs) .slabThumb:not([aria-pressed=true]){
   border-color:#c5d1d1
 }
+
+:is(.productTile,.detail):has(.tileStudio){
+  --tile-bg:#003546;
+  --tile-lit:#205965;
+  --tile-ink:#fff;
+  --tile-muted:#c1d9dd;
+  --tile-fine:#b4d2d7;
+  --tile-accent:#92ebdb;
+  --tile-control:#154858;
+  --tile-edge:#52818a;
+  --tile-hover:#256071;
+  --tile-selected:#e5f6f4;
+  --tile-selected-ink:#003546;
+  --tile-action:#86e1d0;
+  --tile-action-hover:#adf2e6;
+  --tile-action-ink:#002f3b;
+  --tile-warn:#ffc2ac;
+  --tile-ring:#92ebdb;
+  --tile-line:#ffffff26;
+  --tile-padding:clamp(14px,1.35vw,24px);
+  --tile-radius:18px;
+  background:var(--tile-bg);
+  color:var(--tile-ink);
+  border-radius:var(--tile-radius);
+  box-shadow:inset 0 0 0 1px var(--tile-line),0 3px 8px #0035460a;
+  transition:box-shadow .3s ease
+}
+:is(.productTile,.detail):has(.tileStudio:is([data-stone=porcelain],.paleStone:not([data-stone]))){
+  --tile-bg:#f0f6f5;
+  --tile-lit:#fff;
+  --tile-ink:#002d3c;
+  --tile-muted:#405e68;
+  --tile-fine:#45656d;
+  --tile-accent:#006258;
+  --tile-control:#fff;
+  --tile-edge:#a9c5c6;
+  --tile-hover:#d8eae9;
+  --tile-selected:#005865;
+  --tile-selected-ink:#fff;
+  --tile-action:#005865;
+  --tile-action-hover:#003d4a;
+  --tile-action-ink:#fff;
+  --tile-warn:#962e20;
+  --tile-ring:#00646d;
+  --tile-line:#00354624
+}
+:is(.productTile,.detail):has(.tileStudio) .viewer.tileStudio{
+  --backdrop:radial-gradient(ellipse 90% 95% at 26% 0%,var(--tile-lit),var(--tile-bg) 85%);
+  color:var(--tile-ink)
+}
+.productTile:has(.tileStudio) .viewer.tileStudio .frames{
+  border-radius:var(--tile-radius) var(--tile-radius) 0 0;box-shadow:none
+}
+.productTile:has(.tileStudio) .viewer.tileStudio .frame:is(.frames>:first-child,.slabFace){background:var(--backdrop)}
+:is(.detail,.productTile):has(.tileStudio) .viewer.tileStudio :is(.next,.prev){color:#003546}
+.productTile:has(.tileStudio)>a,
+.productTile:has(.tileStudio)>.qCalc,
+.productTile:has(.tileStudio) .tilePreview>.tonePicker,
+.productTile:has(.tileStudio) .tileNote{
+  display:block;padding-inline:var(--tile-padding);box-sizing:border-box;min-width:0
+}
+.productTile:has(.tileStudio)>.qCalc{margin:12px 0 var(--tile-padding)}
+.productTile:has(.tileStudio)>a{color:var(--tile-ink);font-weight:550;font-size:clamp(17px,1.4vw,21px)}
+.productTile:has(.tileStudio)>a b{color:var(--tile-ink);font-weight:600}
+.productTile:has(.tileStudio)>a>small:first-child{font-size:13px;font-weight:500;letter-spacing:.025em}
+.productTile:has(.tileStudio)>a>small{font-weight:400}
+:is(.productTile,.detail):has(.tileStudio) :is(.gtItemMeta,.eyebrow,.tileNote,.tonePicker small,.qRelation,.qStep span,.availability,small){
+  color:var(--tile-muted)
+}
+:is(.productTile,.detail):has(.tileStudio) :is(.availability[data-stock-state=available],.qSummary){color:var(--tile-accent)}
+:is(.productTile,.detail):has(.tileStudio) .availability[data-stock-state=empty],
+:is(.productTile,.detail):has(.tileStudio) .qCalc:has([aria-invalid=true]) .qSummary{color:var(--tile-warn)}
+:is(.productTile,.detail):has(.tileStudio) :is(.qCalc,.qCalc h2,.qStep input,.qBottom output,.tonePicker,.tonePicker strong){color:var(--tile-ink)}
+:is(.productTile,.detail):has(.tileStudio) .qBottom output::before{color:var(--tile-fine);margin-bottom:2px}
+:is(.productTile,.detail):has(.tileStudio) .qCalc :is(.qUnits,.qStep){background:var(--tile-control)}
+:is(.productTile,.detail):has(.tileStudio) .qCalc .qStep{border-color:var(--tile-edge);background:transparent}
+:is(.productTile,.detail):has(.tileStudio) .qCalc .qStep:focus-within{box-shadow:0 0 0 2px var(--tile-ring)}
+:is(.productTile,.detail):has(.tileStudio) .qCalc :is(.qUnits,.qStep) button{color:var(--tile-ink)}
+:is(.productTile,.detail):has(.tileStudio) .qCalc .qStep button{background:var(--tile-control)}
+:is(.productTile,.detail):has(.tileStudio) .qCalc .qUnits button:hover:not([aria-pressed=true]){
+  background:var(--tile-hover)
+}
+:is(.productTile,.detail):has(.tileStudio) .qCalc .qUnits button[aria-pressed=true],
+:is(.productTile,.detail):has(.tileStudio) .qCalc .qStep button:hover:not(:disabled){
+  background:var(--tile-selected);color:var(--tile-selected-ink)
+}
+:is(.productTile,.detail):has(.tileStudio) .qCalc .basketAdd{
+  color:var(--tile-action-ink);background:var(--tile-action);border-color:transparent;font-weight:600
+}
+:is(.productTile,.detail):has(.tileStudio) .qCalc .basketAdd:hover:not(:disabled){background:var(--tile-action-hover)}
+:is(.productTile,.detail):has(.tileStudio) :is(a,button,summary,.frames):focus-visible{
+  outline:2px solid var(--tile-ring);outline-offset:2px
+}
+.productTile:has(.tileStudio)>a:focus-visible,.productTile:has(.tileStudio) .frames:focus-visible{outline-offset:-3px}
+:is(.productTile,.detail):has(.tileStudio) .toneRow button:is(:hover,[aria-pressed=true]){
+  box-shadow:0 0 0 2px var(--tile-bg),0 0 0 4px var(--tile-ring)
+}
+.productTile:has(.tileStudio):is(:focus-within,:active){
+  box-shadow:inset 0 0 0 1px var(--tile-line),0 5px 12px #00354618,0 16px 30px -12px #0035464d
+}
+@media(hover:hover) and (pointer:fine){
+  .productTile:has(.tileStudio):hover{box-shadow:inset 0 0 0 1px var(--tile-line),0 5px 12px #00354618,0 16px 30px -12px #0035464d}
+}
+#results.denseGrid .productTile:has(.tileStudio){--tile-padding:clamp(10px,1vw,18px)}
+@media(min-width:1051px){
+  main .cfCatalog .cfLayout.cfSingle #results .grid>.productTile:has(.tileStudio):only-child{border:0}
+  .cfCatalog .cfSingle #results .productTile:has(.tileStudio):only-child :is(.qCalc,.tonePicker),.cfCatalog .cfSingle #results .productTile:has(.tileStudio):only-child>a{padding-inline:0}
+  .cfCatalog .cfSingle #results .productTile:only-child .viewer.tileStudio .frames{border-radius:12px}
+}
+.detail:has(.tileStudio){
+  padding:clamp(18px,2.4vw,40px);column-gap:clamp(22px,3vw,54px);row-gap:16px
+}
+.detail:has(.tileStudio)>*{min-width:0}
+.detail:has(.tileStudio) :is(.description,.productSpecs .row,.productSpecs b){color:var(--tile-ink)}
+.detail:has(.tileStudio) :is(.productSpecs summary,.primary:not(.basketAdd)){
+  background:var(--tile-control);color:var(--tile-ink);border:1px solid var(--tile-edge)
+}
+.detail:has(.tileStudio) :is(.productSpecs summary,.primary:not(.basketAdd)):hover{background:var(--tile-hover)}
+.detail:has(.tileStudio) .productSpecs .row{border-color:var(--tile-line)}
+.detail:has(.tileStudio) :is(.gtDocuments,.eyebrow) a,.detail:has(.tileStudio)>div:last-child>a{color:var(--tile-accent)}
+.detail:has(.tileStudio) .tileStudio.large>.selectors:not(.sceneTabs) button[aria-pressed=true]{border-color:var(--tile-ring);background:var(--tile-bg)}
+@media(max-width:700px){
+  .detail:has(.tileStudio){padding:14px;row-gap:8px}
+  .productTile:has(.tileStudio){--tile-padding:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  .productTile:has(.tileStudio){transition:none}
+}
+.detail:has(.tileStudio) .tileStudio.large>.selectors:not(.sceneTabs) button:not([aria-pressed=true]){
+  border-color:var(--tile-edge);background:var(--tile-control)
+}
+.detail:has(.tileStudio) .tileStudio.large>.selectors:not(.sceneTabs) button:hover{border-color:var(--tile-ring)}
+.detail:has(.tileStudio) .productSpecs{border-color:var(--tile-line)}
+.detail:has(.tileStudio) .tileStudio .sceneTabs{background:var(--tile-control)}
+.detail:has(.tileStudio) .tileStudio .sceneTabs button{color:var(--tile-ink)}
+.detail:has(.tileStudio) .tileStudio .sceneTabs button[aria-pressed=true]{
+  background:var(--tile-selected);color:var(--tile-selected-ink)
+}
+@supports(grid-template-rows:subgrid){
+  main .relatedMaterials>.grid:has(>.productTile .tileStudio),main>.wrap>.grid:has(>.productTile .tileStudio){row-gap:0}
+  .relatedMaterials .grid>.productTile>.tilePreview:has(.tileStudio){display:contents}
+  .relatedMaterials .productTile .viewer.tileStudio{grid-area:1/1;align-self:start;margin-bottom:15px}
+  .relatedMaterials .productTile .viewer.tileStudio .frames{aspect-ratio:1.48}
+  .relatedMaterials .productTile .viewer.tileStudio .frames>.frame{height:100%;aspect-ratio:auto}
+  .relatedMaterials .productTile .tilePreview:has(.tileStudio)>.tonePicker{grid-area:3/1;align-self:start;margin-top:8px;font-size:14px}
+  .relatedMaterials .productTile .tilePreview:has(.tileStudio) .toneRow{margin:5px 0;gap:10px;display:flex;flex-flow:row wrap}
+  .relatedMaterials .productTile .tilePreview:has(.tileStudio) .toneRow button{width:36px;height:36px;flex:0 0 36px}
+  .cfCatalog .cfLayout:not(.cfSingle) #results .productTile:has(.tileStudio)>a,
+  .relatedMaterials .productTile:has(.tileStudio)>a{
+    display:flex;flex-direction:column;align-self:stretch
+  }
+  .productTile:has(.tileStudio)>a .gtItemMeta{flex-grow:1}
+}
+.productTile:has(.tileStudio)>a :is(.gtItemMeta,b){text-wrap:balance}
+.productTile:has(.tileStudio) .viewer.tileStudio .frames .frame:focus-visible{outline-offset:-4px}
+
+@supports(grid-template-rows:subgrid){
+  .cfCatalog .cfTiles:not(.cfSingle) #results.denseGrid .grid>.productTile:has(.tileStudio){container-type:normal}
+  .cfCatalog .cfTiles:not(.cfSingle) #results.denseGrid .grid>.productTile:has(.tileStudio)>:is(a,.qMini){container-type:inline-size}
+}

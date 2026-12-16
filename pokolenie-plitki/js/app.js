@@ -26,8 +26,12 @@ const texture = (p) => p.supply&&!p.photos?.length ? '<span class="gtTypeCover">
 function whiteNotice(p){
  return p.brand==='MILQ'&&p.name==='Extra White'?'<p class="whiteNotice">Для потолков · Только ультрабелый</p>':''
 }
+function cardInfo(p) {
+  const info = esc(materialInfo(p));
+  return p.kind === "tile" || [0, 1, 2].includes(p.cat) ? info.replace(" · Арт. ", "<br>Арт.&nbsp;") : info;
+}
 const card = (p) =>
-  `<article class="card productTile">${previewFinish(p)}<a href="#product/${p.id}"><small>${esc([p.brand,p.country].filter(Boolean).join(" · "))}</small><b>${esc(materialTitle(p))}</b><small class="gtItemMeta">${esc(materialInfo(p))}</small>${money(p)}${stockLabel(p)}${tones(p).length ? '<span class="finishMore">Подробнее о материале</span>' : ""}</a>${
+  `<article class="card productTile">${previewFinish(p)}<a href="#product/${p.id}"><small>${esc([p.brand,p.country].filter(Boolean).join(" · "))}</small><b>${esc(materialTitle(p))}</b><small class="gtItemMeta">${cardInfo(p)}</small>${money(p)}${stockLabel(p)}${tones(p).length ? '<span class="finishMore">Подробнее о материале</span>' : ""}</a>${
     [4, 5].includes(p.cat)
       ? `<details class="materialSpecs"><summary>Характеристики</summary><dl>${Object.entries(
           p.attrs || {},
