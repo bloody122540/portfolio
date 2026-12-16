@@ -44,9 +44,9 @@ const reviews = [
     "Хозяин магазина-очень внимателен, все рассказал и показал. Весь товар пришел вовремя и целый по хорошей цене.",
   ],
 ];
-const questions=gt.faq;
+const questions=gt.faq.filter(([q,a])=>q?.trim()&&a?.trim());
 function specials() { if(!offers.length)return "";
-  return `<section class="offers" id="offers"><div class="wrap row heading"><h2>Акции</h2></div><div class="rail" role="group" tabindex="0" aria-label="Акции">${offers.map(([n, t, date, img], i) => `<button data-offer="${i}" class="offer"><img loading="lazy" decoding="async" draggable="false" alt="" src="/portfolio/pokolenie-plitki/assets/${img}.webp"><span><strong>−${n}%</strong><b>${t}</b>${date}</span></button>`).join("")}</div></section>`;
+  return `<section class="offers" id="offers"><div class="wrap row heading"><h2>Акции</h2></div><div class="rail" role="group" tabindex="0" aria-label="Акции">${offers.map(([n, t, date, img], i) => `<button data-offer="${i}" class="offer"><img loading="lazy" decoding="async" draggable="false" alt="" src="/portfolio/pokolenie-plitki/assets/${esc(img)}.webp"><span><strong>−${n}%</strong><b>${t}</b>${date}</span></button>`).join("")}</div></section>`;
 }
 function materials() {
   return `<section class="wrap" id="materials"><div class="row heading"><h2>Каталог материалов</h2><a class="underline" href="#catalog">Весь каталог</a></div><div class="panels">${[0, 4, 5, 3].map((c, i) => `<a href="#catalog/${c}"><img loading="lazy" decoding="async" src="/portfolio/pokolenie-plitki/assets/material${i}.webp" alt="">${c === 3 ? '<span class="floorTypes">Ламинат и кварцвинил</span>' : ""}<h3>${categories[c]}</h3></a>`).join("")}</div><div class="other">${[1, 2, 6, 7, 8, 9].map((i) => link("catalog/" + i, categories[i])).join("")}</div></section>`;

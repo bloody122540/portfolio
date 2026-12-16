@@ -123,10 +123,26 @@ function tokenScore(query, text) {
   }
   return total;
 }
-function productScore(p, q) {
+function sizeHints(value) {
+  const format=String(value||"").replaceAll(",",".");
+  const pair=format.match(/^(\d+(?:\.\d+)?)\s*[xх×*]\s*(\d+(?:\.\d+)?)\s*(см|мм)$/i);
+  if(!pair) return "";
+  const [,a,b,unit]=pair;
+  const scale=unit==="см"?10:1;
+  return [1,10].map(by=>Math.round(a*scale*100/by)/100+"x"+Math.round(b*scale*100/by)/100+" "+(by===1?"мм":"см")).join(" ");
+}
+function searchSku(v) {
+  return norm(v||"").replace(/[\s._‑–—-]+/g,"");
+}
+const catalogSearchText=new WeakMap();
+function productScore(p, q, strict=false) {
   if (!q.trim()) return 1;
-  if (norm(String(p.attrs.Артикул)) === norm(q.trim()) || norm(p.id) === norm(q.trim()))
-    return 100;
+  const sku=searchSku(p.attrs.Артикул), term=searchSku(q);
+  if(sku && term===sku) return 120;
+  if(norm(p.id)===norm(q.trim())) return 100;
+  if(term.length>=3 && /\d/.test(term) && sku.startsWith(term)) return 85;
+  let text=catalogSearchText.get(p);
+  if(!text) {
   const hints = [
     tones(p)
       .map((t) => t[0] + " " + t[2])
@@ -134,11 +150,10 @@ function productScore(p, q) {
     p.attrs.Рисунок === "Мрамор" ? "прожилки белый мрамор мраморная" : "",
     p.color === "Бежевый" ? "бежевая песочный светлый" : "",
     p.cat === 3 && p.id === "vinyl" ? "кварц винил пвх spc" : "",
-    p.attrs.Формат?.replaceAll(" ", ""),
+    String(p.attrs.Формат||"").replaceAll(" ", ""),
+    sizeHints(p.attrs.Формат),
   ];
-  return score(
-    q,
-    [
+  text=[
       p.id,
       p.name,
       p.brand,
@@ -150,13 +165,33 @@ function productScore(p, q) {
       p.description,
       ...Object.values(p.attrs),
       ...hints,
-    ].join(" "),
-  );
+    ].join(" ");
+    catalogSearchText.set(p,text);
+  }
+  if(!strict) return score(q,text);
+  const tokens=tokensOf(text), terms=tokensOf(q);
+  if(!terms.length) return 0;
+  let points=0;
+  for(const term of terms) {
+    if(tokens.includes(term)) points+=4;
+    else if(tokens.some(t=>t.startsWith(term))) points+=3;
+    else return 0;
+  }
+  return points;
 }
-function ranked(q) {
-  return products
-    .map((p) => ({ p, n: productScore(p, q) }))
-    .filter((x) => x.n)
+function ranked(q, source=products) {
+  if(!q.trim()) return source.slice();
+  const sku=searchSku(q);
+  if(sku && /\d/.test(sku)) {
+    const exact=source.filter(p=>searchSku(p.attrs.Артикул)===sku);
+    if(exact.length) return exact;
+  }
+  const key=norm(q.trim());
+  const exactField=source.filter(p=>[p.brand,p.country].some(v=>v && norm(v)===key));
+  if(exactField.length) return exactField;
+  const scan=strict=>source.map(p=>({p,n:productScore(p,q,strict)})).filter(x=>x.n);
+  const hits=scan(true);
+  return (hits.length ? hits : scan(false))
     .sort((a, b) => b.n - a.n)
     .map((x) => x.p);
 }
@@ -187,17 +222,17 @@ function suggest() {
     links = infoLinks(q);
   box.innerHTML =
     links +
-    found
+    groupedCatalog(found)
       .slice(0, 5)
       .map(
         (p) =>
-          `<a class="suggestion" href="#product/${p.id}">${texture(p)}<span>${p.brand} · ${p.name}<small>${p.attrs.Артикул || ""}　${p.attrs.Формат || ""}</small></span></a>`,
+          `<a class="suggestion" href="#product/${p.id}">${texture(p)}<span>${esc(p.brand)} · ${esc(p.name)}<small>${esc(p.attrs.Артикул || "")}　${esc(p.attrs.Формат || "")}</small></span></a>`,
       )
       .join("") +
     (found.length
       ? link(
           "catalog?" + new URLSearchParams({ q }),
-          "Все результаты (" + found.length + ")",
+          "Все результаты · " + catalogCount(groupedCatalog(found).length),
         )
       : links
         ? ""

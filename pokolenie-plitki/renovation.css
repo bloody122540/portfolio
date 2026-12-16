@@ -79,7 +79,7 @@ gt-room [data-consult]{font-weight:500}
 gt-room .rnDetails button svg{border-radius:50%}
 @media(min-width:761px) and (max-width:950px) and (min-height:800px){
 .rnLayout{display:block;height:auto}
-.rnScene{height:min(60vw,calc(100svh - 426px))}
+.rnScene{height:min(calc(60vw + var(--rail)),calc(100svh - 482px))}
 .rnDetails{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:12px 24px}
 .rnDetails ul{grid-area:1/2/3/3}
 .rnDetails [data-consult]{grid-column:1/3}

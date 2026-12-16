@@ -40,8 +40,12 @@ function groupedCatalog(list){
   return true
  })
 }
-function variantPicker(p){
- const siblings=compatibleTiles(p)
+function catalogVariants(p,detail) {
+  const all=compatibleTiles(p);
+  return detail || !activeCatalog?.allowed?.has(p.id) ? all : all.filter(v=>activeCatalog.allowed.has(v.id));
+}
+function variantPicker(p,detail){
+ const siblings=catalogVariants(p,detail)
  if(siblings.length<2)return ''
  if(['profile','moulding'].includes(p.kind))return decorPicker(p,siblings)
  const pack=p.supply&&p.kind!=='tile'
@@ -56,7 +60,7 @@ function variantPicker(p){
  return '<div class="tonePicker gtChoice"><div>'+title+'</div><div class="gtOptions" role="group" aria-label="'+title+'">'+items+'</div></div>'
 }
 function tileFinish(p, detail) {
-  const group = compatibleTiles(p),
+  const group = catalogVariants(p,detail),
     family = tileFamily(p),
     label = family === "I Classici" ? "Рисунок" : "Оттенок";
   const name = (v) => v.xrTone || v.name.slice(family.length + 1);

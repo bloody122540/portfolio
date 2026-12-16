@@ -42,7 +42,7 @@ function initializeMotion() {
     };
   });
   document
-    .querySelectorAll("nav a")
+    .querySelectorAll("nav a:not([data-dept])")
     .forEach((a) =>
       a.href===location.href ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"),
     );

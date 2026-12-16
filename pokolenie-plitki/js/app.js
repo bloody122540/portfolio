@@ -85,9 +85,9 @@ function roomAssets(){
   if(document.getElementById('gt-room-js'))return
   const css=document.createElement('link'),script=document.createElement('script')
   css.rel='stylesheet'
-  css.href=new URL('renovation.css?v=flowroom1',roomSource)
+  css.href=new URL('renovation.css?v=studio16b',roomSource)
   script.id='gt-room-js'
-  script.src=new URL('js/renovation.js?v=gt15m',roomSource)
+  script.src=new URL('js/renovation.js?v=studio16b',roomSource)
   if(location.hash==='#section-interiors'&&matchMedia('(prefers-reduced-motion: reduce)').matches){
     const ready=el=>new Promise(resolve=>el.addEventListener('load',resolve,{once:true}))
     Promise.all([ready(css),ready(script)]).then(()=>requestAnimationFrame(()=>{
@@ -156,7 +156,7 @@ function showSlide(delta = 0) {
   $("#pins").innerHTML = rooms[slide][2]
     .map(
       ([id, x, y], i) =>
-        `<button class="pin" data-pin="${id}" aria-haspopup="dialog" aria-label="${esc(item(id).name)}"><span>${item(id).name}</span>+</button>`,
+        `<button class="pin" data-pin="${esc(id)}" aria-haspopup="dialog" aria-label="${esc(item(id).name)}"><span>${esc(item(id).name)}</span>+</button>`,
     )
     .join("");
   positionPins();
@@ -204,6 +204,8 @@ function syncMenuSelection() {
   const target = "#catalog/" + category + (params.size ? "?" + params : "");
   const action = $("#applyCatalog");
   action.href = target;
+  const selection=products.filter(p=>inDepartment(p,category)&&(!country || p.country===country)&&(!menuBrand || p.brand===menuBrand));
+  action.textContent="Показать "+catalogCount(groupedCatalog(selection).length);
   action.classList.toggle("ready", Boolean(menuBrand));
   $("#menuSelection").textContent = [country, menuBrand]
     .filter(Boolean)
@@ -228,6 +230,14 @@ function toggleMenu(open) {
   mega.hidden = !open;
   $("#toggle").setAttribute("aria-expanded", open);
   if (open) {
+    const active = main.querySelector(".cfTabs [aria-current]")?.dataset.dept;
+    if(active) {
+      category=Number(active);
+      const picked = name=>[...main.querySelectorAll('#facets input:checked')].filter(el=>el.name===name);
+      country=picked("Страна").length===1?picked("Страна")[0].value:"";
+      menuBrand=picked("Производитель").length===1?picked("Производитель")[0].value:"";
+      letter="";
+    }
     drawMenu();
     mega.scrollTop = 0;
   }
@@ -244,7 +254,7 @@ function drawMenu() {
   if(!countries.includes(country))country="";
   const list=[...new Set(goods.filter(p=>!country||country===p.country).map(p=>p.brand).filter(Boolean))];
   if(!list.some(b=>b.startsWith(letter)))letter="";
-  mega.innerHTML = `<div class="list"><div class="mobile"><a href="#work">Интерьеры</a>${offers.length?'<a href="#sale">Акции</a>':''}<a href="#salon">Шоурум</a></div><h3>Материалы</h3>${menuRows.map(({name:c,id:i}) => `<button class="${category === i ? "active" : ""}" data-cat="${i}">${c}</button>`).join("")}${link("catalog", "Весь каталог")}</div><div id="choices"><h3>${categories[category]}</h3>${countries.length && !off.includes('Страна') ? '<div class="chips">' + ["", ...countries].map((c) => `<button class="${country === c ? "active" : ""}" data-country="${esc(c)}">${esc(c) || "Все страны"}</button>`).join("") + "</div>" : ""}${category === 7 ? "<h3>Затирки</h3>Полимерные · Эпоксидные<h3>Клей</h3>Для обоев, керамогранита, лепнины, универсальный" : ""}${off.includes("Производитель") ? "" : list.length ? "<b>По производителю</b>" + alphabet([...new Set(list)], makerChoice) : "<p>Список поставщиков уточняется</p>"}<div class="menuApply"><div class="menuSummary"><span id="menuSelection" aria-live="polite"></span><button id="clearMaker" aria-label="Снять выбор производителя" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><a id="applyCatalog" class="primary">Показать товары</a></div></div>`;
+  mega.innerHTML = `<div class="list"><div class="mobile"><a href="#work">Интерьеры</a>${offers.length?'<a href="#sale">Акции</a>':''}<a href="#salon">Шоурум</a></div><h3>Материалы</h3>${menuRows.map(({name:c,id:i}) => `<button class="${category === i ? "active" : ""}" data-cat="${i}" aria-pressed="${category===i}">${c}</button>`).join("")}${link("catalog", "Весь каталог")}</div><div id="choices"><h3>${categories[category]}</h3>${countries.length && !off.includes('Страна') ? '<div class="chips">' + ["", ...countries].map((c) => `<button class="${country === c ? "active" : ""}" data-country="${esc(c)}" aria-pressed="${country===c}">${esc(c) || "Все страны"}</button>`).join("") + "</div>" : ""}${off.includes("Производитель") ? "" : list.length ? "<b>По производителю</b>" + (list.length>6 ? alphabet(list,makerChoice) : '<div class="columns list">'+list.sort().map(makerChoice).join("")+"</div>") : "<p>Список поставщиков уточняется</p>"}<div class="menuApply"><div class="menuSummary"><span id="menuSelection" aria-live="polite"></span><button id="clearMaker" aria-label="Снять выбор производителя" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><a id="applyCatalog" class="primary">Показать товары</a></div></div>`;
   if (!list.includes(menuBrand)) menuBrand = "";
   dressMenu();
   syncMenuSelection();
@@ -292,229 +302,6 @@ function syncCatalogDensity(toggle = false) {
   icon.innerHTML = "<i></i>".repeat(target * (target > 2 ? 3 : 2));
 }
 for (const mq of catalogWidths) mq.addEventListener("change",()=>syncCatalogDensity());
-function catalog(cat, params) {
-  const key = location.hash || document.body.dataset.route,
-    special = ["3", "4", "5"].includes(cat);
-  filterOpen = special && !matchMedia('(max-width: 700px)').matches;
-  const q = params.get("q") || "",
-    place = params.get("country"),
-    brand = params.get("brand");
-  const pool = ranked(q).filter(
-    (p) =>
-      (cat === "" || inDepartment(p,+cat)) &&
-      (!place || p.country === place) &&
-      (!brand || norm(p.brand) === norm(brand)),
-  );
-  const off=disabledFilters(cat);
-  const keys = [...new Set(pool.flatMap((p) => Object.keys(fields(p))))].filter(
-    (k) => !off.includes(k) && k !== "Артикул" && (cat === "" || k !== "Категория"),
-  );
-  const preferred=cat==='9'?['Материал','Тип','Формат','Цвет']:cat==='8'?['Тип','Формат','Материал']:['Производитель','Формат','Поверхность','Эффект','Материал','Тип']
-  const orderOf=k=>preferred.includes(k)?preferred.indexOf(k):100
-  keys.sort((a,b)=>orderOf(a)-orderOf(b))
-  main.innerHTML = page(
-    cat === "" ? "Каталог материалов" : categories[cat],
-    `<div class="infoHits">${infoLinks(q)}</div><p>${esc([q, place, brand].filter(Boolean).join(" · "))}</p><small>Уточняйте цены и наличие при заказе</small><div class="chips categoryChoices">${categories.map((c, i) => !products.some(p=>inDepartment(p,i))?'':'<a href="#catalog/' + i + '" ' + (String(i) === cat ? 'aria-current="page"' : "") + ">" + c + "</a>").join("")}</div><div class="layout ${special ? "finishLayout" : ""}">${filterMarkup(keys, pool, special)}<div><div class="row"><b id="count"></b><button type="button" data-view aria-label="Изменить число карточек в ряду" aria-controls="results"><span aria-hidden="true"></span></button><select aria-label="Сортировка"><option value="">По умолчанию</option><option value="1">Сначала дешевле</option><option value="-1">Сначала дороже</option><option value="name">По названию</option><option value="purpose">По назначению</option><option value="stock">Сначала в наличии</option></select></div><div class="quickTools"><input id="within" type="search" placeholder="Поиск в категории по названию или артикулу" aria-label="Поиск в категории"><button data-fast="Наличие">В наличии</button><button data-fast="Образец">Есть образец</button></div><div id="applied"></div><div id="results"></div></div></div>`,
-  );
-  syncCatalogDensity();
-  if(off.includes("Цена")) document.querySelector("#min").closest("details").hidden=true;
-  main.querySelectorAll("[data-fast]").forEach(b=>b.hidden=off.includes(b.dataset.fast));
-  if(!document.querySelector("#facets details:not([hidden])")) document.querySelector(".filterColumn").classList.add("emptyFilters");
-  function refresh() {
-    const selected = {};
-    document
-      .querySelectorAll("aside input:checked")
-      .forEach((el) => (selected[el.name] ??= []).push(el.value));
-    const candidates = pool.filter(
-      (p) =>
-        (!$("#within").value ||
-          matches(p, $("#within").value) ||
-          norm(p.id).includes(norm($("#within").value))) &&
-        (p.price != null || (!$("#min").value && !$("#max").value)) && p.price >= Number($("#min").value) &&
-        p.price <= Number($("#max").value || Infinity),
-    );
-    const entries = Object.entries(selected);
-    const fits = (p, skip) =>
-      entries.every(
-        ([k, v]) =>
-          k === skip || filterValues(p, k).some((x) => v.includes(String(x))),
-      );
-    const result = candidates.filter((p) => fits(p));
-    for (const group of document.querySelectorAll("#facets details")) {
-      const inputs = group.querySelectorAll("input[type=checkbox]");
-      if (!inputs.length) continue;
-      const key = inputs[0].name,
-        counts = new Map();
-      for (const p of candidates)
-        if (fits(p, key))
-          for (const value of filterValues(p, key)) {
-            const k = String(value);
-            counts.set(k, (counts.get(k) || 0) + 1);
-          }
-      for (const input of inputs) {
-        let badge = input.parentElement.querySelector(".facetTotal");
-        if (!badge) {
-          badge = document.createElement("span");
-          badge.className = "facetTotal";
-          input.parentElement.append(badge);
-        }
-        badge.textContent = counts.get(input.value) || 0;
-        input.disabled=!input.checked&&!counts.has(input.value);
-      }
-    }
-    for (const p of result) {
-      const matchesColor = (t) => selected.Цвет?.includes(t[2]);
-      if (tones(p).length && selected.Цвет && !matchesColor(currentTone(p)))
-        rememberTone(p, tones(p).findIndex(matchesColor));
-    }
-    document.querySelectorAll("#facets details").forEach((group) => {
-      const n = group.querySelectorAll("input:checked").length;
-      const badge = group.querySelector("summary small");
-      if (badge) badge.textContent = n || "";
-    });
-    $("[data-show-results]").textContent = "К товарам (" + result.length + ")";
-    const order = $("select").value;
-    const chips = $("#applied");
-    chips.replaceChildren();
-    for (const n of document.querySelectorAll(
-      "aside input:checked,#min,#max",
-    )) {
-      if (!n.value) continue;
-      const button = document.createElement("button");
-      button.textContent =
-        (n.id === "min" ? "От " : n.id === "max" ? "До " : n.name + " · ") +
-        n.value +
-        " ×";
-      button.onclick = () => {
-        if (n.type === "checkbox") n.checked = false;
-        else n.value = "";
-        refresh();
-      };
-      chips.append(button);
-    }
-    for (const b of document.querySelectorAll("[data-fast]")) {
-      const n = [...document.querySelectorAll("aside input")].find(
-        (n) =>
-          n.name === b.dataset.fast &&
-          n.value === (b.dataset.fast === "Наличие" ? "В наличии" : "В салоне"),
-      );
-      b.disabled = !n||n.disabled;
-      b.title =
-        !n && b.dataset.fast === "Наличие"
-          ? "В этой категории пока нет подтверждённых остатков"
-          : "";
-      b.setAttribute("aria-pressed", !!n?.checked);
-      b.onclick = () => {
-        n.checked = !n.checked;
-        refresh();
-      };
-    }
-    if ($("#sortText"))
-      $("#sortText").textContent = $("select").selectedOptions[0].textContent;
-    document
-      .querySelectorAll(".sortBox button")
-      .forEach((b, i) =>
-        b.setAttribute("aria-pressed", $("select").selectedIndex === i),
-      );
-    savedCatalogs.set(key, {
-      within: $("#within").value,
-      selected,
-      order,
-      min: $("#min").value,
-      max: $("#max").value,
-    });
-    if (order)
-      result.sort((a, b) =>
-        order === "stock"
-          ? Number(b.stock > 0) - Number(a.stock > 0)
-          : order === "purpose"
-            ? (a.attrs.Назначение || a.attrs.Тип || "я").localeCompare(
-                b.attrs.Назначение || b.attrs.Тип || "я",
-                "ru",
-              )
-            : order === "name"
-              ? a.name.localeCompare(b.name)
-              : a.price == null ? (b.price == null ? 0 : 1) : b.price == null ? -1 : (a.price - b.price) * Number(order),
-      );
-    if(!order&&!q&&+cat===5)result.sort((a,b)=>Number(!!b.supply)-Number(!!a.supply))
-    const models=groupedCatalog(result)
-    $("#count").textContent = models.length===result.length?"Найдено позиций: "+result.length:"Моделей: "+models.length+" · Артикулов: "+result.length;
-    $("#results").innerHTML = result.length
-      ? cards(models)
-      : "<p>В этой подборке пока нет товаров. Измените фильтры или запросите подбор у менеджера.</p>" +
-        formButton();
-    watchProducts();
-  }
-  const saved = savedCatalogs.get(key);
-  if (saved) {
-    $("#within").value = saved.within || "";
-    $("#min").value = saved.min;
-    $("#max").value = saved.max;
-    $("select").value = saved.order;
-    document
-      .querySelectorAll("aside input[type=checkbox]")
-      .forEach(
-        (el) =>
-          (el.checked = saved.selected[el.name]?.includes(el.value) || false),
-      );
-  }
-  const withinField=$("#within")
-  let pending
-  withinField.oninput = ()=>{
-    clearTimeout(pending)
-    pending=setTimeout(()=>{if(withinField.isConnected)refresh()},120)
-  }
-  for (const group of document.querySelectorAll("#facets details")) {
-    const labels = [...group.querySelectorAll("label")];
-    if (labels.length < 7) continue;
-    const input = document.createElement("input");
-    input.type = "search";
-    input.placeholder = "Найти в списке";
-    input.className = "facetSearch";
-    input.setAttribute(
-      "aria-label",
-      "Поиск · " + group.querySelector("summary").textContent,
-    );
-    group.querySelector("summary").after(input);
-    input.oninput = (e) => {
-      e.stopPropagation();
-      labels.forEach(
-        (l) =>
-          (l.style.display = norm(l.querySelector("input").value).includes(norm(input.value))
-            ? ""
-            : "none"),
-      );
-    };
-  }
-  if (!CSS.supports("appearance","base-select")) setupSort($("select"));
-  $("aside").oninput = refresh;
-  $("select").onchange = refresh;
-  $("[data-reset]").onclick = () => {
-    $("#within").value = "";
-    document.querySelectorAll(".facetSearch").forEach((n) => {
-      n.value = "";
-      n.oninput({ stopPropagation() {} });
-    });
-    if (place || brand) {
-      menuBrand = country = letter = "";
-      savedCatalogs.delete(key);
-      const next =
-        "#catalog" +
-        (cat ? "/" + cat : "") +
-        (q ? "?" + new URLSearchParams({ q }) : "");
-      savedCatalogs.delete(next);
-      location.hash = next;
-      return;
-    }
-    document.querySelectorAll("aside input").forEach((el) => {
-      if (el.type === "checkbox") el.checked = false;
-      else el.value = "";
-    });
-    refresh();
-  };
-  refresh();
-}
-
 let menuDelay;
 mega.addEventListener("pointerover", (e) => {
   const tab = e.target.closest("[data-cat]");

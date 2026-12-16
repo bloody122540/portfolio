@@ -11,6 +11,7 @@ function gtPage(path,query){
  document.querySelector('meta[name=description]').content=current.desc
  const h=main.querySelector('h1')
  if(h&&current.heading)h.innerHTML=current.heading
+ else if(h&&(path==='questions'||path==='sale')&&current.title)h.textContent=current.title
  if(h&&current.productHeading&&!current.heading)h.textContent=current.productHeading
  if(current.text){
  const copy=main.querySelector('.copy')
@@ -48,12 +49,12 @@ function projectCredit(i){
 }
 function gtRoom(i){
  const room=rooms[i]
- return `<div class="gtScene">${roomImage(i)}${room[2].map(([key,x,y])=>`<button type="button" class="gtPin" data-pin="${key}" style="left:${x}%;top:${y}%" aria-label="Открыть ${esc(item(key).name)}">+</button>`).join('')}</div>`
+ return `<div class="gtScene">${roomImage(i)}${room[2].map(([key,x,y])=>`<button type="button" class="gtPin" data-pin="${esc(key)}" style="left:${x}%;top:${y}%" aria-label="Открыть ${esc(item(key).name)}">+</button>`).join('')}</div>`
 }
 function saleOpen(i){
  const [n,title,date,img,cat]=offers[i],extra=gt.promo[i]
  const list=extra.ids.length?extra.ids.map(item).filter(Boolean):products.filter(p=>p.cat===cat)
- modal(`<h2>${title}</h2><p class="gtDiscount">Скидка ${n}% ${date}</p><p>${extra.terms||'Точный перечень акционных позиций и цену подтвердит менеджер.'}</p>${extra.ids.length?list.map(p=>`<a class="gtOfferItem" href="${p.url}">${esc(productName(p))} ${p.price!=null?basketMoney(p.price*(1-n/100)):''}</a>`).join(''):`<a class="gtOfferItem" href="#catalog/${cat}">Открыть раздел · ${list.length} поз.</a>`}<button class="primary" data-form="">Уточнить условия</button>`)
+ modal(`<h2>${title}</h2><p class="gtDiscount">Скидка ${n}% ${date}</p><p>${extra.terms||'Точный перечень акционных позиций и цену подтвердит менеджер.'}</p>${extra.ids.length?list.map(p=>`<a class="gtOfferItem" href="${esc(p.url)}">${esc(productName(p))} ${p.price!=null?basketMoney(p.price*(1-n/100)):''}</a>`).join(''):`<a class="gtOfferItem" href="#catalog/${cat}">Открыть раздел · ${list.length} поз.</a>`}<button class="primary" data-form="">Уточнить условия</button>`)
 }
 function updateBasketRows(rows){
  for(const row of rows){

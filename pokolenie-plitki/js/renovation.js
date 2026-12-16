@@ -1,6 +1,6 @@
 (()=>{
   const base=new URL('../assets/renovation/',document.currentScript.src)
-  const moduleUrl=new URL('room-view.js?v=flowroom1',document.currentScript.src)
+  const moduleUrl=new URL('room-view.js?v=studio16b',document.currentScript.src)
   const finishes=[['Краска','Обои'],['Керамогранит','Ламинат']]
   const plan=(paper,oak)=>{
     const ground=[['Грунтовка'],['Штукатурка'],['Наливной пол']]
@@ -64,7 +64,9 @@
       const motion=matchMedia('(prefers-reduced-motion: reduce)')
       const pics={}
       let oak=0,paper=0,night=0,steps=plan(0,0),phase=-1,active=false,frame=0,top=0,draw,started=false
-      let manual=0,current=null,time=0,checked=-1,slow=0
+      let manual=0,current=null,time=0,checked=-1,slow=0,starting=false
+      const reduced=()=>motion.matches||!!navigator.connection?.saveData
+      const moving=()=>!reduced()&&!!(draw||starting)
       const thresholds=[[0,0,0],[.075,.23,.62],[.075,.15,.23],[.075,.22,.89],[.17,.43,.94]]
       const tag=one('.rnTag'),label=one('.rnTag span'),count=one('.rnOrderTitle span')
       const masks={}
@@ -86,7 +88,11 @@
         }
       }
       keepSelection()
-      signal.addEventListener('abort',()=>clearTimeout(playTimer),{once:true})
+      signal.addEventListener('abort',()=>{
+        cancelAnimationFrame(frame)
+        clearTimeout(playTimer)
+        one('.rnOld')?.remove()
+      },{once:true})
       const chapters=[...all('[data-phase]')]
       const play=one('.rnPlay'),playText=one('.rnPlayText')
       let travel=null,playing=false,lastTick=0,dwell=0,position=0,parked=null,playTimer=0
@@ -134,14 +140,14 @@
         update()
       }
       function advance(now,rect){
-        const dt=lastTick?Math.min(100,now-lastTick):0
-        lastTick=now
         const next=Math.min(4,Math.floor(position)+1)
-        const still=motion.matches||!draw
-        const ready=picture(next)&&!(next===4&&!still&&masks[combination()]?.length===0)
+        const still=!moving()
+        const ready=prepare(position,next)&&(!starting||still)
+        const dt=lastTick?Math.min(dwell>0?120:64,now-lastTick):0
+        lastTick=ready||dwell>0?now:0
         if(dwell>0)dwell-=dt
-        else if(ready||resource(next).failed){
-          position=still?next:Math.min(next,position+dt/[0,2650,3430,4120,4380][next])
+        else if(ready){
+          position=still?next:Math.min(next,position+dt/[0,2650,3430,4120,6200][next])
           if(position===next)dwell=still?2400:420
         }
         syncPosition(position,rect)
@@ -149,7 +155,7 @@
         else if(dwell>0){
           clearTimeout(playTimer)
           playTimer=setTimeout(update,Math.min(100,dwell))
-        }else if(ready||resource(next).failed)update()
+        }else if(ready)update()
         return position
       }
       for(const event of ['touchstart','pointerdown']){
@@ -161,7 +167,24 @@
         if(!e.composedPath().includes(play)||!['Enter',' '].includes(e.key))pause()
       },{signal})
       window.addEventListener('blur',pause,{signal})
-      document.addEventListener('visibilitychange',pause,{signal})
+      window.addEventListener('click',e=>{
+        if(e.target.closest?.('a[data-section]'))pause()
+      },{signal,capture:true})
+      window.addEventListener('popstate',()=>{
+        pause()
+        parked=null
+        if(comparing)comparison(false)
+        update()
+      },{signal})
+      document.addEventListener('visibilitychange',()=>{
+        time=0
+        if(document.hidden){
+          pause()
+          cancelAnimationFrame(frame)
+          frame=0
+          if(lighting)lighting.tick=0
+        }else update()
+      },{signal})
       const stops=[0,.82,1.78,2.89,4]
       const shape=u=>u-.036*Math.sin(2*Math.PI*u)-.024*Math.sin(4*Math.PI*u)
       function frameAt(offset){
@@ -184,25 +207,30 @@
       let velocity=0
       function syncPosition(value,rect){
         velocity=0
-        manual=current=value
+        manual=value
         if(innerHeight<=520)return
         const dest=scrollY+rect.top-top+(rect.height-pin.offsetHeight)*(offsetAt(value)+.15)/4.5
         if(Math.abs(dest-scrollY)>.5)scrollTo({top:dest,behavior:'instant'})
       }
       function follow(now,rect){
         const {from,to,duration}=travel
-        const index=Math.max(0,Math.min(3,Math.floor((from+to)/2)))
-        if(!motion.matches&&draw){
-          for(const j of [index,index+1]){
-            if(!picture(j)&&!resource(j).failed)return from
-          }
-          if(index===3&&masks[combination()]?.length===0)return from
+        if(!travel.requested&&moving()){
+          prepare(from,to)
+          travel.requested=true
         }
-        travel.start??=now
-        const t=motion.matches||!draw?1:Math.min(1,(now-travel.start)/duration)
-        const value=from+(to-from)*t*t*(3-2*t)
+        const elapsed=travel.elapsed+(travel.tick?Math.min(48,now-travel.tick):0)
+        const t=moving()?Math.min(1,elapsed/duration):1
+        const ease=t*t*(3-2*t)
+        const value=t===1?to:from+(to-from)*ease
+        if(moving()&&(starting||!prepare(travel.value,value))){
+          travel.tick=0
+          return travel.value
+        }
+        travel.tick=now
+        travel.elapsed=elapsed
+        travel.value=value
         syncPosition(value,rect)
-        if(t===1)travel=null
+        if(t===1){parked=to;travel=null}
         else update()
         return value
       }
@@ -210,12 +238,12 @@
         pause()
         if(comparing)comparison(false)
         parked=null
-        const distance=Math.abs((current??position)-v)
-        const animate=!instant&&draw&&!motion.matches&&distance>.03
-        if(animate&&distance<=1.01){
-          travel={from:current??position,to:v,duration:Math.max(450,distance*(v>=3?1430:1100))}
+        const from=current??position,distance=Math.abs(from-v)
+        if(!instant&&moving()&&distance>.03){
+          const duration=distance>1.01?Math.min(1900,1250+(distance-1)*300):Math.max(380,distance*(v===4?2000:1250))
+          travel={from,to:v,value:from,duration,tick:0,elapsed:0}
         }else{
-          if(animate)fade=true
+          parked=v
           syncPosition(v,pin.parentElement.getBoundingClientRect())
         }
         update()
@@ -260,7 +288,7 @@
         const moved=drag.moving
         drag=null
         scene.classList.remove('rnDragging')
-        if(moved&&current!==null&&Math.abs(current-Math.round(current))<.075)seek(Math.round(current))
+        if(moved&&Math.abs(manual-Math.round(manual))<.075)seek(Math.round(manual),true)
       },{signal})
       function split(){
         curtain.style.setProperty('--split',slider.value+'%')
@@ -294,8 +322,11 @@
       },{signal})
       function showSplit(){
         const before=picture(0),after=picture(4,night)
-        if(!before||!after)return
-        if(phase!==4)describe(4)
+        if(!before||!after){
+          if(resource(0).failed||resource(4,night).failed)comparison(false)
+          return
+        }
+        present(4)
         check(4)
         canvas.hidden=true
         display(after)
@@ -394,7 +425,7 @@
           }
         }
         if(phase===4&&value<3.96){
-          const action=local<.15?'Свет и декор':local<.31?'Ковёр':local<.56?'Диван':local<.72?'Журнальный столик':local<.92?'Пуф':'Готовая гостиная'
+          const action=local<.135?'Свет и декор':local<.30?'Ковёр':local<.55?'Диван':local<.70?'Журнальный столик':local<.81?'Пуф':local<.95?'Детали интерьера':'Готовая гостиная'
           if(label.textContent!==action)label.textContent=action
         }
         if(label.textContent!==lastCaption){
@@ -420,15 +451,29 @@
         else if(!offer)tag.hidden=false
       }
       let x=0,y=0,tx=0,ty=0
-      const update=()=>{if(active&&!frame&&!signal.aborted)frame=requestAnimationFrame(render)}
+      const update=()=>{if(active&&!frame&&!signal.aborted&&!document.hidden)frame=requestAnimationFrame(render)}
       const layer=(file,wall,wood)=>{
         const id=(file.endsWith('.png')?(wall?'oak':'stone'):modes[wall*2+wood])+file
         if(pics[id])return pics[id]
         const pic=new Image()
         pic.decoding='async'
-        pic.src=new URL(id+'?v=atelier1',base)
-        const entry=pics[id]=pic.decode().then(()=>{entry.image=pic;update();return pic})
-        entry.catch(()=>{entry.failed=true;update()})
+        const abort=()=>pic.removeAttribute('src')
+        signal.addEventListener('abort',abort,{once:true})
+        const decode=async url=>{
+          pic.src=new URL(url,base)
+          const timeout=setTimeout(abort,10000)
+          try{await pic.decode()}finally{clearTimeout(timeout)}
+          return pic
+        }
+        const entry=pics[id]=decode(id+'?v=atelier1').catch(error=>{
+          if(signal.aborted||!/^(?:[0-3]|4-4|Night)\.webp$/.test(file))throw error
+          return decode('frames/'+id+'?v=1')
+        })
+        const finish=()=>{
+          signal.removeEventListener('abort',abort)
+          if(pics[id]===entry)update()
+        }
+        entry.then(image=>{entry.image=image;finish()},()=>{entry.failed=true;finish()})
         return entry
       }
       const resource=(i,evening=0)=>layer(i===4?(evening?'Night.webp':'4-4.webp'):i+'.webp',i>1?paper:0,i>1?oak:0)
@@ -440,12 +485,55 @@
         }
         return item.image
       }
+      function furniture(){
+        const variant=combination()
+        if(!(variant in masks)){
+          const pending=masks[variant]=[]
+          const finish=parts=>{
+            if(signal.aborted||masks[variant]!==pending)return
+            masks[variant]=parts
+            update()
+          }
+          Promise.all(['-cut4.png','4-set.webp','4-2.webp','-cut2.png'].map(file=>layer(file,paper,oak))).then(finish,()=>finish(false))
+        }
+        return masks[variant]
+      }
+      function prepare(from,to){
+        const low=Math.min(from,to),high=Math.max(from,to)
+        const animated=moving()
+        let ready=true
+        const need=(i,evening=0)=>{
+          const entry=resource(i,evening)
+          if(!entry.image&&!entry.failed)ready=false
+        }
+        if(animated){
+          for(let i=Math.floor(low);i<=Math.ceil(high);i++)need(i)
+          if(low<2.36&&high>=2)need(1)
+          if(high>3&&low<4&&furniture()?.length===0)ready=false
+        }else need(Math.round(to),night&&Math.round(to)===4)
+        if(animated&&(night&&high>=3.96||lighting&&low>=3.96)){
+          need(4,1)
+          if(resource(4,1).failed){lighting=null;setLight(0)}
+        }
+        return ready
+      }
+      function warm(value){
+        if(!moving())return
+        if(value<1)picture(1)
+        if(value>.48&&value<2)picture(2)
+        if(value>1.45&&value<3)picture(3)
+        if(value>2.32){
+          picture(4)
+          if(value<4)furniture()
+          if(night)picture(4,1)
+        }
+      }
       let lighting=null
       function setLight(value){
         if(night===value)return
         const from=lighting?.level??night
-        const animate=draw&&!motion.matches&&!comparing&&current>=3.96&&!resource(4,value).failed
-        lighting=animate?{from,level:from,start:null}:null
+        const animate=draw&&!reduced()&&!comparing&&current>=3.96&&!resource(4,value).failed&&!resource(4,1).failed
+        lighting=animate?{from,level:from,tick:0,elapsed:0}:null
         if(animate&&current<4)seek(4,true)
         night=value
         thumbnails()
@@ -454,18 +542,19 @@
         update()
       }
       function illuminate(now,progress){
-        if(!draw||motion.matches||comparing||progress<3.96){
+        if(!draw||reduced()||comparing||progress<3.96){
           lighting=null
           return false
         }
         if(!lighting&&(!night||progress===4))return false
         const day=picture(4),dusk=picture(4,1)
-        if(!day||!dusk)return false
+        if(!day||!dusk){lighting=null;return false}
         let amount=(progress-3.96)*25
         if(lighting){
-          lighting.start??=now
+          if(lighting.tick)lighting.elapsed+=Math.min(64,now-lighting.tick)
+          lighting.tick=now
           const duration=Math.max(260,1320*Math.abs(night-lighting.from))
-          const t=Math.min(1,(now-lighting.start)/duration)
+          const t=Math.min(1,lighting.elapsed/duration)
           if(t===1){lighting=null;return false}
           lighting.level=lighting.from+(night-lighting.from)*t
           amount=lighting.level
@@ -477,19 +566,48 @@
       }
       let fade=false
       function display(pic){
-        if(!pic||pic.src===img.src)return
-        const animate=fade&&img.src&&!motion.matches
+        if(!pic)return
+        if(pic.src===img.src){fade=false;return}
+        const animate=fade&&img.src&&!reduced()
         fade=false
         if(animate){
-          one('.rnOld')?.remove()
           const prior=img.cloneNode(false)
-          prior.className='rnOld'
           prior.alt=''
-          img.after(prior)
-          const effect=prior.animate([{opacity:1},{opacity:0}],{duration:380,easing:'ease-in-out'})
-          effect.onfinish=effect.oncancel=()=>prior.remove()
+          dissolve(prior)
         }
         img.src=pic.src
+      }
+      function dissolve(prior){
+        one('.rnOld')?.remove()
+        prior.className='rnOld'
+        prior.setAttribute('aria-hidden','true')
+        prior.style.pointerEvents='none'
+        canvas.after(prior)
+        const effect=prior.animate([{opacity:1},{opacity:0}],{duration:320,easing:'ease-in-out'})
+        effect.onfinish=effect.oncancel=()=>prior.remove()
+      }
+      function changeFinish(){
+        if(!fade||!lastDraw||canvas.hidden||travel||drag||reduced())return
+        const [wall,wood,v,px,py,width,a,b,under,parts]=lastDraw
+        if(wall===paper&&wood===oak||width!==canvas.width)return
+        const prior=document.createElement('canvas')
+        prior.width=width
+        prior.height=canvas.height
+        const ctx=prior.getContext('2d',{alpha:false})
+        if(!ctx||!draw(a,b,v,px,py,wood,parts,under,wall))return
+        ctx.drawImage(canvas,0,0)
+        dissolve(prior)
+      }
+      let shown=combination()
+      function present(i){
+        if(phase===i&&shown===combination())return
+        if(shown!==combination()){
+          shown=combination()
+          steps=plan(paper,oak)
+          lastCaption=''
+          lastPhase=-1
+        }
+        describe(i)
       }
       function describe(i){
         const enter=phase!==i&&phase>=0&&active&&!motion.matches&&!comparing
@@ -525,29 +643,21 @@
         this.toggleAttribute('data-pinned',rect.top<=Math.max(top,60)+12 && rect.bottom>top+80)
         if(rect.top>innerHeight||rect.bottom<0){
           pause()
-          picture(rect.top>0?0:4)
+          const cover=picture(rect.top>0?0:4,rect.top<0&&night)
+          if(cover&&!img.src)display(cover)
           current=null
+          velocity=time=0
           return
         }
         const autoplay=playing||!!travel
         const rawTarget=travel?follow(now,rect):playing?advance(now,rect):innerHeight<=520?manual:frameAt((top-rect.top)/Math.max(1,rect.height-pin.offsetHeight)*4.5-.15)
         if(parked!==null&&Math.abs(rawTarget-parked)>.0015)parked=null
         const target=parked??(Math.abs(rawTarget-Math.round(rawTarget))<.002?Math.round(rawTarget):rawTarget)
-        if(draw&&current!==null&&(autoplay||Math.abs(target-current)>.01)&&canvas.width>800){
-          const elapsed=now-time
-          slow=elapsed>34&&elapsed<160?slow+1:Math.max(0,slow-1)
-          if(slow>=6){
-            canvas.width=Math.max(800,Math.round(canvas.width*.76))
-            canvas.height=Math.round(canvas.width*2/3)
-            slow=0
-          }
-        }
-        const dt=now-time>160?16:Math.min(64,now-time)
-        time=now
-        if(autoplay||current===null||motion.matches||!draw||drag?.moving){
-          current=target
-          velocity=0
-        }else{
+        const dt=!time||now-time>160?16:Math.min(64,now-time)
+        const animated=moving()
+        let value=target
+        if(autoplay||current===null||!animated||drag?.moving||parked!==null)velocity=0
+        else{
           const distance=target-current
           if(velocity*distance<0)velocity=0
           const rate=.018+Math.min(.014,Math.abs(distance)*.016)
@@ -556,55 +666,55 @@
           const rest=(distance-slope*dt)*decay
           velocity=(velocity-rate*slope*dt)*decay
           if(rest*distance<=0||Math.abs(rest)<.0015){
-            current=target
             velocity=0
-          }else{
-            current=target-rest
-            update()
-          }
+          }else value=target-rest
         }
-        const value=current
-        const i=motion.matches||!draw?Math.round(value):Math.max(0,Math.ceil(value-.07))
-        checkImages(value)
-        function checkImages(v){
-          const variant=combination()
-          if(((v<2.33||v===4)&&!(travel&&Math.max(travel.from,travel.to)>3))||!draw||motion.matches||variant in masks)return
-          masks[variant]=[]
-          Promise.all(['-cut4.png','4-set.webp','4-2.webp','-cut2.png'].map(file=>layer(file,paper,oak))).then(parts=>{
-            if(signal.aborted||!recent.has(variant))return
-            masks[variant]=parts
-            update()
-          }).catch(()=>{masks[variant]=false;update()})
-        }
-        if(night&&value>3.52&&value<3.96)picture(4,1)
-        if(phase!==i)describe(i)
-        check(motion.matches||!draw?i:value)
-        const evening=night&&(value>=3.96||((motion.matches||!draw)&&i===4))
-        if(illuminate(now,value))return
-        const pic=picture(Math.round(value),evening)
-        if(canvas.hidden||value===4||value===0||motion.matches||!draw||evening||fade)display(pic)
-        else if(pic&&img.src!==pic.src)img.src=pic.src
-        
-        if(pic&&!navigator.connection?.saveData&&value<3.5&&value>0)picture(Math.round(value)+1)
-        if(motion.matches||!draw||value===0||value===4||evening){
-          lastDraw=null
-          if(pic)canvas.hidden=true
+        const ready=prepare(value,value)
+        warm(target)
+        if(!ready||starting&&animated&&value>0&&value<4){
+          velocity=time=0
+          if(!img.src&&canvas.hidden)display(picture(0))
           return
         }
-        const under=value>=2&&value<2.36?picture(1):null
-        const a=picture(Math.floor(value)),b=picture(Math.min(4,Math.floor(value)+1))
-        x+=(tx-x)*.22
-        y+=(ty-y)*.22
+        if(value!==target)update()
+        if(draw&&current!==null&&value!==current&&canvas.width>800){
+          const elapsed=now-time
+          slow=elapsed>34&&elapsed<160?slow+1:Math.max(0,slow-1)
+          if(slow>=6&&value>0&&value<3.96){
+            canvas.width=Math.max(800,Math.round(canvas.width*.76))
+            canvas.height=Math.round(canvas.width*2/3)
+            slow=0
+          }
+        }
+        current=value
+        time=now
+        const i=animated?Math.max(0,Math.ceil(value-.07)):Math.round(value)
+        present(i)
+        check(animated?value:i)
+        const evening=night&&(value>=3.96||(!animated&&i===4))
+        if(illuminate(now,value))return
+        const nearest=Math.round(value)
+        const pic=picture(nearest,evening)
+        const parts=value>3&&value<4?masks[combination()]:null
+        const under=animated&&value>=2&&value<2.36?picture(1):null
+        const a=animated?picture(Math.floor(value)):null,b=animated?picture(Math.ceil(value)):null
+        if(!animated||value===0||value===4||evening||!a||!b||parts===false){
+          lastDraw=null
+          const still=pic||a||b||picture(nearest>0?nearest-1:1)
+          if(still){display(still);canvas.hidden=true}
+          return
+        }
+        const followPointer=1-Math.exp(-dt/72)
+        x+=(tx-x)*followPointer
+        y+=(ty-y)*followPointer
         if(Math.abs(x-tx)+Math.abs(y-ty)<.008){x=tx;y=ty}
-        const parts=masks[combination()]
         const signature=[paper,oak,value,x,y,canvas.width,a,b,under,parts]
         if(lastDraw&&signature.every((v,k)=>lastDraw[k]===v))return
+        changeFinish()
+        fade=false
         lastDraw=signature
-        if(a&&b)canvas.hidden=!draw(a,b,value,x,y,oak,parts?.length?parts:null,under,paper)
-        else{
-          if(canvas.hidden&&!img.src&&(a||b))img.src=(a||b).src
-          lastDraw=null
-        }
+        canvas.hidden=!draw(a,b,value,x,y,oak,parts,under,paper)
+        if(pic&&img.src!==pic.src)img.src=pic.src
         if(Math.abs(x-tx)+Math.abs(y-ty)>.005)update()
       }
       const resize=()=>{
@@ -621,29 +731,63 @@
       this.resize.observe(pin)
       this.resize.observe(img)
       this.resize.observe(document.querySelector('body>header'))
-      this.watch=new IntersectionObserver(([entry])=>{
-        active=entry.isIntersecting
-        if(active)thumbnails()
-        else pause()
-        if(active&&!started&&!motion.matches&&!navigator.connection?.saveData){
-          started=true
-          import(moduleUrl).then(({createView})=>{
+      const nextPaint=()=>new Promise(resolve=>requestAnimationFrame(resolve))
+      const startView=(cover=0)=>{
+        if(!active||started||reduced()||signal.aborted)return
+        started=starting=true
+        import(moduleUrl).then(async({prepareView,createView})=>{
+          if(signal.aborted)return
+          if(!img.src){
+            const poster=await resource(cover,cover===4&&night).catch(()=>null)
             if(signal.aborted)return
-            canvas.width=Math.min(1360,Math.max(700,Math.round(scene.clientWidth*Math.min(Math.max(1.3,devicePixelRatio),1.7))))
-            canvas.height=Math.round(canvas.width*2/3)
-            draw=createView(canvas)
-            if(draw)this.release=()=>canvas.getContext('webgl')?.getExtension('WEBGL_lose_context')?.loseContext()
-            update()
-          }).catch(()=>{})
+            if(!img.src)display(poster)
+          }
+          await nextPaint()
+          await nextPaint()
+          while(active&&!signal.aborted&&!reduced()&&!travel&&!playing&&document.documentElement.classList.contains('gtScrolling'))await nextPaint()
+          if(signal.aborted||reduced()||!active){started=false;return}
+          canvas.width=Math.min(1360,Math.max(700,Math.round(scene.clientWidth*Math.min(Math.max(1.3,devicePixelRatio),1.7))))
+          canvas.height=Math.round(canvas.width*2/3)
+          const renderer=await (prepareView||createView)(canvas)
+          if(signal.aborted){renderer?.dispose?.();return}
+          draw=renderer
+        }).catch(()=>{draw=null}).finally(()=>{
+          starting=false
+          update()
+        })
+      }
+      this.release=()=>{
+        draw?.dispose?.()
+        if(draw)canvas.getContext('webgl')?.getExtension('WEBGL_lose_context')?.loseContext()
+        draw=lastDraw=null
+      }
+      this.watch=new IntersectionObserver(([entry])=>{
+        if(signal.aborted)return
+        active=entry.isIntersecting
+        if(active){
+          const above=entry.boundingClientRect.bottom<0
+          picture(above?4:0,above&&night)
+          thumbnails()
+          startView(above?4:0)
         }
+        else{pause();current=null;time=velocity=0}
         update()
       },{rootMargin:'360px 0px'})
       this.watch.observe(this)
-      motion.addEventListener('change',update,{signal})
-      document.addEventListener('visibilitychange',update,{signal})
+      const changeMotion=()=>{startView();update()}
+      motion.addEventListener('change',changeMotion,{signal})
+      navigator.connection?.addEventListener('change',changeMotion,{signal})
       window.addEventListener('scroll',update,{passive:true,signal})
       window.addEventListener('resize',resize,{signal})
-      canvas.addEventListener('webglcontextlost',()=>{canvas.hidden=true;draw=null},{signal})
+      canvas.addEventListener('webglcontextlost',e=>{
+        e.preventDefault()
+        draw=lastDraw=null
+        update()
+      },{signal})
+      canvas.addEventListener('webglcontextrestored',()=>{
+        started=false
+        startView()
+      },{signal})
       scene.addEventListener('pointermove',e=>{
         if(drag||e.pointerType!=='mouse'||!draw||comparing||playing||travel||e.target.closest('.rnSteps')||!current||current===4||motion.matches)return
         const r=scene.getBoundingClientRect()
@@ -659,7 +803,7 @@
         pause()
         const d=button.dataset
         if(button.classList.contains('rnExpand')){
-          const title=steps[phase][0]
+          const title=plan(paper,oak)[phase][0]
           const at=phase
           const state=combination()
           const evening=night&&at===4&&!light.hidden
@@ -762,11 +906,8 @@
           else oak=Number(d.option)
           keepSelection()
           thumbnails()
-          steps=plan(paper,oak)
-          fade=true
+          fade=shown!==combination()
           all('[data-finish]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.option)===(el.dataset.finish==='0'?paper:oak)))
-          describe(phase)
-          check(comparing?4:motion.matches||!draw?phase:current??0)
           if(!comparing&&(current??0)<(wall?1.95:2.96))seek(wall?2:3)
           update()
         }else{
@@ -785,6 +926,7 @@
     disconnectedCallback(){
       this.controller.abort()
       this.release?.()
+      this.release=null
       this.watch.disconnect()
       this.resize.disconnect()
     }

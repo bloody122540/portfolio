@@ -63,12 +63,12 @@ function currentTone(p) {
   }
   return tones(p)[choicesByProduct.get(p.id)] || tones(p)[0];
 }
-function filterValues(p, key) {
+function filterValues(p, key, attrs = fields(p)) {
   if(p.hiddenFilters?.includes(key))return [];
   if(key==="Категория")return [p.cat,...(p.extraCats||[])].map(i=>categories[i]);
   return key === "Цвет" && tones(p).length
     ? [...new Set(tones(p).map((t) => t[2]))]
-    : [fields(p)[key]];
+    : [attrs[key]];
 }
 function toneControls(p) {
   const list = tones(p);
@@ -121,7 +121,7 @@ function paintSelection(p) {
   });
 }
 function previewFinish(p, detail = false) {
-  if(p.family&&!tileFamily(p))return `<div class="finishPreview tilePreview" data-tile="${esc(p.id)}">${productViewer(p,detail)}${variantPicker(p)}</div>`;
+  if(p.family&&!tileFamily(p))return `<div class="finishPreview tilePreview" data-tile="${esc(p.id)}">${productViewer(p,detail)}${variantPicker(p,detail)}</div>`;
   if(!p.xrGroup && p.photos?.length&&!tileFamily(p))return productViewer(p,detail);
   if (tileFamily(p)) return tileFinish(p, detail);
   const viewer = hasRoom(p) ? roomViewer(p, detail) : productViewer(p, detail);
@@ -158,70 +158,6 @@ document.addEventListener("click", (e) => {
     hasRoom(p) ? (p.cat === 3 && index === 0 ? 2 : Math.max(1, index)) : 0,
   );
 });
-function filterMarkup(keys, pool, special) {
-  const groups = keys.filter((k) => k !== "Цвет");
-  if (keys.includes("Цвет")) groups.splice(special ? 0 : 2, 0, "Цвет");
-  const price = `<details ${special ? "" : "open"}><summary>Цена, ₽</summary>
-    <div class="pricePair">${priceField("min","От")}${priceField("max","До")}</div></details>`;
-  const filters = groups
-    .map((k, i) => {
-      const values = [
-        ...new Set(pool.flatMap((p) => filterValues(p, k)).filter(Boolean)),
-      ].sort((a, b) =>
-        String(a).localeCompare(String(b), "ru", { numeric: true }),
-      );
-      if (!values.length) return "";
-      const colors = special && k === "Цвет";
-      return (
-        "<details " +
-        (i < (special ? 1 : 4) ? "open" : "") +
-        "><summary>" +
-        esc(k) +
-        '<small></small></summary><div class="' +
-        (colors ? "colorOptions" : "filterOptions") +
-        '">' +
-        values
-          .map((v) => {
-            const sample =
-              colors && pool.flatMap(tones).find((t) => t[2] === v);
-            return (
-              '<label><input type="checkbox" name="' +
-              esc(k) +
-              '" value="' +
-              esc(v) +
-              '">' +
-              (sample ? '<i style="background:' + sample[1] + '"></i>' : "") +
-              esc(String(v)) +
-              "</label>"
-            );
-          })
-          .join("") +
-        "</div></details>"
-      );
-    })
-    .join("");
-  return (
-    '<div class="filterColumn"><button class="mobile primary" data-filters aria-controls="facets" aria-expanded="' +
-    filterOpen +
-    '">Фильтры</button><aside id="facets" class="' +
-    (filterOpen ? "open" : "") +
-    '"><div class="row"><b>Фильтры</b><button data-reset>Сбросить</button></div>' +
-    (special ? filters + price : price + filters) +
-    '<button class="mobile primary" data-show-results></button></aside></div>'
-  );
-}
-function toggleFilters(open) {
-  filterOpen = open;
-  $("#facets").classList.toggle("open", open);
-  $("[data-filters]").setAttribute("aria-expanded", open);
-}
-document.addEventListener("click", (e) => {
-  if (e.target.closest("[data-show-results]")) {
-    toggleFilters(false);
-    $("[data-filters]").focus({ preventScroll: true });
-    $("[data-filters]").scrollIntoView({ block: "start" });
-  }
-});
 const sampleFormats = [
   "Выкрас на бумаге",
   "Выкрас на дощечке",
@@ -239,26 +175,6 @@ document.addEventListener("click", (e) => {
   if (trigger) openSampleOrder(item(trigger.dataset.sampleOrder));
 });
 
-
-function priceField(id, label) {
-  const name = "Цена " + label.toLowerCase();
-  const arrow = (step, action) => `<button type="button" data-price-step="${step}" aria-controls="${id}" aria-label="${action}. ${name}">
-    <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m5 12 5-5 5 5"/></svg></button>`;
-  return `<div class="priceField">
-    <input type="number" inputmode="numeric" min="0" placeholder="${label}" aria-label="${name}" id="${id}">
-    <div class="priceSteps">${arrow(1,"Увеличить")}${arrow(-1,"Уменьшить")}</div>
-  </div>`;
-}
-
-document.addEventListener("click", event => {
-  const button = event.target.closest("[data-price-step]");
-  if (!button) return;
-  const input = button.closest(".priceField").querySelector("input");
-  if (button.dataset.priceStep === "1") input.stepUp();
-  else input.stepDown();
-  input.dispatchEvent(new Event("input", { bubbles: true }));
-  input.dispatchEvent(new Event("change", { bubbles: true }));
-});
 
 const shadeMemory=new Map()
 const fanCache=new Map()

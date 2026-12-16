@@ -38,6 +38,8 @@ function render() {
   if(!location.hash&&main.querySelector(':scope > .hero')&&document.body.dataset.route==='home'&&main.dataset.destination==='home/'){
     window.scrollTo({top:0,behavior:reduceMotion.matches?'instant':'smooth'});return
   }
+  activeCatalog?.dispose();
+  activeCatalog=null;
   toggleMenu(false);
   dialog.close();
   $("#suggest").hidden = true;
@@ -69,11 +71,13 @@ function render() {
       `<p>${origin || ""} ${id === "Imola" ? ' · Cooperativa Ceramica d’Imola</p><h2>X-ROCK</h2><p>Керамогранит под камень в четырёх оттенках. В каталоге представлен формат 60 × 120 см.</p><p><a class="primary" href="#catalog?brand=Imola">Подобрать по характеристикам</a> <a class="underline" href="/portfolio/pokolenie-plitki/references/imola-x-rock.pdf" target="_blank">Каталог фабрики в PDF</a>' : id === "Florim" ? " · Керамогранит с фактурой мрамора." : id === "Equipe" ? " · Глазурованная настенная керамика Artisan." : ""}</p>${list.length ? cards(groupedCatalog(list)) : "<p>Позиции этой фабрики пока не добавлены в макет.</p>"}<p></p>${formButton("Запросить подбор")}`,
     );
   } else if (route === "work") main.innerHTML = page("Интерьеры", roomList());
-  else if (route === "room" && rooms[id])
-    main.innerHTML = page(
-      rooms[id][1],
-      `<div class="split">${projectCredit(id)?'<figure class="gtProject">'+gtRoom(id)+projectCredit(id)+'</figure>':gtRoom(id)}<div><h2>Материалы интерьера</h2><p>Нажмите на метку, чтобы посмотреть материал.</p>${cards(rooms[id][2].map(([key]) => item(key)))}</div></div>`,
-    );
+  else if (route === "room" && rooms[id]) {
+    const [, title, points] = rooms[id], credit = projectCredit(id);
+    const photo = credit ? `<figure class="gtProject">${gtRoom(id)}${credit}</figure>` : gtRoom(id);
+    main.innerHTML = page(title, points.length
+      ? `<div class="split">${photo}<div><h2>Материалы интерьера</h2><p>Нажмите на метку, чтобы посмотреть материал.</p>${cards(points.map(([key]) => item(key)))}</div></div>`
+      : photo);
+  }
   else if (route === "sale") main.innerHTML = offers.length ? specials() : page("Акции","<p>Сейчас нет действующих предложений.</p>");
   else if (route === "salon") main.innerHTML = showroomBlock(true);
   else if (route === "profile") {
@@ -94,6 +98,7 @@ function render() {
     } else main.innerHTML = home();
     showSlide();
   }
+  if(route==="product") catalogReturn();
   initialQty();watchProducts();
   deskSelect();
   const destination = route + "/" + id;
@@ -251,12 +256,20 @@ document.addEventListener("click", (e) => {
     $("#notice")?.remove();
   }
 });
-search.oninput = suggest;
+let suggestTimer;
+search.oninput=()=>{
+  clearTimeout(suggestTimer);
+  if(!search.value.trim()) {$("#suggest").hidden=true;return}
+  suggestTimer=setTimeout(()=>{if(document.activeElement===search) suggest()},130);
+};
 document.addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = e.target;
   if (f.id === "search") {
-    location.hash = "catalog?" + new URLSearchParams({ q: search.value });
+    clearTimeout(suggestTimer);
+    const q=search.value.trim();
+    const target="#catalog"+(q?"?"+new URLSearchParams({q}):"");
+    location.hash=target;
     $("#suggest").hidden = true;
   }
 });

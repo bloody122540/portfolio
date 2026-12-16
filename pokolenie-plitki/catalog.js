@@ -57,5 +57,6 @@ const rooms = [
     ],
   ],
 ];
+const gtInitialRooms=rooms.map(r=>r.slice());
 const products=gt.goods; const item=id=>products.find(p=>p.id===String(id));
-gt.originals.forEach((v,i)=>{const r=rooms[i];if(v.title)r[1]=v.title;if(v.type)r[0]=v.type;if(v.photo)r[3]=v.photo;if(v.points.length)r[2]=v.points});rooms.push(...gt.scenes);for(const r of rooms)r[2]=r[2].filter(([key])=>item(key));
+gt.originals.forEach((v,i)=>{const r=rooms[i];if(v.title)r[1]=v.title;if(v.type)r[0]=v.type;if(v.photo)r[3]=v.photo;if(v.customPoints||v.points.length)r[2]=v.points});rooms.push(...gt.scenes);for(const r of rooms)r[2]=r[2].filter(([key])=>item(key));

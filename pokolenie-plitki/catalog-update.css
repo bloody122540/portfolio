@@ -23,3 +23,107 @@
 .productTile .gtOptions{max-width:100%}
 .productTile .gtShadeBody,.productTile .gtShadeBody label{min-width:0}
 .layout .productTile .gtShadeBody select{max-width:100%}
+
+main .layout #results .grid:has(>.productTile){column-gap:clamp(14px,1.5vw,26px);row-gap:0}
+main .layout #results.denseGrid .grid:has(>.productTile){column-gap:clamp(10px,1vw,18px)}
+.layout [data-view]{width:46px;height:46px;flex:none;color:#005865;background:#fff;border:1px solid #c0d8d8;border-radius:12px;transition:background .18s,color .18s,border-color .18s}
+.layout [data-view] span{display:grid;gap:2px;width:22px;height:18px;pointer-events:none}
+.layout [data-view] i{border-radius:1px;background:currentColor}
+.layout [data-view]:hover{border-color:#408985;background:#edf6f5}
+.layout [data-view][aria-pressed=true]{background:#005865;color:#fff;border-color:#005865}
+.layout [data-view]:focus-visible{outline:2px solid #007571;outline-offset:3px}
+#results.denseGrid .productTile{min-width:0;container-type:inline-size}
+#results.denseGrid .productTile>*{min-width:0;max-width:100%}
+#results.denseGrid .productTile .qBottom{gap:8px;flex-wrap:wrap}
+#results.denseGrid .productTile .qBottom .basketAdd{padding-inline:7px;min-width:0}
+#results.denseGrid .productTile>a b{font-size:clamp(16px,1.18vw,21px);line-height:1.28}
+@container(max-width:235px){
+ #results.denseGrid .productTile .qBottom output{flex-basis:100%}
+ #results.denseGrid .productTile .qUnits button{font-size:12px}
+ #results.denseGrid .productTile .qStep span{padding-right:2px;font-size:12px}
+ #results.denseGrid .productTile :is(.basketAdd,.orderSample){width:100%;min-width:0;font-size:14px;padding-inline:5px;white-space:normal}
+ #results.denseGrid .productTile :is(.materialSpecs summary,.finishMore,.gtItemMeta,.whiteNotice){font-size:13px;overflow-wrap:anywhere}
+ #results.denseGrid .productTile .qStep button{flex-basis:28px}
+ #results.denseGrid .productTile .qStep input{font-size:15px}
+ #results.denseGrid .productTile .qRelation{display:block}
+ #results.denseGrid .productTile .qSummary{white-space:normal}
+}
+#facets :is(.filterOptions,.colorOptions){
+ max-height:265px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+ scrollbar-gutter:stable;padding:0 12px 0 2px;margin:0 0 10px;scroll-padding-block:6px
+}
+#facets :is(.filterOptions,.colorOptions) label{min-width:0;gap:9px;overflow-wrap:anywhere;line-height:1.35;cursor:pointer}
+#facets label .facetTotal{font-variant-numeric:tabular-nums;color:#4f7179;margin-left:auto;flex-shrink:0}
+#facets label input[type=checkbox]{appearance:none;display:grid;place-items:center;flex:none;width:19px;height:19px;border:1.5px solid #96b4b6;border-radius:5px;background:white;cursor:pointer;transition:background .15s,border-color .15s}
+#facets label:hover input[type=checkbox]{border-color:#007572}
+#facets label input[type=checkbox]:checked{background:#005865;border-color:#005865}
+#facets label input[type=checkbox]:checked:after{content:"";width:6px;height:10px;border:solid white;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+#facets label input[type=checkbox]:focus-visible{outline:2px solid #138881;outline-offset:1px}
+#facets label:has(input:checked){color:#005865;font-weight:500}
+#facets label:has(input:disabled){cursor:default}
+#facets .facetSearch{background:#f6faf9;border:1px solid #d5e4e4;border-radius:12px;font-size:15px;padding:12px 13px;color:#003546;width:100%;min-width:0;min-height:44px;margin:8px 0 10px}
+#facets .facetSearch:focus-visible{outline:0;border-color:#087772;box-shadow:0 0 0 3px #08777215}
+:is(html,body .filterOptions,body .colorOptions,#facets,.gtFan,.gtSwatches,.dsList,.dsMessages,.gbList,.gtPick,.sortBox>div,#deskOptions,.gtStream,.gbSearch [data-found],.gbGallery,textarea,.dsDetail,#suggest){scrollbar-width:thin;scrollbar-color:#52918e #edf5f4}
+@supports selector(::-webkit-scrollbar){
+
+ :is(html,body .filterOptions,body .colorOptions,#facets,.gtFan,.gtSwatches,.dsList,.dsMessages,.gbList,.gtPick,.sortBox>div,#deskOptions,.gtStream,.gbSearch [data-found],.gbGallery,textarea,.dsDetail,#suggest){scrollbar-width:auto;scrollbar-color:auto}
+ :is(html,body .filterOptions,body .colorOptions,#facets,.gtFan,.gtSwatches,.dsList,.dsMessages,.gbList,.gtPick,.sortBox>div,#deskOptions,.gtStream,.gbSearch [data-found],.gbGallery,textarea,.dsDetail,#suggest){
+  &::-webkit-scrollbar{width:8px;height:8px}
+  &::-webkit-scrollbar-button{display:none;width:0;height:0}
+  &::-webkit-scrollbar-track{background:#edf5f4;border-radius:20px}
+  &::-webkit-scrollbar-thumb{background:#549591;border-radius:20px;min-height:32px}
+  &::-webkit-scrollbar-thumb:hover{background:#005865}
+ }
+}
+body :is(main,dialog,form,.cbDesk,.decorPicker,.gtShadeBody) select:not([multiple],[size],[data-styled]){
+ appearance:none;box-sizing:border-box;cursor:pointer;min-width:0;max-width:100%;min-height:44px;
+ color:#003546;font-family:"Golos Text",Arial,sans-serif;font-size:15px;line-height:1.4;
+ border:1px solid #cbdede;border-radius:12px;background:#f6faf9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m3 6 5 5 5-5' stroke='%23005865' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 14px center/15px no-repeat;
+ padding:10px 40px 10px 14px;text-overflow:ellipsis;transition:border-color .18s,background-color .18s,box-shadow .18s
+}
+body :is(main,dialog,form,.cbDesk,.decorPicker,.gtShadeBody) select:not([multiple],[size],[data-styled]):hover{border-color:#71a7a5}
+body :is(main,dialog,form,.cbDesk,.decorPicker,.gtShadeBody) select:not([multiple],[size],[data-styled]):focus-visible{border-color:#06736f;outline:0;box-shadow:0 0 0 3px #05767320}
+body :is(main,dialog,form,.cbDesk,.decorPicker,.gtShadeBody) select:disabled{opacity:.6;cursor:default}
+@supports (appearance:base-select){
+ body :is(main,dialog,form,.cbDesk,.decorPicker,.gtShadeBody) select:not([multiple],[size],[data-styled]),select:not([multiple],[size],[data-styled])::picker(select){appearance:base-select}
+ body :is(main,dialog,form,.cbDesk,.decorPicker,.gtShadeBody) select:not([multiple],[size],[data-styled]){background-image:none;padding-right:14px;align-items:center;gap:10px;height:auto;white-space:normal;overflow-wrap:anywhere}
+ body :is(main,dialog,form,.cbDesk,.decorPicker,.gtShadeBody) select:open{border-color:#00716f;background-color:#fff;box-shadow:0 0 0 3px #00716f16}
+ select::picker-icon{content:"";width:8px;height:8px;border:solid #005865;border-width:0 1.65px 1.65px 0;transform:translateY(-2px) rotate(45deg);margin:0 3px 0 auto;flex:none;transition:transform .2s}
+ select:open::picker-icon{transform:translateY(2px) rotate(225deg)}
+ select::picker(select){
+  color:#003546;font:400 15px/1.4 "Golos Text",Arial,sans-serif;background:#fff;
+  border:1px solid #d1e4e3;border-radius:15px;box-shadow:0 12px 32px #002e3d21,0 2px 6px #002e3d0a;
+  padding:6px;margin-block:6px;max-height:min(340px,45dvh);max-width:calc(100vw - 20px);
+  overscroll-behavior:contain;scrollbar-color:#599995 #edf5f4;scrollbar-width:thin;overflow:auto;
+  width:anchor-size(width);min-width:min(224px,calc(100vw - 24px));position-try-fallbacks:flip-block,flip-inline,flip-block flip-inline
+ }
+ body .decorPicker label select:not([multiple],[size],[data-styled]),body .gtShadeBody label select:not([multiple],[size],[data-styled]){
+  display:flex;height:auto;white-space:normal;overflow-wrap:anywhere;align-items:center;text-align:left
+ }
+ select:not([multiple],[size]) option{display:flex;align-items:center;gap:10px;min-height:42px;padding:10px 12px;border-radius:9px;cursor:pointer;white-space:normal;overflow-wrap:anywhere}
+ select:not([multiple],[size]) option:is(:hover,:focus-visible){background:#eff6f5;color:#00565e;outline:0}
+ select:not([multiple],[size]) option:checked{background:#e2f2ef;color:#00585d;font-weight:550}
+ select:not([multiple],[size]) option:checked:focus-visible{outline:2px solid #388e88;outline-offset:-2px}
+ select option::checkmark{content:"";order:1;flex:none;width:6px;height:11px;border:solid #006965;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg);margin:0 4px 0 auto}
+ select option:disabled{opacity:.5;cursor:default}
+ main .layout .row:has(#count) select[aria-label="Сортировка"]{font-weight:550;background-color:#edf5f5;border-color:transparent;min-height:46px;width:auto;max-width:100%}
+}
+@media(max-width:700px){
+ body :is(main,dialog,form,.cbDesk,.decorPicker,.gtShadeBody) select:not([multiple],[size],[data-styled]){font-size:16px}
+ #results.denseGrid .decorPicker label select:not([multiple],[size],[data-styled]){font-size:14px;padding:9px 10px;gap:6px;min-height:44px}
+ #results.denseGrid .productTile .qBottom .basketAdd{padding-inline:6px;gap:5px;min-height:44px}
+ .layout .row:has(#count) #count{flex-basis:100%}
+ main .layout .row:has(#count) select[aria-label="Сортировка"]{flex:1}
+}
+@media(forced-colors:active){
+ #facets label input[type=checkbox]{appearance:auto}
+ #facets label input[type=checkbox]:checked:after{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ select::picker-icon{transition:none}
+ .layout [data-view],#facets label input[type=checkbox]{transition:none}
+}
+
+@supports (appearance:base-select){
+ body .orderLine select:not([multiple],[size],[data-styled]){display:flex}
+}

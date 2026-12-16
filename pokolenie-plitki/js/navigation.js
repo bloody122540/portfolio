@@ -53,11 +53,10 @@ function setupNavigation() {
     <div class="legal"><span>© 2026 Поколение плитки</span>${link("privacy", "Политика конфиденциальности")}${link("consent", "Персональные данные")}<a href="#sitemap">Карта сайта</a><button data-cookie>Cookies</button></div><small>Демонстрационная версия. Цены, наличие и условия акций приведены для примера.</small>`;
 }
 function faq() {
-  const rows = questions.map((_,i)=>{
-    const [q,a] = questions[i];
-    return `<article ${i>=4 ? 'class="extra" hidden' : ""} data-group="${[2,1,3,3,1,1,2,3][i]||1}"><button aria-expanded="false" aria-controls="answer${i}" data-question>${q}<span>${chevron}</span></button><div id="answer${i}" aria-hidden="true"><div><p>${a}</p></div></div></article>`;
+  const rows = questions.map(([q,a],i)=>{
+    return `<article ${i>=4 ? 'class="extra" hidden' : ""} data-group="${[2,1,3,3,1,1,2,3][i]||1}"><button aria-expanded="false" aria-controls="answer${i}" data-question>${q}<span>${chevron}</span></button><div id="answer${i}" aria-hidden="true"><div><p>${a.replace(/\r\n?|\n/g,"<br>")}</p></div></div></article>`;
   });
-  return `<section class="wrap faq salonFaq" id="questions"><div class="faqMenu"><h2>Частые вопросы</h2><button class="ask" data-form="">Задать вопрос</button></div><div>${rows.join("")}<button class="moreQuestions" ${rows.length<=4?"hidden":""} aria-expanded="false">Ещё вопросы</button></div></section>`;
+  return `<section class="wrap faq salonFaq" id="questions"><div class="faqMenu"><h2>Частые вопросы</h2><button class="ask" data-form="">Задать вопрос</button></div><div>${rows.join("")||"<p>Задайте вопрос о подборе материалов, заказе или доставке.</p>"}<button class="moreQuestions" ${rows.length<=4?"hidden":""} aria-expanded="false">Ещё вопросы</button></div></section>`;
 }
 
 document.addEventListener("click", (e) => {

@@ -238,15 +238,21 @@ function applySEO(route, id, query) {
       color: p.color,
     });
   }
-  if (route === "questions")
+  if (route === "questions" && questions.length) {
+    const decoder = document.createElement("textarea");
+    const plain = value => {
+      decoder.innerHTML = value;
+      return decoder.value;
+    };
     graph.push({
       "@type": "FAQPage",
       mainEntity: questions.map(([name, text]) => ({
         "@type": "Question",
-        name,
-        acceptedAnswer: { "@type": "Answer", text },
+        name: plain(name),
+        acceptedAnswer: { "@type": "Answer", text: plain(text) },
       })),
     });
+  }
   let script = $("#structured");
   if (!script) {
     script = document.createElement("script");
