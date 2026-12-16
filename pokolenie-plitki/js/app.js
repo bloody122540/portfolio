@@ -140,9 +140,9 @@ function roomAssets(){
   if(document.getElementById('gt-room-js'))return
   const css=document.createElement('link'),script=document.createElement('script')
   css.rel='stylesheet'
-  css.href=new URL('renovation.css?v=room16k',roomSource)
+  css.href=new URL('renovation.css?v=center17a',roomSource)
   script.id='gt-room-js'
-  script.src=new URL('js/renovation.js?v=room16k',roomSource)
+  script.src=new URL('js/renovation.js?v=center17a',roomSource)
   if(location.hash==='#section-interiors'&&matchMedia('(prefers-reduced-motion: reduce)').matches){
     const ready=el=>new Promise(resolve=>el.addEventListener('load',resolve,{once:true}))
     Promise.all([ready(css),ready(script)]).then(()=>requestAnimationFrame(()=>{

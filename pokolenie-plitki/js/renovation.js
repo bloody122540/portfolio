@@ -7,7 +7,7 @@
     const walls=paper?[['Шпаклёвка'],['Обойный клей'],['Обои Loymina','linen']]:[['Шпаклёвка'],['Грунтовка'],['Краска Swiss Lake',salonPaint]]
     const floor=oak?[['Подложка'],['Ламинат Quick-Step','oak'],['Плинтус']]:[['Плиточный клей'],['Керамогранит Imola','x-rock-12b'],['Затирка']]
     return [
-      ['Голые стены','Нажмите на фото, чтобы начать ремонт. Выберите этап под фото или проведите по комнате влево и вправо.',ground],
+      ['Голые стены','Нажмите на комнату, чтобы увидеть ремонт. Проведите влево или вправо, чтобы выбрать этап.',ground],
       ['Ровное основание','Выравниваем стены штукатуркой, пол заливаем самовыравнивающейся смесью.',ground],
       [paper?'Обои с птицами':'Матовая краска',paper?'На стене панно по рисунку Уильяма Морриса. В карточке Loymina обои под лён.':'Красим стены в приглушённый зелёный.',walls],
       [oak?'Дубовый ламинат':'Керамогранит',oak?'Укладываем ламинат на подложку. Завершаем стык пола и стены плинтусом.':'Укладываем керамогранит под камень и заполняем швы. В карточке похожий оттенок Imola X-ROCK Beige.',floor],
@@ -16,7 +16,6 @@
   }
   customElements.define('gt-room',class extends HTMLElement{
     connectedCallback(){
-      const names=['Бетон','Подготовка','Краска','Плитка','Интерьер']
       this.innerHTML=`<section class="rnPin" aria-labelledby="rnTitle">
         <div class="rnHead"><h2 id="rnTitle">От бетона до интерьера</h2>
         <div class="rnChoices">${finishes.map((set,k)=>`<div class="rnStyles" role="group" aria-label="${k?'Покрытие пола':'Отделка стен'}">${set.map((label,j)=>`<button type="button" data-finish="${k}" data-option="${j}" aria-pressed="${!j}"><i aria-hidden="true"></i>${label}</button>`).join('')}</div>`).join('')}</div></div>
@@ -41,20 +40,14 @@
             <span class="rnPoint" aria-hidden="true"></span>
             <span class="rnPlate"><span class="rnInfo"><b></b><small></small></span><span class="rnAction"><svg width="17" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4.5 7.5h15L21 21H3zM8 9V6a4 4 0 0 1 8 0v3"/></svg>Купить</span></span>
           </button>
-          <div class="rnSteps" role="group" aria-label="Этапы ремонта">
-            <button type="button" class="rnPlay" aria-label="Смотреть ремонт">
+            <button type="button" class="rnPlay" aria-label="Смотреть ремонт" aria-keyshortcuts="ArrowLeft ArrowRight Home End">
               <span class="rnTransport"><svg aria-hidden="true" viewBox="0 0 24 24">
                 <path class="rnStart" d="M7 4.9a1.2 1.2 0 0 1 1.8-1l12 7.1a1.16 1.16 0 0 1 0 2l-12 7.1a1.2 1.2 0 0 1-1.8-1Z"/>
                 <path class="rnPause" d="M5 4h5v16H5zm9 0h5v16h-5z"/>
                 <path class="rnReplay" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M3.5 10a8.6 8.6 0 1 1 1.7 7M3.5 4.5V10H9"/>
               </svg></span>
-              <span class="rnPlayText">Смотреть</span>
             </button>
-            <div class="rnTrack">
-              <input type="range" min="0" max="400" value="0" step="1" aria-label="Ход ремонта">
-              ${names.map((n,i)=>`<button type="button" data-phase="${i}" aria-label="Этап ${i+1}. ${n}"><span class="rnShot"><img alt="" decoding="async" draggable="false" width="320" height="213"></span><span class="rnName">${n}</span></button>`).join('')}
-            </div>
-          </div></div>
+          </div>
           <div class="rnDetails"><div aria-live="polite" aria-atomic="true"><div class="rnCount"></div><h3></h3></div><p></p><div class="rnOrder"><div class="rnOrderTitle">Материалы этапа <span></span></div><ul aria-label="Материалы для проекта"></ul></div>
           <button type="button" data-consult>Связаться с продавцом</button></div>
         </div></section>`
@@ -70,7 +63,7 @@
       const thresholds=[[0,0,0],[.075,.23,.62],[.075,.15,.23],[.075,.22,.89],[.17,.43,.94]]
       const tag=one('.rnTag'),label=one('.rnTag span'),count=one('.rnOrderTitle span')
       const masks={}
-      const light=one('.rnLight'),rail=one('.rnSteps input')
+      const light=one('.rnLight')
       const selection=()=>finishes[0][paper]+' · '+finishes[1][oak]
       const combination=()=>paper*2+oak
       const modes=['stone','olive','morris','oak']
@@ -93,28 +86,13 @@
         clearTimeout(playTimer)
         one('.rnOld')?.remove()
       },{once:true})
-      const chapters=[...all('[data-phase]')]
-      const play=one('.rnPlay'),playText=one('.rnPlayText')
+      const play=one('.rnPlay')
       let travel=null,playing=false,lastTick=0,dwell=0,position=0,playTimer=0
-      function thumbnails(){
-        names[2]=paper?'Обои':'Краска'
-        names[3]=oak?'Ламинат':'Плитка'
-        chapters.forEach((button,j)=>{
-          button.querySelector('.rnName').textContent=names[j]
-          button.setAttribute('aria-label',`Этап ${j+1}. ${names[j]}`)
-          if(!active)return
-          const id=(j<2?'stone':modes[combination()])+(j===4?(night?'Night':'4-4'):j)
-          const thumb=button.querySelector('img')
-          const url=new URL('frames/'+id+'.webp?v=1',base).href
-          if(thumb.src!==url)thumb.src=url
-        })
-      }
       function transport(){
         const state=playing?'pause':position>=3.995?'replay':position>.005?'resume':'start'
         if(play.dataset.state===state)return
         play.dataset.state=state
         const title={start:'Смотреть ремонт',resume:'Продолжить показ',replay:'Повторить ремонт',pause:'Пауза'}[state]
-        playText.textContent={start:'Смотреть',resume:'Продолжить',replay:'Повтор',pause:'Пауза'}[state]
         play.setAttribute('aria-label',title)
         play.title=title
       }
@@ -218,16 +196,12 @@
         }
         update()
       }
-      rail.addEventListener('input',()=>{
-        const value=rail.valueAsNumber/100
-        const nearest=Math.round(value)
-        seek(Math.abs(value-nearest)<.06?nearest:value,true)
-      },{signal})
-      rail.addEventListener('keydown',e=>{
-        if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return
+      play.addEventListener('keydown',e=>{
+        if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
         e.preventDefault()
-        const direction=e.key==='ArrowRight'||e.key==='ArrowUp'?1:-1
-        seek(Math.max(0,Math.min(4,Math.round(rail.valueAsNumber/100)+direction)),true)
+        e.stopPropagation()
+        const next=e.key==='Home'?0:e.key==='End'?4:Math.round(position)+(e.key==='ArrowRight'?1:-1)
+        seek(Math.max(0,Math.min(4,next)),true)
       },{signal})
       const compare=one('.rnCompare'),curtain=one('#rnCurtain'),slider=one('#rnCurtain input')
       let comparing=false,startY=0,lastDraw=null,drag=null
@@ -277,7 +251,8 @@
         comparing=on
         lastDraw=null
         compare.setAttribute('aria-pressed',String(on))
-        one('.rnCompare span').textContent=on?'К этапам':'До и после'
+        one('.rnCompare span').textContent=on?'К ремонту':'До и после'
+        play.hidden=on
         if(on){
           startY=scrollY
           split()
@@ -412,16 +387,13 @@
         if(!playing)position=value
         transport()
         const pos=Math.round(value*100)
-        if(rail.valueAsNumber!==pos)rail.value=String(pos)
         if(pos!==lastPos||phase!==lastPhase){
-          rail.style.setProperty('--pos',(pos/4)+'%')
-          rail.setAttribute('aria-valuetext',names[phase]+', '+Math.round(value*25)+'%')
           details.style.setProperty('--rnProgress',pos/400)
           lastPos=pos
           lastPhase=phase
         }
         light.hidden=value<3.96
-        if(!light.hidden)tag.hidden=true
+        if(!light.hidden||phase===0)tag.hidden=true
         else if(!offer)tag.hidden=false
       }
       let x=0,y=0,tx=0,ty=0
@@ -510,7 +482,6 @@
         lighting=animate?{from,level:from,tick:0,elapsed:0}:null
         if(animate&&current<4)seek(4,true)
         night=value
-        thumbnails()
         fade=!animate
         all('[data-light]').forEach((el,j)=>el.setAttribute('aria-pressed',j===night))
         update()
@@ -606,7 +577,6 @@
             :`<div class="rnPlain">${name}</div>`
           return `<li>${line}<span class="rnHint">${hints[i][j]||''}</span></li>`
         }).join('')
-        all('[data-phase]').forEach((b,j)=>b.setAttribute('aria-current',j===i?'step':'false'))
       }
       const render=now=>{
         frame=0
@@ -716,7 +686,6 @@
         active=entry.isIntersecting
         if(active){
           picture(Math.round(manual),manual>=3.96&&night)
-          thumbnails()
           if(manual>0)startView(Math.round(manual))
         }
         else{pause();current=null;time=0}
@@ -738,7 +707,7 @@
         startView()
       },{signal})
       scene.addEventListener('pointermove',e=>{
-        if(drag||e.pointerType!=='mouse'||!draw||comparing||playing||travel||e.target.closest('.rnSteps')||!current||current===4||motion.matches)return
+        if(drag||e.pointerType!=='mouse'||!draw||comparing||playing||travel||e.target.closest('.rnPlay')||!current||current===4||motion.matches)return
         const r=scene.getBoundingClientRect()
         tx=1-2*(e.clientX-r.left)/r.width
         ty=2*(e.clientY-r.top)/r.height-1
@@ -844,9 +813,7 @@
           if(offer)openQuickView(item(offer))
           return
         }
-        if('phase' in d){
-          seek(Number(d.phase))
-        }else if('light' in d){
+        if('light' in d){
           setLight(Number(d.light))
         }else if('finish' in d){
           lighting=null
@@ -854,7 +821,6 @@
           if(wall)paper=Number(d.option)
           else oak=Number(d.option)
           keepSelection()
-          thumbnails()
           fade=shown!==combination()
           all('[data-finish]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.option)===(el.dataset.finish==='0'?paper:oak)))
           if(!comparing&&(current??0)<(wall?1.95:2.96))seek(wall?2:3)
@@ -867,7 +833,6 @@
           document.querySelector('#request textarea').value=`Гостиная. ${selection()}. ${steps[phase][0]}. Прошу подобрать материалы для ремонта. ${product&&product[0]!=='Смеси и расходники'?product[0]:[...new Set(list)].join(', ')}.`
         }
       },{signal})
-      thumbnails()
       describe(0)
       check(0)
       resize()
