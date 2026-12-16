@@ -1,3 +1,58 @@
+function tileStudioClass(p) {
+  if (p.kind !== "tile" && ![0, 1, 2].includes(p.cat)) return "";
+  return /графит|черн|чёрн|темн|тёмн|антрацит/i.test(p.color || "") ? "tileStudio paleStone" : "tileStudio";
+}
+{
+  const tonesByPhoto = new Map();
+  let sampler;
+  function backdropFor(image) {
+    const url = image.currentSrc || image.src;
+    if (tonesByPhoto.has(url)) return tonesByPhoto.get(url);
+    try {
+      if (!sampler) {
+        const sample = document.createElement("canvas");
+        sample.width = sample.height = 12;
+        sampler = sample.getContext("2d", { willReadFrequently: true });
+      }
+      sampler.clearRect(0, 0, 12, 12);
+      sampler.drawImage(image, 0, 0, 12, 12);
+      const pixels = sampler.getImageData(0, 0, 12, 12).data;
+      let sum = 0, count = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i + 3] < 128) continue;
+        sum += .2126 * pixels[i] + .7152 * pixels[i + 1] + .0722 * pixels[i + 2];
+        count++;
+      }
+      if (!count) return;
+      const light = sum / count;
+      const tone = light >= 212 ? "graphite" : light >= 154 ? "slate" : "porcelain";
+      if (tonesByPhoto.size >= 300) tonesByPhoto.clear();
+      tonesByPhoto.set(url, tone);
+      return tone;
+    } catch {
+      sampler = null;
+    }
+  }
+  document.addEventListener("load", ({ target }) => {
+    if (!(target instanceof HTMLImageElement) || !target.matches(".tileStudio > .frames > .frame > img")) return;
+    const frame = target.parentElement;
+    const viewer = frame.parentElement.parentElement;
+    const first = frame === frame.parentElement.firstElementChild;
+    const ratio = target.naturalWidth / target.naturalHeight;
+    if (!first && (!viewer.classList.contains("wideSlab") || Math.abs(Math.max(ratio, 1 / ratio) - 2) >= .08)) return;
+    frame.classList.add("slabFace");
+    const slot = Array.from(frame.parentElement.children).indexOf(frame);
+    const button = viewer.querySelector('[data-index="' + slot + '"]');
+    button?.classList.add("slabThumb");
+    if (!first) {
+      if (button?.getAttribute("aria-pressed") === "true") viewer.classList.add("showingSlab");
+      return;
+    }
+    const tone = backdropFor(target);
+    if (tone) viewer.dataset.stone = frame.dataset.stone = tone;
+  }, true);
+}
+
 
 const scenesByFinish = {
   0: ["marble", "hall"],
@@ -57,7 +112,7 @@ function productViewer(p, detail = false) {
         : `<a class="frame" href="${url}" aria-label="Открыть товар ${esc(productName(p))}">${body}</a>`;
     })
     .join("");
-  return `<div class="viewer ${surface?"wideSlab":""} ${detail ? "large" : ""}"><div class="frames" role="group" tabindex="0" aria-label="Фото товара">${frames}</div>${!detail && p.sample ? '<span class="badge">Образец в салоне</span>' : ""}${slides.length > 1 ? `<button class="prev" data-turn="-1" aria-label="Предыдущее фото">${chevron}</button><button class="next" data-turn="1" aria-label="Следующее фото">${chevron}</button><div class="selectors">${slides.map(({ src }, i) => `<button data-index="${i}" aria-label="Фото ${i + 1}" aria-pressed="${!i}">${detail ? (src ? `<img src="${src}" alt="">` : texture(p)) : ""}</button>`).join("")}</div>` : ""}</div>`;
+  return `<div class="viewer ${tileStudioClass(p)} ${surface?"wideSlab":""} ${detail ? "large" : ""}"><div class="frames" role="group" tabindex="0" aria-label="Фото товара">${frames}</div>${!detail && p.sample ? '<span class="badge">Образец в салоне</span>' : ""}${slides.length > 1 ? `<button class="prev" data-turn="-1" aria-label="Предыдущее фото">${chevron}</button><button class="next" data-turn="1" aria-label="Следующее фото">${chevron}</button><div class="selectors">${slides.map(({ src }, i) => `<button data-index="${i}" aria-label="Фото ${i + 1}" aria-pressed="${!i}">${detail ? (src ? `<img src="${src}" alt="">` : texture(p)) : ""}</button>`).join("")}</div>` : ""}</div>`;
 }
 const productGlides = new WeakMap();
 function slideProduct(view, index) {
@@ -95,6 +150,7 @@ document.addEventListener(
       .querySelectorAll("[data-index]")
       .forEach((b, j) => b.setAttribute("aria-pressed", j === i));
     track.parentElement.classList.toggle("later", i > 0);
+    if (track.parentElement.classList.contains("tileStudio")) track.parentElement.classList.toggle("showingSlab", i > 0 && !!track.children[i]?.classList.contains("slabFace"));
   },
   true,
 );

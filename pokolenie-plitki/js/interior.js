@@ -90,7 +90,7 @@ function roomViewer(p, detail) {
     "Интерьер",
   ];
   return (
-    '<div class="viewer roomViewer ' +
+    '<div class="viewer roomViewer ' + (tileFamily(p) ? tileStudioClass(p) + " " : "") +
     (detail ? "large" : "") +
     '"><div class="frames" role="group" tabindex="0" aria-label="Материал и интерьер">' +
     frames

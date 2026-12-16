@@ -198,3 +198,89 @@
 .quickInfo .quickPrice:has(+.availability),.heroPreview .materialCost:has(+.availability){margin-bottom:4px}
 .quickInfo .availability[data-stock-state],.heroPreview .availability[data-stock-state]{margin:0 0 12px}
 .qCalc:not(.qMini) .availability[data-stock-state]{grid-column:1/-1;margin:0 0 8px}
+
+.viewer.tileStudio,.tileStudio .finishFade>.slabFace[data-stone=graphite]{
+  --backdrop:radial-gradient(ellipse at 20% 0%,#ffffff26,transparent 70%),linear-gradient(128deg,#535858 0%,#34393b 68%,#424749);
+  --step-ink:#fff;
+  --slab-shade:0 1px 1px #0005,0 3px 4px #0003,2px 9px 14px -5px #0008;
+}
+.viewer.tileStudio[data-stone=slate],.tileStudio .finishFade>.slabFace[data-stone=slate]{
+  --backdrop:radial-gradient(ellipse at 15% 0%,#ffffff21,transparent 70%),linear-gradient(128deg,#404848,#22292c 72%,#343c3e);
+}
+.viewer.tileStudio:is([data-stone=porcelain],.paleStone:not([data-stone])),.tileStudio .finishFade>.slabFace[data-stone=porcelain]{
+  --backdrop:radial-gradient(ellipse at 25% 5%,#fff,transparent 74%),linear-gradient(128deg,#f6f5f2,#e3e3df 76%,#f0efec);
+  --step-ink:#23383e;
+  --slab-shade:0 1px 1px #1f222336,0 3px 5px #1f22232b,3px 9px 14px -5px #2526275c;
+}
+.viewer.tileStudio .frames{border-radius:12px;isolation:isolate}
+.viewer.tileStudio .frame:is(.frames>:first-child,.slabFace){
+  display:flex;align-items:center;justify-content:center;background:var(--backdrop)
+}
+.viewer.tileStudio .frame:is(.frames>:first-child,.slabFace)>img,
+#content .quickView .viewer.tileStudio .frame:is(.frames>:first-child,.slabFace)>img{
+  display:block;width:auto;height:auto;max-width:87%;max-height:84%;aspect-ratio:auto;background:transparent;
+  object-fit:contain;transform:none;box-shadow:var(--slab-shade);border-radius:1px
+}
+.productTile .viewer.tileStudio .frame:is(.frames>:first-child,.slabFace)>img{
+  max-height:74%;translate:0 -4%;transition:translate .34s cubic-bezier(.2,.7,.25,1),box-shadow .34s
+}
+.productTile .viewer.tileStudio .frames{transition:box-shadow .3s}
+.cfCatalog .cfLayout #results:not(.compact) .productTile .viewer.tileStudio .frames{aspect-ratio:1.48}
+.cfCatalog .cfTiles #results .productTile .viewer.tileStudio:is(:not(.later),.showingSlab) .selectors{
+  bottom:1px;background:none;backdrop-filter:none;padding:0;gap:0;line-height:1
+}
+.cfCatalog .cfTiles #results .productTile .viewer.tileStudio:is(:not(.later),.showingSlab) .selectors button{
+  width:24px;height:26px;opacity:1;display:grid;place-items:center;min-height:0;padding:0;background:transparent;font-size:0
+}
+.cfCatalog .cfTiles #results .productTile .viewer.tileStudio:is(:not(.later),.showingSlab) .selectors button:after{
+  content:"";display:block;width:6px;height:4px;background:var(--step-ink);opacity:.62;border-radius:4px
+}
+.cfCatalog .cfTiles #results .productTile .viewer.tileStudio:is(:not(.later),.showingSlab) .selectors button[aria-pressed=true]:after{
+  width:19px;opacity:1
+}
+.cfCatalog .cfTiles #results .productTile .viewer.tileStudio:is(:not(.later),.showingSlab) .selectors button:focus-visible{
+  outline:2px solid var(--step-ink);outline-offset:-2px;border-radius:6px
+}
+.productTile .viewer.tileStudio :is(.next,.prev){width:32px;height:32px;box-shadow:0 2px 10px #0002}
+.productTile .viewer.tileStudio .next{right:5px}
+.productTile .viewer.tileStudio .prev{left:5px}
+.productTile:is(:focus-within,:active) .tileStudio .frames{box-shadow:0 4px 12px #242b3021,0 14px 26px -10px #242b3045}
+.productTile .tileStudio .frames:focus-visible{outline:2px solid #00646d;outline-offset:3px}
+@media(hover:hover) and (pointer:fine){
+  .productTile:hover .tileStudio .frames{box-shadow:0 4px 12px #242b3021,0 14px 26px -10px #242b3045}
+  .productTile:hover .tileStudio .frame:is(.frames>:first-child,.slabFace)>img{
+    translate:0 calc(-4% - 3px);box-shadow:var(--slab-shade),3px 14px 18px -7px #0004
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .productTile .viewer.tileStudio .frames,.productTile .viewer.tileStudio .frame:is(.frames>:first-child,.slabFace)>img{transition:none;translate:none}
+}
+
+.tileStudio.large,.productTile .viewer.tileStudio{
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto
+}
+.tileStudio.large>.frames,.productTile .viewer.tileStudio>.frames{grid-area:1/1;min-width:0}
+.tileStudio.large>:is(.prev,.next),.productTile .viewer.tileStudio>:is(.prev,.next){
+  position:relative;grid-area:1/1;top:auto;transform:none;align-self:center;z-index:1
+}
+.tileStudio.large>.prev,.productTile .viewer.tileStudio>.prev{justify-self:start}
+.tileStudio.large>.next,.productTile .viewer.tileStudio>.next{justify-self:end}
+.tileStudio.large>.selectors,.productTile .viewer.tileStudio>.sceneTabs{grid-area:2/1}
+.cfCatalog .cfTiles #results .productTile .viewer.tileStudio>.selectors{grid-area:1/1;z-index:2}
+.tileStudio.large>.selectors:not(.sceneTabs) button{display:block;padding:3px;border:1px solid #b7c6c8;background:white}
+.tileStudio.large>.selectors:not(.sceneTabs) button[aria-pressed=true]{border:2px solid #005667;padding:2px}
+.tileStudio.large>.selectors:not(.sceneTabs) img{height:100%;border-radius:4px;box-shadow:0 0 0 1px #0000000d}
+.tileStudio.large>.selectors:not(.sceneTabs) button:focus-visible{outline:2px solid #00646d;outline-offset:2px}
+.tileStudio.large>.finishFade,.productTile .tileStudio>.finishFade{grid-area:1/1;inset:0;aspect-ratio:auto;width:100%;height:100%}
+@media(max-width:700px){
+  .viewer.tileStudio.large.wideSlab>.frames>.frame{aspect-ratio:1.24}
+  .viewer.tileStudio.large>:is(.prev,.next){width:34px;height:34px}
+  .viewer.tileStudio.large>.next{right:5px}
+  .viewer.tileStudio.large>.prev{left:5px}
+}
+.tileStudio.large>.selectors:not(.sceneTabs) .slabThumb img{
+  object-fit:contain;background:var(--backdrop);padding:4px
+}
+.tileStudio.large>.selectors:not(.sceneTabs) .slabThumb:not([aria-pressed=true]){
+  border-color:#c5d1d1
+}
