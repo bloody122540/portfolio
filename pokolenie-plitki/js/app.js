@@ -67,7 +67,7 @@ function isTileCard(p) {
 function cardCaption(p) {
   const maker = esc([p.brand,p.country].filter(Boolean).join(" · "));
   const title = materialTitle(p);
-  if (!isTileCard(p)) return '<small>'+maker+'</small><b>'+esc(title)+'</b><small class="gtItemMeta">'+esc(materialInfo(p))+'</small>'+money(p)+stockLabel(p);
+  if (!isTileCard(p)) return '<small>'+maker+'</small><b>'+esc(title)+'</b><small class="gtItemMeta">'+(gtMetal.isProfile(p)&&p.attrs?.Артикул?esc('Арт. '+p.attrs.Артикул):esc(materialInfo(p)))+'</small>'+money(p)+stockLabel(p);
   const size = String(p.attrs?.Формат || "").trim();
   const sku = p.attrs?.Артикул;
   const name = size && title.endsWith(size) ? title.slice(0, -size.length).trim() || title : title;

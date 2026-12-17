@@ -21,7 +21,65 @@ const gtMetal=(()=>{
   const title=label(p)||'Без отделки'
   const controls=rows.length>1?'<div class="metalArrows"><button type="button" aria-label="Предыдущие отделки" data-shift="-1">'+chevron+'</button><button type="button" aria-label="Следующие отделки" data-shift="1">'+chevron+'</button></div>':''
   const cells=rows.map(v=>'<button type="button" class="metalChoice" data-variant="'+esc(v.id)+'" aria-label="'+esc(label(v))+'" aria-pressed="'+(v.id===p.id)+'" tabindex="'+(v.id===p.id?0:-1)+'">'+chip(v.color||label(v))+'</button>').join('')
-  return '<div class="metalPicker"><div class="metalHead"><div><span>Цвет и отделка</span><strong aria-live="polite">'+esc(title)+'</strong></div>'+controls+'</div><gt-finishes class="metalStrip" role="group" aria-label="Выберите отделку профиля">'+cells+'</gt-finishes>'+(detail&&sample(p.color)&&!p.exactFinish?'<span class="metalNote">Оттенок на экране может отличаться от образца в шоуруме.</span>':'')+'</div>'
+  return '<div class="metalPicker"><div class="metalHead"><div data-size="'+esc(rows.map(label).reduce((a,b)=>a.length>b.length?a:b,title))+'"><span>Цвет и отделка</span><strong aria-live="polite">'+esc(title)+'</strong></div>'+controls+'</div><gt-finishes class="metalStrip" role="group" aria-label="Выберите отделку профиля">'+cells+'</gt-finishes>'+(detail&&sample(p.color)&&!p.exactFinish?'<span class="metalNote">Оттенок на экране может отличаться от образца в шоуруме.</span>':'')+'</div>'
+ }
+ function prepareEdges(img,a,w,h){
+  const toneAt=i=>Math.min(a[i],a[i+1],a[i+2])
+  const rim=/gt15-decor(?:ecd053c3575d|fd7b682bee78)\.webp/.test(img.currentSrc)
+  if(rim){
+   for(let x=Math.round(w*.225);x<w*.904;x++){
+    const y0=(.4865+(.5-x/w)*.57735)*h
+    const end=Math.round(y0+h*Math.min(.0155,(.905-x/w)*1.15))
+    for(let y=Math.round(y0);y<=end;y++){
+     const i=4*(y*w+x)
+     if(toneAt(i)<231)continue
+     const v=224+Math.round(9*(y-y0)/(.016*h))
+     a[i]=a[i+1]=a[i+2]=v
+    }
+   }
+  }
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+   const i=(y*w+x)*4,d=toneAt(i)
+   if(d<229||d>=252||a[i+3]!==255)continue
+   const near=Math.min(toneAt(i-4),toneAt(i+4),toneAt(i-w*4),toneAt(i+w*4))
+   const far=Math.max(toneAt(i-4),toneAt(i+4),toneAt(i-w*4),toneAt(i+w*4))
+   if(far<249)continue
+   a[i+3]=Math.min(255,255*(252-d)/Math.max(14,252-near))
+  }
+ }
+ function renderFinish(st){
+  const {ctx,out,canvas,crop}=st
+  if(st.frame)cancelAnimationFrame(st.frame)
+  if(!st.last||reduceMotion.matches||!canvas.isConnected){
+   ctx.putImageData(out,0,-crop)
+   return
+  }
+  const {width:w,height:h}=canvas
+  const from=canvas.cloneNode(),to=canvas.cloneNode()
+  from.getContext('2d').drawImage(canvas,0,0)
+  to.getContext('2d').putImageData(out,0,-crop)
+  const start=performance.now()
+  function tick(now){
+   if(!canvas.isConnected)return
+   const t=Math.max(0,Math.min(1,(now-start)/165))
+   const ease=1-(1-t)**3
+   ctx.save()
+   ctx.globalCompositeOperation='copy'
+   ctx.globalAlpha=1-ease
+   ctx.drawImage(from,0,0,w,h)
+   ctx.globalCompositeOperation='lighter'
+   ctx.globalAlpha=ease
+   ctx.drawImage(to,0,0,w,h)
+   ctx.restore()
+   st.frame=t<1?requestAnimationFrame(tick):0
+  }
+  st.frame=requestAnimationFrame(tick)
+ }
+ function stableText(p,text){
+  if(!isProfile(p))return esc(text(p))
+  const labels=compatibleTiles(p).filter(v=>v.attrs.Формат===p.attrs.Формат).map(text)
+  const reserve=labels.reduce((a,b)=>a.length>b.length?a:b,text(p))
+  return '<span class="metalCopy" data-reserve="'+esc(reserve)+'"><span>'+esc(text(p))+'</span></span>'
  }
  const cache=new WeakMap()
  function source(img){
@@ -38,6 +96,7 @@ const gtMetal=(()=>{
   const ctx=canvas.getContext('2d',{willReadFrequently:true})
   ctx.drawImage(img,0,0,w,h)
   const base=ctx.getImageData(0,0,w,h),a=base.data
+  prepareEdges(img,a,w,h)
   const active=[],hist=new Uint32Array(256)
   let border=0,total=0,top=h,bottom=0
   for(let i=0;i<a.length;i+=4){
@@ -79,7 +138,7 @@ const gtMetal=(()=>{
   let st
   try{st=source(img)}catch{return}
   if(!st||st.last===data)return
-  const {ctx,base,out,canvas,pxs,tone,grain}=st
+  const {base,out,canvas,pxs,tone,grain}=st
   const name=normalize(key),gloss=/блест|зеркал|полиров|хром/.test(name)
   const brushed=/браш|антик/.test(name),rough=/муар|песок|тиснен/.test(name)
   const ramp=data.slice(1).map(hex=>[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)))
@@ -96,12 +155,12 @@ const gtMetal=(()=>{
   const a=base.data,b=out.data
   b.set(a)
   for(let j=0;j<pxs.length;j++){
-   const i=pxs[j],ix=tone[j]*3
-   const strength=a[i+3]<255?1:Math.min(1,(252-Math.min(a[i],a[i+1],a[i+2]))/12)
+   const i=pxs[j],ix=(a[i+3]<255?Math.min(206,tone[j]):tone[j])*3
+
    const texture=brushed?grain[j]*.93:rough?((Math.imul(i/4,1597334677)>>>24)-128)*.068:0
-   for(let c=0;c<3;c++)b[i+c]=a[i+c]*(1-strength)+(lut[ix+c]+texture)*strength
+   for(let c=0;c<3;c++)b[i+c]=lut[ix+c]+texture
   }
-  ctx.putImageData(out,0,-st.crop)
+  renderFinish(st)
   st.last=data
   if(!canvas.isConnected)img.after(canvas)
   img.classList.add('metalReady')
@@ -131,11 +190,11 @@ const gtMetal=(()=>{
   arrows.firstElementChild.disabled=strip.scrollLeft<2
   arrows.lastElementChild.disabled=strip.scrollLeft>=max-2
  }
- function reveal(strip){
-  const el=strip.querySelector('[aria-pressed=true]')
+ function reveal(strip,el=strip.querySelector('[aria-pressed=true]'),smooth=false){
   if(!el)return
   const r=el.getBoundingClientRect(),s=strip.getBoundingClientRect()
-  if(r.left<s.left||r.right>s.right)strip.scrollLeft+=r.left-s.left-(s.width-r.width)/2
+  const delta=r.left<s.left?r.left-s.left-3:r.right>s.right?r.right-s.right+3:0
+  if(delta)strip.scrollBy({left:delta,behavior:smooth&&!reduceMotion.matches?'smooth':'instant'})
   sync(strip)
  }
  const touch=matchMedia('(max-width:950px)')
@@ -237,6 +296,7 @@ const gtMetal=(()=>{
  function restore(from,to){
   const old=from?.querySelector('.metalStrip'),strip=to.querySelector('.metalStrip')
   if(!strip)return
+  if(from&&!old)return
   if(old)strip.scrollLeft=old.scrollLeft
   reveal(strip)
  }
@@ -246,7 +306,17 @@ const gtMetal=(()=>{
   if(!photo||!target||photo.getAttribute('src')!==target.getAttribute('src')||!button.matches('.metalChoice'))return false
   if(wrap.querySelectorAll('.frames>.frame').length!==1)return false
   clearTimeout(paintTimer)
-  clearTimeout(leaveTimers.get(button.closest(".metalStrip")))
+  const strip=button.closest('.metalStrip')
+  clearTimeout(leaveTimers.get(strip))
+  reveal(strip,button,true)
+  const prior=strip.querySelector('[aria-pressed=true]')
+  if(prior&&prior!==button){
+   prior.tabIndex=-1
+   prior.setAttribute('aria-pressed','false')
+  }
+  button.tabIndex=0
+  button.setAttribute('aria-pressed','true')
+  if(document.activeElement!==button)button.focus({preventScroll:true})
   queue.delete(photo)
   photo.dataset.metal=target.dataset.metal
   photo.alt=target.alt
@@ -260,17 +330,11 @@ const gtMetal=(()=>{
   wrap.querySelector('.gtShowroomFlag')?.remove()
   if(p.sample)wrap.querySelector('.viewer').insertAdjacentHTML('beforeend',showroomFlag(p))
   wrap.querySelector('.metalHead strong').textContent=button.getAttribute('aria-label')
-  const strip=button.closest('.metalStrip')
-  for(const b of strip.children){
-   b.tabIndex=b===button?0:-1
-   b.setAttribute('aria-pressed',String(b===button))
-  }
   const old=wrap.querySelector('select[data-decor]')
   const sizes=fresh.querySelector('select[data-decor]')
-  if(old&&sizes)old.closest('label').replaceWith(sizes.closest('label'))
+  if(old&&sizes){old.replaceChildren(...sizes.childNodes);old.value=p.id}
   wrap.querySelector('[data-variant][hidden]').dataset.variant=p.id
-  reveal(strip)
   return true
  }
- return {picker,photoData,restore,select,chip,isProfile,names:Object.keys(palette)}
+ return {stableText,picker,photoData,restore,select,chip,isProfile,names:Object.keys(palette)}
 })()

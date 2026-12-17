@@ -188,7 +188,6 @@ document.addEventListener("click", async (e) => {
       preview.remove()
       prior.append(...fresh.childNodes)
       keepChoice(old,prior)
-      button.focus({preventScroll:true})
       return prior
     }
     prior.replaceWith(fresh)

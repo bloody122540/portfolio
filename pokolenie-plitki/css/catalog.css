@@ -653,3 +653,37 @@ main .productTile .qCalc.qMini .qBottom .basketAdd{
   #results.denseGrid .productTile .metalArrows{justify-content:space-between}
   #results.denseGrid .productTile .metalArrows button{width:36px;height:36px}
 }
+main .metalCopy{display:grid;min-width:0}
+main .metalCopy::after,main .metalCopy>span{grid-area:1/1;min-width:0}
+main .metalCopy::after{content:attr(data-reserve);visibility:hidden;pointer-events:none}
+.metalHead>div:first-child{display:grid;grid-template-columns:minmax(0,1fr)}
+.metalHead strong,.metalHead>div:first-child::after{grid-area:2/1}
+.metalHead>div:first-child::after{content:attr(data-size);font:550 14px/1.5 "Golos Text",sans-serif;overflow-wrap:anywhere;visibility:hidden}
+main #results .productTile:has(.metalPicker){row-gap:10px;overflow-anchor:none}
+main #results .productTile:has(.metalPicker) .tilePreview{gap:0;margin-bottom:0;padding-bottom:0}
+main #results .productTile:has(.metalPicker) .decorPicker{gap:8px;margin:16px 0 0;padding-bottom:0}
+main #results .productTile:has(.metalPicker)>a b{text-wrap:balance;line-height:1.28;margin:5px 0}
+main #results .productTile:has(.metalPicker)>a .gtItemMeta{margin:4px 0 7px}
+main #results .productTile:has(.metalPicker) .qMini:not(:has(.qUnits,.qRelation)){
+ display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 0;padding-top:14px;border-top:1px solid #dfe9e8
+}
+main #results .productTile:has(.metalPicker) .qMini:not(:has(.qUnits,.qRelation)) .qSummary{order:3;flex:1 0 100%;margin:0}
+main #results .productTile:has(.metalPicker) .qMini:not(:has(.qUnits,.qRelation,[aria-invalid=true])) .qSummary{display:none}
+@container(min-width:284px){
+ main #results .productTile:has(.metalPicker) .qMini:not(:has(.qUnits,.qRelation)) .qStep{flex:1 0 clamp(114px,37cqi,145px);max-width:185px}
+ main #results .productTile:has(.metalPicker) .qMini:not(:has(.qUnits,.qRelation)) .qStep span{padding-right:1px}
+ main #results .productTile:has(.metalPicker) .qMini:not(:has(.qUnits,.qRelation)) .qBottom{flex:1 1 clamp(160px,54cqi,190px);flex-wrap:nowrap;gap:8px;margin:0}
+ main #results .productTile:has(.metalPicker) .qMini:not(:has(.qUnits,.qRelation)) .qBottom output{flex:1 1 64px;text-align:center;line-height:1.2}
+ main #results .productTile:has(.metalPicker) .qMini:not(:has(.qUnits,.qRelation)) .qBottom .basketAdd{flex:0 0 clamp(92px,32cqi,140px);padding-inline:6px;min-height:44px}
+}
+@container(min-width:284px) and (max-width:375px){
+ main #results .productTile:has(.metalPicker) .qMini .qStep span{display:none}
+ main #results .productTile:has(.metalPicker) .qMini .qBottom .basketAdd svg{display:none}
+}
+
+main #results .productTile:has(.metalPicker) .tilePreview>.viewer{margin-bottom:0}
+main #results .productTile:has(.metalPicker) .decorPicker>label{margin-top:0}
+@container(min-width:284px) and (max-width:321px){
+ main #results .productTile:has(.metalPicker) .qMini .qBottom .basketAdd{font-size:13px}
+ main #results .productTile:has(.metalPicker) .qMini .qBottom output{font-size:15px}
+}
