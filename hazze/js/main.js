@@ -4,7 +4,6 @@ const all = (selector, root = document) => [...root.querySelectorAll(selector)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const ease = 'cubic-bezier(.21,.82,.22,1)';
 const wrap = (index, length) => (index + length) % length;
-const number = n => String(n).padStart(2, '0');
 
 function animate(el, frames, duration, delay = 0) {
   if (reduced.matches || !el.animate) return;
@@ -204,8 +203,6 @@ function initGallery() {
     one('.label',cover).textContent=shot.category;
     showTitle(headline,shot);
     cta.dataset.open=shot.id;
-    one('.meter b').textContent=number(current+1);
-    one('.meter span').style.setProperty('--offset',current*100+'%');
     thumbnails.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===current)));
     all('.copy > :is(h1,.label)').forEach((el,i)=>{
       el.getAnimations().forEach(a=>a.cancel());
@@ -214,7 +211,6 @@ function initGallery() {
     status.textContent=shot.name+', '+(current+1)+' of '+thumbnails.length;
   }
   thumbnails.forEach((button,i)=>button.onclick=()=>changeCover(i-current));
-  all('[data-step]',cover).forEach(button=>button.onclick=()=>changeCover(Number(button.dataset.step)));
   swipe(cover,changeCover);
 
   const compare=one('.compare');
@@ -270,7 +266,6 @@ function initGallery() {
     showTitle(one('#shot-name'),shot);
     one('.caption').textContent=shot.summary;
     one('[data-save]',dialog).dataset.save=shot.id;
-    one('.position').textContent=number(viewing+1)+' / '+number(sequence.length);
     one('.actions a').href='contact.html?shot='+shot.id;
     updateSelection();
     if (direction) {
