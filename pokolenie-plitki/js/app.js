@@ -56,8 +56,8 @@ const stockLabel = (p) => {
 const money = (p) => p.price == null ? "Цена по запросу" : p.price.toLocaleString("ru") + " ₽ / " + p.unit;
 const texture = (p) => p.supply&&!p.photos?.length ? '<span class="gtTypeCover"><strong>'+esc(p.brand)+'</strong>'+esc(p.name)+'</span>' :
   p.photos?.length
-    ? `<img class="texture" src="${esc(p.photos[0])}" alt="${esc(productName(p))}">`
-    : `<span class="texture" style="background:${p.pic.startsWith("#") ? p.pic : p.pic === "linen" ? "repeating-linear-gradient(86deg,#cbbca5,#e8e1d6 2px,#d8cbb8 4px)" : "center/cover url(/portfolio/pokolenie-plitki/assets/" + p.pic + ".webp)"}"></span>`;
+    ? `<img class="texture" loading="lazy" decoding="async" src="${esc(tilePhoto(p.photos[0]))}" alt="${esc(productName(p))}">`
+    : `<span class="texture" style="background:${p.pic.startsWith("#") ? p.pic : p.pic === "linen" ? "repeating-linear-gradient(86deg,#cbbca5,#e8e1d6 2px,#d8cbb8 4px)" : "center/cover url(" + tilePhoto("/portfolio/pokolenie-plitki/assets/" + p.pic + ".webp") + ")"}"></span>`;
 function whiteNotice(p){
  return p.brand==='MILQ'&&p.name==='Extra White'?'<p class="whiteNotice">Для потолков · Только ультрабелый</p>':''
 }

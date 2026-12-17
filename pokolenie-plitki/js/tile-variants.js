@@ -56,7 +56,7 @@ function variantPicker(p,detail){
  const items=siblings.map((v,i)=>{
   const photo=pack?"":v.photos?.[0]||(/^\d+$/.test(v.pic)?'/portfolio/pokolenie-plitki/assets/chip'+v.pic+'.webp':'')
   const label=labels.indexOf(labels[i])===labels.lastIndexOf(labels[i])?labels[i]:labels[i]+' · '+(v.attrs.Артикул||v.name)
-  return `<button type="button" aria-pressed="${v===p}" data-variant="${esc(v.id)}" aria-label="${esc(label)}">${photo?'<img loading="lazy" src="'+esc(photo)+'" width="30" height="30" alt="">':''}<span>${esc(label)}</span></button>`
+  return `<button type="button" aria-pressed="${v===p}" data-variant="${esc(v.id)}" aria-label="${esc(label)}">${photo?'<img loading="lazy" src="'+esc(tilePhoto(photo))+'" width="30" height="30" alt="">':''}<span>${esc(label)}</span></button>`
  }).join('')
  const title=pack?(p.base?'База и фасовка':'Фасовка'):'Варианты модели'
  return '<div class="tonePicker gtChoice"><div>'+title+'</div><div class="gtOptions" role="group" aria-label="'+title+'">'+items+'</div></div>'
@@ -141,7 +141,7 @@ function moreTilePhotos(p) {
           .map(
             (s) =>
               '<img loading="lazy" src="' +
-              s.src +
+              esc(tilePhoto(s.src)) +
               '" alt="Пример сочетания материалов">',
           )
           .join("") +
@@ -161,7 +161,7 @@ document.addEventListener("click", async (e) => {
   if(src && src!==previous.photos?.[0]){
     const image=new Image();
     pendingFinishes.set(wrap,image);
-    image.src=src;
+    image.src=wrap.closest(".productTile") ? tilePhoto(src) : src;
     try{await image.decode()}catch{}
     if(!wrap.isConnected||pendingFinishes.get(wrap)!==image)return;
     pendingFinishes.delete(wrap);
@@ -227,6 +227,7 @@ document.addEventListener("click", async (e) => {
   if(prior.querySelector('.gtShade[open]')&&next.querySelector('.gtShade'))next.querySelector('.gtShade').open=true
   const track = next.querySelector(".frames"),
     active = next.querySelector("[data-variant][aria-pressed=true]");
+  loadTileFrame(track.children[Math.min(idx,track.children.length-1)]);
   track.scrollTo({ left: track.clientWidth * Math.min(idx,track.children.length-1), behavior: "instant" });
   if (cover) {
     const overlay = document.createElement("div");

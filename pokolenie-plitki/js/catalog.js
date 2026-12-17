@@ -269,7 +269,7 @@ function catalog(cat,params) {
   const reset=panel.querySelector("[data-reset]"), results=layout.querySelector("#results");
   const input=layout.querySelector("#within"), sort=layout.querySelector("select"), chips=layout.querySelector("#applied");
   const tabsEl=main.querySelector(".cfTabs"), current=tabsEl.querySelector('[aria-current]');
-  const mobile = matchMedia("(max-width:700px)");
+  const mobile = matchMedia("(max-width:900px)");
   if (!price && !facets.length) trigger.hidden=true;
   const title=main.querySelector("h1");
   if (fixed.length) {
