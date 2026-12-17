@@ -683,37 +683,73 @@ main #results .productTile:has(.metalPicker) .decorPicker>label{margin-top:0}
  main #results .productTile:has(.metalPicker) .qMini .qBottom output{font-size:15px}
 }
 #materials .panels{
- display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(14px,1.3vw,24px)
+ display:grid;align-items:stretch;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(10px,1vw,20px)
 }
 #materials .panels a{
- grid-column:span 4;height:clamp(195px,19.5vw,402px);isolation:isolate
+ grid-column:span 2;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;
+ height:clamp(190px,19vw,390px);min-width:0;min-height:0;isolation:isolate;
+ padding:clamp(13px,1.55vw,34px);border-radius:clamp(12px,1vw,20px)
 }
-#materials .panels img{width:100%;object-fit:cover}
-#materials .panels a::after{background:linear-gradient(151deg,#0b0c0ccb 0%,#1013126b 32%,transparent 68%)}
+#materials .panels a:last-child:nth-child(3n+1){grid-column:1/-1}
+#materials .panels a:nth-child(3n+1):nth-last-child(2),#materials .panels a:last-child:nth-child(3n+2){grid-column:span 3}
+#materials .panels img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#materials .panels a::after{background:linear-gradient(0deg,#100e0ad4,rgba(18,16,11,.47) 24%,transparent 68%)}
+#materials .materialCaption{position:relative;z-index:1;min-width:0}
 #materials .panels h3{
- top:0;max-width:100%;padding:clamp(19px,1.9vw,38px);
- font-size:clamp(22px,2.1vw,43px);text-wrap:balance;overflow-wrap:anywhere;line-height:1.12
+ position:static;max-width:none;padding:0;margin:0;font-size:clamp(18px,1.8vw,38px);
+ letter-spacing:-.035em;font-weight:500;line-height:1.1;text-wrap:balance;overflow-wrap:anywhere
 }
-#materials .panels .floorTypes{left:clamp(19px,1.9vw,38px);font-size:clamp(13px,1.04vw,17px)}
-#materials .panels a:focus-visible{outline:3px solid #006a68;outline-offset:4px}
-@media(min-width:851px){
- #materials .panels a:nth-child(4):has(+ a + a){grid-column:span 5}
- #materials .panels a:nth-child(5):has(+ a){grid-column:span 3}
- #materials .panels a:nth-child(3n+1):last-child{grid-column:1/-1}
- #materials .panels a:nth-child(3n+1):nth-last-child(2),#materials .panels a:nth-child(3n+2):last-child{grid-column:span 6}
+#materials .panels .floorTypes{
+ display:block;position:static;background:none;padding:0;margin-top:6px;line-height:1.25;font-size:clamp(13px,1vw,19px)
 }
+#materials .panels a>svg{
+ position:relative;z-index:1;flex:none;width:clamp(21px,1.9vw,38px);height:auto;stroke-width:1.45;
+ transform:rotate(-45deg);transition:transform .35s ease
+}
+#materials .panels a:focus-visible{outline:3px solid #006a68;outline-offset:3px}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ #materials .panels a:hover>svg{transform:translate(3px,-3px) rotate(-45deg)}
+}
+#materials .materialMosaic{
+ grid-template-columns:repeat(2,minmax(0,5fr)) minmax(0,8fr) minmax(0,6fr);
+ grid-template-rows:repeat(16,minmax(0,1fr));height:clamp(590px,55vw,1120px)
+}
+#materials .materialMosaic a{height:100%;align-self:stretch}
+#materials .materialMosaic a:first-child{grid-area:1/1/9/3;padding:clamp(22px,2.1vw,48px)}
+#materials .materialMosaic a:first-child h3{font:400 clamp(36px,3.8vw,78px)/1 Oranienbaum,Georgia,serif;letter-spacing:-.02em}
+#materials .materialMosaic a:first-child>svg{width:clamp(29px,2.6vw,52px);stroke-width:1.2}
+#materials .materialMosaic a:nth-child(2){grid-area:1/3/6/4}
+#materials .materialMosaic a:nth-child(3){grid-area:1/4/10/5}
+#materials .materialMosaic a:nth-child(3) img{object-position:60% 50%}
+#materials .materialMosaic a:nth-child(4){grid-area:6/3/11/4}
+#materials .materialMosaic a:nth-child(5){grid-area:9/1/17/2}
+#materials .materialMosaic a:nth-child(5) img{object-position:65% 50%}
+#materials .materialMosaic a:nth-child(6){grid-area:9/2/13/3}
+#materials .materialMosaic a:nth-child(7){grid-area:10/4/17/5}
+#materials .materialMosaic a:nth-child(8){grid-area:11/3/17/4}
+#materials .materialMosaic a:nth-child(9){grid-area:13/2/17/3}
 @media(max-width:850px){
- #materials .panels{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
- #materials .panels a{grid-column:span 1;height:clamp(186px,28vw,277px)}
- #materials .panels a:first-child:nth-last-child(odd){grid-column:1/-1}
+ #materials .panels{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2vw,14px)}
+ #materials .panels:not(.materialMosaic) a:nth-child(n){grid-column:span 1;height:clamp(144px,37vw,265px)}
+ #materials .panels:not(.materialMosaic) a:first-child:nth-last-child(odd){grid-column:1/-1}
+ #materials .panels a{padding:clamp(11px,3vw,20px)}
+ #materials .panels h3{font-size:clamp(15px,4.35vw,25px);line-height:1.13}
+ #materials .panels .floorTypes{margin-top:5px;font-size:clamp(12px,3vw,15px)}
+ #materials .materialMosaic{height:clamp(850px,260vw,1420px);grid-template-rows:repeat(25,minmax(0,1fr))}
+ #materials .materialMosaic a:first-child{grid-area:1/1/6/3;padding:clamp(16px,4vw,25px)}
+ #materials .materialMosaic a:first-child h3{font-size:clamp(30px,8.5vw,47px)}
+ #materials .materialMosaic a:nth-child(2){grid-area:6/1/10/2}
+ #materials .materialMosaic a:nth-child(3){grid-area:6/2/12/3}
+ #materials .materialMosaic a:nth-child(4){grid-area:10/1/15/2}
+ #materials .materialMosaic a:nth-child(5){grid-area:12/2/18/3}
+ #materials .materialMosaic a:nth-child(6){grid-area:15/1/18/2}
+ #materials .materialMosaic a:nth-child(7){grid-area:18/1/22/2}
+ #materials .materialMosaic a:nth-child(8){grid-area:18/2/22/3}
+ #materials .materialMosaic a:nth-child(9){grid-area:22/1/26/3}
 }
 @media(max-width:640px){
- #materials .panels{gap:10px}
- #materials .panels a{height:clamp(132px,38vw,204px);border-radius:13px}
- #materials .panels a:first-child:nth-last-child(odd){height:clamp(157px,47vw,236px)}
- #materials .panels h3{padding:clamp(10px,3vw,17px);font-size:clamp(16px,4.7vw,23px);line-height:1.16}
- #materials .panels a:first-child:nth-last-child(odd) h3{font-size:clamp(22px,6.1vw,28px)}
- #materials .panels .floorTypes{left:10px;bottom:10px;font-size:12px;padding:4px 8px;max-width:calc(100% - 20px);border-radius:9px}
+ #materials .panels a:not(:first-child)>svg{display:none}
+ #materials .panels a{border-radius:10px}
 }
 main .finishPreview .roomViewer>.sceneTabs:where(:not(.cfTiles #results *,.relatedMaterials *)){
  --tab-ink:var(--tile-ink,#253434);
