@@ -108,7 +108,7 @@ function roomViewer(p, detail) {
     chevron +
     '</button><button class="next" data-turn="1" aria-label="Вперёд">' +
     chevron +
-    '</button><div class="selectors sceneTabs">' +
+    '</button><div class="selectors sceneTabs" role="group" aria-label="Вид материала">' +
     labels
       .map(
         (label, i) =>

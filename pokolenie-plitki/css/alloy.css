@@ -18,7 +18,15 @@
  border:1px solid #d5dddd;border-radius:10px;padding:2px;background:#fff;cursor:pointer;
  transition:border-color .15s,box-shadow .15s
 }
-.metalCube{display:block;height:38px;width:38px;background:#e2e2e2 url(../assets/alloy.webp) var(--mx) var(--my)/800% 700% no-repeat;border-radius:7px;pointer-events:none}
+.metalCube{
+ display:block;position:relative;overflow:hidden;width:38px;height:38px;flex:none;
+ border-radius:7px;pointer-events:none;background:#dcdcdc
+}
+.metalCube::before{
+ content:"";position:absolute;left:2px;top:3px;width:38px;height:38px;
+ background:url(../assets/alloy.webp) var(--mx) var(--my)/800% 700% no-repeat
+}
+.metalCube.metalFull::before{left:3px;top:3px;width:32px;height:32px}
 .metalText{font:500 13px/1.4 "Golos Text",sans-serif;white-space:nowrap;padding:0 9px}
 .metalPicker .metalStrip .metalChoice:is(:hover,[aria-pressed=true]),.metalAdmin button.metalAdminChoice:is(:hover,[aria-pressed=true]){border-color:#006c68;box-shadow:0 0 0 1px #006c68}
 .metalChoice[aria-pressed=true]::after,.metalAdminChoice[aria-pressed=true]::after{content:"";position:absolute;right:3px;bottom:3px;width:8px;height:8px;background:#007669;border-radius:50%;border:2px solid #fff}

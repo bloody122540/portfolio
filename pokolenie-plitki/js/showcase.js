@@ -48,8 +48,25 @@ const questions=gt.faq.filter(([q,a])=>q?.trim()&&a?.trim());
 function specials() { if(!offers.length)return "";
   return `<section class="offers" id="offers"><div class="wrap row heading"><h2>Акции</h2></div><div class="rail" role="group" tabindex="0" aria-label="Акции">${offers.map(([n, t, date, img], i) => `<button data-offer="${i}" class="offer"><img loading="lazy" decoding="async" draggable="false" alt="" src="/portfolio/pokolenie-plitki/assets/${esc(img)}.webp"><span><strong>−${n}%</strong><b>${t}</b>${date}</span></button>`).join("")}</div></section>`;
 }
+function menuDepartments() {
+  return liveStructure().rows.filter(row => row.menu && products.some(p => inDepartment(p, row.id)));
+}
 function materials() {
-  return `<section class="wrap" id="materials"><div class="row heading"><h2>Каталог материалов</h2><a class="underline" href="#catalog">Весь каталог</a></div><div class="panels">${[0, 4, 5, 3].map((c, i) => `<a href="#catalog/${c}"><img loading="lazy" decoding="async" src="/portfolio/pokolenie-plitki/assets/material${i}.webp" alt="">${c === 3 ? '<span class="floorTypes">Ламинат и кварцвинил</span>' : ""}<h3>${categories[c]}</h3></a>`).join("")}</div><div class="other">${[1, 2, 6, 7, 8, 9].map((i) => link("catalog/" + i, categories[i])).join("")}</div></section>`;
+  const covers = {
+    0: "material0-small", 1: "department-1", 2: "department-2",
+    3: "material3-small", 4: "material1-small", 5: "material2-small",
+    7: "department-7", 8: "department-8", 9: "department-9"
+  };
+  const rows = menuDepartments();
+  if (!rows.length) return "";
+  const panels = rows.map(({id, name}) => {
+    const photo = covers[id] ? "/portfolio/pokolenie-plitki/assets/preview/" + covers[id] + ".webp"
+      : tilePhoto(products.find(p => inDepartment(p,id) && p.photos?.length)?.photos[0]);
+    const image = photo ? `<img loading="lazy" decoding="async" src="${esc(photo)}" alt="">` : "";
+    const caption = id === 3 ? '<span class="floorTypes">Ламинат и кварцвинил</span>' : "";
+    return `<a href="#catalog/${id}">${image}<h3>${esc(name)}</h3>${caption}</a>`;
+  });
+  return `<section class="wrap" id="materials" aria-labelledby="materialsTitle"><div class="row heading"><h2 id="materialsTitle">Каталог материалов</h2><a class="underline" href="#catalog">Весь каталог</a></div><nav class="panels" aria-label="Группы материалов">${panels.join("")}</nav></section>`;
 }
 function ticker(title, inner, type) {
   return `<section class="ticker ${type}"><div class="wrap heading"><h2>${title}</h2></div><div class="window" role="group" tabindex="0" aria-label="${title}"><div class="belt"><div>${inner}</div></div></div></section>`;

@@ -298,7 +298,7 @@ function toggleMenu(open) {
   }
 }
 function drawMenu() {
-  const menuRows=liveStructure().rows.filter(r=>r.menu&&products.some(p=>inDepartment(p,r.id)));
+  const menuRows=menuDepartments();
   if(!menuRows.length)return;
   if (!menuRows.some(r=>r.id===category)) { category=menuRows[0].id; country=menuBrand=""; }
   const off=menuRows.find(r=>r.id===category).off;

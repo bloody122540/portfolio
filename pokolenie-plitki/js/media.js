@@ -134,6 +134,12 @@ function productViewer(p, detail = false) {
   return `<div class="viewer ${tileStudioClass(p)} ${emcSurface?"emcSurface":""} ${surface?"wideSlab":p.cat===1?"verticalSlab":emcSurface&&/^(30|120) × \1 см$/.test(p.attrs.Формат)?"squareSlab":""} ${detail ? "large" : ""}"><div class="frames" role="group" tabindex="0" aria-label="Фото товара">${frames}</div>${showroomFlag(p)}${slides.length > 1 ? `<button class="prev" data-turn="-1" aria-label="Предыдущее фото">${chevron}</button><button class="next" data-turn="1" aria-label="Следующее фото">${chevron}</button><div class="selectors">${slides.map(({ src }, i) => `<button data-index="${i}" aria-label="Фото ${i + 1}" aria-pressed="${!i}">${detail ? (src ? `<img loading="lazy" decoding="async" src="${esc(tilePhoto(src))}" alt="">` : texture(p)) : ""}</button>`).join("")}</div>` : ""}</div>`;
 }
 const productGlides = new WeakMap();
+function markGalleryFrame(view, index) {
+  view.querySelectorAll("[data-index]").forEach((button, i) => {
+    const pressed = String(i === index);
+    if (button.getAttribute("aria-pressed") !== pressed) button.setAttribute("aria-pressed", pressed);
+  });
+}
 function slideProduct(view, index) {
   const track = view.querySelector(".frames");
   const n = track.children.length;
@@ -141,6 +147,8 @@ function slideProduct(view, index) {
   loadTileFrame(track.children[target]);
   const left = target * track.clientWidth;
   productGlides.get(track)?.tween.kill();
+  const scene = view.classList.contains("roomViewer");
+  if (scene) markGalleryFrame(view, target);
   if (reduceMotion.matches) {
     track.scrollLeft = left;
     return;
@@ -149,6 +157,7 @@ function slideProduct(view, index) {
   const finish = () => {
     track.style.scrollSnapType = "";
     productGlides.delete(track);
+    if (scene && track.clientWidth) markGalleryFrame(view, Math.round(track.scrollLeft / track.clientWidth));
   };
   const tween = gsap.to(track,{
     scrollLeft:left, duration:.56, ease:"power2.inOut",
@@ -172,9 +181,9 @@ document.addEventListener(
       loadTileFrame(track.children[Math.floor(position)]);
       loadTileFrame(track.children[Math.ceil(position)]);
     }
-    track.parentElement
-      .querySelectorAll("[data-index]")
-      .forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+    if (!productGlides.has(track) || !track.parentElement.classList.contains("roomViewer")) {
+      markGalleryFrame(track.parentElement, i);
+    }
     track.parentElement.classList.toggle("later", i > 0);
     if (track.parentElement.classList.contains("tileStudio")) track.parentElement.classList.toggle("showingSlab", i > 0 && !!track.children[i]?.classList.contains("slabFace"));
   },

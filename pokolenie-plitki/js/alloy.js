@@ -10,7 +10,7 @@ const gtMetal=(()=>{
  }
  function chip(s){
   const style=styles(s)
-  return style?'<i aria-hidden="true" class="metalCube" style="'+style+'"></i>':'<i class="metalText">'+esc(s||'Вариант')+'</i>'
+  return style?'<i aria-hidden="true" class="metalCube'+(sample(s)[0]>=49?' metalFull':'')+'" style="'+style+'"></i>':'<i class="metalText">'+esc(s||'Вариант')+'</i>'
  }
  const isProfile=p=>p?.kind==='profile'||p?.cat===9
  function photoData(p){
