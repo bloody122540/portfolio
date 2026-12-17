@@ -85,8 +85,8 @@ function Practice(){
 function Gallery({nike=false}){
   const [i,pick]=useState(0),[size,setSize]=useState(41),touch=useRef();
   const photos=nike?['right','left','back'].map(s=>'../nike-air-mag/images/product-slides/nike-air-mag-'+s+'.webp'):
-    [1,4,3].map(n=>'../hazze/images/portfolio/portfolio-'+n+'.jpg').concat('../hazze/images/blog/blog-5.jpg');
-  const label=nike?['Справа','Слева','Сзади']:['Портрет в шляпе','Портрет с розой','Синий свет','Пурпурный свет'];
+    ['neon','gold','rose','blue'].map(id=>'../hazze/images/edition/'+id+'.webp');
+  const label=nike?['Справа','Слева','Сзади']:['Портрет в зеркальных очках','Портрет в шляпе','Портрет с розой','Портрет в синем свете'];
   const slide=d=>pick(n=>(n+d+photos.length)%photos.length);
   return <div className={nike?'shoe-sample':'editorial-sample'}>
     <div className="try-image" onTouchStart={e=>touch.current=e.touches.length===1?e.touches[0]:null}

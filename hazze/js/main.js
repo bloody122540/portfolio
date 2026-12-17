@@ -50,9 +50,12 @@ const key = 'hazze.references.v1';
 const saved = new Set();
 const params = new URLSearchParams(location.search);
 const ids = all('.look, .choices button').map(el => el.dataset.id || el.dataset.save);
+function readSelection() {
 try {
   for (const id of JSON.parse(sessionStorage.getItem(key) || '[]')) if (ids.includes(id)) saved.add(id);
 } catch { /* Storage is optional. The brief link also carries the selection. */ }
+}
+readSelection();
 for (const id of (params.get('looks') || '').split(',')) if (ids.includes(id)) saved.add(id);
 const finishes = new Map();
 function readFinishes(list) {
@@ -110,6 +113,18 @@ all('[data-save]').forEach(button=>button.addEventListener('click',()=>{
   if (one('#review') && !one('#review').hidden) editBrief(false);
 }));
 updateSelection();
+window.addEventListener('pageshow', event=>{
+  if (!event.persisted || !ids.length) return;
+  try {
+    if (sessionStorage.getItem(key)===null) return;
+    saved.clear();
+    finishes.clear();
+    readSelection();
+    readFinishes(sessionStorage.getItem(key+'.finishes') || '');
+    updateSelection();
+    if (form && !review.hidden) editBrief(false);
+  } catch { /* The current page still has its own choices. */ }
+});
 
 function swipe(el, change) {
   let start;
@@ -146,9 +161,9 @@ function initGallery() {
   one('.views').hidden=false;
   function showTitle(node,shot) {
     const [first,second] = shot.name.split(' ');
-    const italic=document.createElement('em');
-    italic.textContent=second;
-    node.replaceChildren(first+' ',italic);
+    const line=document.createElement('span');
+    line.textContent=second;
+    node.replaceChildren(first+' ',line);
   }
 
   // Decode before revealing a new print. An interrupted transition keeps the last frame.
@@ -159,6 +174,7 @@ function initGallery() {
     const request=++ticket;
     const shot=shots.get(thumbnails[next].dataset.look);
     const image=shot.image.cloneNode();
+    image.removeAttribute('srcset');
     image.loading='eager';
     image.dataset.id=shot.id;
     try { await image.decode(); } catch {
@@ -173,33 +189,25 @@ function initGallery() {
     cancelIntro(old);
     exposure.replaceChildren(old,image);
     cancelIntro(image);
-    // Opening shutter blades. All strips share one undistorted image.
-    const shutter = progress => {
-      const points=[];
-      for(let i=0;i<5;i++){
-        const w=Math.min(100,Math.max(0,progress*136-Math.abs(2-i)*18));
-        const l=step>0?0:100, r=step>0?w:100-w;
-        points.push(l+'% '+(20*i)+'%',r+'% '+(20*i)+'%',r+'% '+(20*i+20)+'%',l+'% '+(20*i+20)+'%');
-      }
-      return 'polygon('+points.join(',')+')';
-    };
-    const transition = animate(image,[
-      {clipPath:shutter(0),transform:'scale(1.065)',filter:'saturate(.2)'},
-      {clipPath:shutter(.38),transform:'scale(1.043)',filter:'saturate(.6)',offset:.3},
-      {clipPath:shutter(.74),transform:'scale(1.02)',filter:'saturate(1)',offset:.58},
-      {clipPath:shutter(1),transform:'scale(1.012)',filter:'saturate(1)',offset:.8},
-      {clipPath:shutter(1),transform:'none'}
-    ],880);
+    // The edge of the incoming print and the outgoing image move at different speeds.
+    const sign = step>0 ? 1 : -1;
+    const edge = sign>0?'inset(0 0 0 100%)':'inset(0 100% 0 0)';
+    old.alt='';
+    animate(old,[{transform:'none'},{transform:'translateX('+(-sign*12)+'%) scale(1.09)'}],910);
+    const transition=animate(image,[
+      {clipPath:edge,transform:'scale(1.12) translateX('+(sign*5)+'%)'},
+      {clipPath:'inset(0)',transform:'scale(1.025)',offset:.74},
+      {clipPath:'inset(0)',transform:'none'}
+    ],910);
     if (transition) transition.onfinish=()=>old.remove();
     else old.remove();
     one('.label',cover).textContent=shot.category;
     showTitle(headline,shot);
-    one('.intro').textContent=shot.summary;
     cta.dataset.open=shot.id;
     one('.meter b').textContent=number(current+1);
     one('.meter span').style.setProperty('--offset',current*100+'%');
     thumbnails.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===current)));
-    all('.copy > *:not(.cta)').forEach((el,i)=>{
+    all('.copy > :is(h1,.label)').forEach((el,i)=>{
       el.getAnimations().forEach(a=>a.cancel());
       animate(el,[{opacity:0,transform:'translateY(16px)',clipPath:'inset(0 0 90% 0)'},{opacity:1,transform:'none',clipPath:'inset(0)'}],590,45*i);
     });
@@ -209,9 +217,35 @@ function initGallery() {
   all('[data-step]',cover).forEach(button=>button.onclick=()=>changeCover(Number(button.dataset.step)));
   swipe(cover,changeCover);
 
+  const compare=one('.compare');
+  const proof=one('.proof');
+  const range=one('input',proof);
+  const print=one('.print');
+  function revealOriginal() {
+    one('.lightbox').style.setProperty('--reveal',range.value+'%');
+    range.setAttribute('aria-valuetext',range.value+'% original');
+  }
+  range.oninput=revealOriginal;
+  function previewSplit(open) {
+    one('.original-print')?.remove();
+    compare.setAttribute('aria-pressed',String(open));
+    proof.hidden=!open;
+    if (!open) return;
+    const original=one('img',print).cloneNode();
+    original.classList.add('original-print');
+    original.alt='';
+    print.append(original);
+    one('.finish-name',proof).textContent=print.dataset.finish;
+    range.value=50;
+    revealOriginal();
+    range.focus({preventScroll:true});
+  }
+  compare.onclick=()=>previewSplit(proof.hidden);
   function setFinish() {
     const finish=finishes.get(sequence[viewing]) || 'original';
-    one('.print').dataset.finish=finish;
+    print.dataset.finish=finish;
+    compare.hidden=finish==='original';
+    previewSplit(!compare.hidden&&!proof.hidden);
     all('[data-grade]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.grade===finish)));
   }
   for(const btn of all('[data-grade]')) btn.onclick=()=>{
@@ -227,7 +261,9 @@ function initGallery() {
     const shot=shots.get(sequence[viewing]);
     const photo=shot.image.cloneNode();
     photo.loading='eager';
-    if (shot.id==='neon') photo.classList.add('wide');
+    photo.removeAttribute('srcset');
+    previewSplit(false);
+    if(Number(photo.getAttribute('width'))>Number(photo.getAttribute('height'))) photo.classList.add('wide');
     one('.print').replaceChildren(photo);
     setFinish();
     one('.details .label').textContent=shot.category;
@@ -262,11 +298,14 @@ function initGallery() {
   });
   one('.close').onclick=()=>dialog.close();
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
-  dialog.addEventListener('close',()=>source?.focus({preventScroll:true}));
+  dialog.addEventListener('close',()=>{
+    previewSplit(false);
+    source?.focus({preventScroll:true});
+  });
   all('[data-step]',dialog).forEach(button=>button.onclick=()=>showPhoto(Number(button.dataset.step)));
   swipe(one('.print'),showPhoto);
   document.addEventListener('keydown',e=>{
-    if (e.altKey || e.ctrlKey || e.metaKey || !['ArrowLeft','ArrowRight'].includes(e.key)) return;
+    if (e.target===range || e.altKey || e.ctrlKey || e.metaKey || !['ArrowLeft','ArrowRight'].includes(e.key)) return;
     const step=e.key==='ArrowRight'?1:-1;
     if (dialog.open) showPhoto(step);
     else if (cover.contains(e.target) || (e.target===document.body && cover.getBoundingClientRect().bottom>innerHeight/2)) changeCover(step);
@@ -276,14 +315,18 @@ function initGallery() {
   all('[data-view]').forEach(button=>button.onclick=()=>{
     if (button.getAttribute('aria-pressed')==='true') return;
     const cards=all('.look');
-    const before=cards.map(card=>card.getBoundingClientRect());
+    const boxes=cards.map(card=>one('.frame',card));
+    const before=boxes.map(el=>el.getBoundingClientRect());
     gallery.classList.toggle('list',button.dataset.view==='list');
     all('[data-view]').forEach(el=>el.setAttribute('aria-pressed',String(button===el)));
-    const after=cards.map(card=>card.getBoundingClientRect());
-    cards.forEach((card,i)=>{
-      card.getAnimations().forEach(a=>a.cancel());
-      const dx=before[i].left-after[i].left,dy=before[i].top-after[i].top;
-      animate(card,[{transform:'translate('+dx+'px,'+dy+'px)',opacity:.1},{transform:'none',opacity:1}],540,i*26);
+    const after=boxes.map(el=>el.getBoundingClientRect());
+    boxes.forEach((frame,i)=>{
+      frame.getAnimations().forEach(a=>a.cancel());
+      const dx=before[i].left-after[i].left, dy=before[i].top-after[i].top;
+      const scale=Math.min(before[i].width/after[i].width,before[i].height/after[i].height);
+      animate(frame,[{transformOrigin:'left top',transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')'},
+        {transformOrigin:'left top',transform:'none'}],640,i*15);
+      animate(one('a > div:last-child',cards[i]),[{opacity:0},{opacity:1}],300,180);
     });
   });
 }

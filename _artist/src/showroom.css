@@ -33,6 +33,7 @@
 .shoe-sample .try-options button{min-width:44px}
 .contact-sheet button{border:2px solid transparent;padding:2px}
 .contact-sheet [aria-pressed=true]{border-color:var(--wine)}
+.editorial-sample .try-image img,.editorial-sample .contact-sheet img{object-fit:cover;object-position:69% 34%}
 .contact-sheet img{width:clamp(50px,5.5vw,100px);height:clamp(44px,3.8vw,72px);object-fit:cover}
 .coach-sample .try-image{display:flex;max-width:min(100%,61svh);margin:auto}
 .coach-sample button{position:relative;flex:1;min-width:0;transition:flex .63s cubic-bezier(.2,.8,.2,1)}

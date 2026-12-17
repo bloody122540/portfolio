@@ -4,7 +4,7 @@ export const projects = [
     "name": "Hazze",
     "type": "Студия моды",
     "status": "",
-    "description": "Перенёс с WordPress 22 страницы, включая портфолио, услуги и блог. Адаптировал их для телефонов."
+    "description": "Перенёс с WordPress 22 страницы. Добавил галерею съёмок, сравнение обработки и подборку кадров для брифа."
   },
   {
     "slug": "pokolenie-plitki",
