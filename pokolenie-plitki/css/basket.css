@@ -90,3 +90,52 @@ main .layout #results .grid:has(> .productTile) {
 .tileTotal output{display:block;color:#002339;font-size:clamp(24px,2vw,32px);font-weight:600}
 .tileCalc .basketAdd{padding:12px 20px;margin:0;font-size:16px;border:0;min-height:50px}
 .tileCalc .basketAdd:hover{background:#003343}
+main .basketLayout{grid-template-columns:minmax(0,1.65fr) minmax(330px,1fr);gap:clamp(22px,3vw,52px);align-items:start}
+.basketLayout .basketSummary{padding:clamp(20px,2.1vw,32px);border:1px solid #d5e5e3;background:#f1f6f5;color:#073942;min-width:0}
+.basketLayout .basketSummary h2{font-size:clamp(26px,2vw,34px);line-height:1.15;margin:0 0 14px}
+.basketTotals{border-top:1px solid #ccdedc;padding:14px 0 18px}
+.basketTotals>div{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;font-size:15px}
+.basketTotals strong{font-size:21px;font-weight:600;line-height:1.25;font-variant-numeric:tabular-nums}
+.basketTotals small,.basketDemo{display:block;color:#466368;font-size:14px;line-height:1.45;margin:6px 0 0}
+.basketLayout #basketForm{gap:12px;font-size:15px;margin:0;min-width:0;grid-template-columns:minmax(0,1fr)}
+.basketLayout #basketForm label{font-weight:500;min-width:0;gap:6px;margin:0}
+.basketLayout #basketForm :is(input:not([type=checkbox]),textarea){background:white;color:#073942;min-width:0;box-sizing:border-box;font-size:16px;font-weight:400;border-radius:10px;padding:12px 14px;resize:vertical}
+.basketLayout #basketForm :is(input,textarea,summary,button):focus-visible{outline:2px solid #006a70;outline-offset:2px}
+#basketForm summary{cursor:pointer;line-height:1.45;color:#005865;padding:5px 0;font-size:14px;font-weight:500}
+#basketForm details label{margin-top:10px}
+.basketLayout #basketForm .basketConsent{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;font-weight:400;line-height:1.4;font-size:13px}
+#basketForm .basketConsent a,.basketSummary .dsText{text-decoration:underline;text-underline-offset:3px;color:#045860}
+#basketForm output:empty{display:none}
+#basketForm output{color:#8e3024;line-height:1.4;font-size:14px}
+#basketForm .primary{width:100%;margin:2px 0 0;padding:13px 10px;min-height:48px;font-size:16px;border-radius:28px}
+#basketForm .primary:disabled{opacity:.7;cursor:progress}
+.basketSummary .dsText{display:block;width:fit-content;margin:16px auto 0;font-size:14px}
+#basketForm .basketDemo{margin:0;padding:10px 12px;background:#dcece8;border-radius:8px;color:#15494b}
+main .basketRow{gap:clamp(12px,1.5vw,20px)}
+.basketRow>div{min-width:0;overflow-wrap:anywhere}
+.basketRow .basketName{line-height:1.3}
+.basketRow .basketPrice b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.basketLayout .basketRow .qStep{max-width:230px}
+main .availability:is([data-stock-state=usual],[data-stock-state=available]){font-weight:550}
+.availability:is([data-stock-state=usual],[data-stock-state=available])::before{content:"";display:inline-block;width:.5em;height:.5em;border-radius:50%;background:currentColor;vertical-align:.12em;margin-right:.45em}
+.availability[data-stock-state=usual]::before{background:transparent;box-shadow:inset 0 0 0 1.5px currentColor}
+@media(max-width:980px){
+  main .basketLayout{grid-template-columns:minmax(0,1fr) minmax(300px,.8fr);gap:20px}
+  .basketLayout .basketRow{grid-template-columns:62px minmax(0,1fr);align-items:start}
+  .basketLayout .basketPrice{grid-column:2;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;text-align:left}
+  .basketLayout .basketPrice button{margin:0;padding:6px 0}
+}
+@media(max-width:760px){
+  main .basketLayout{grid-template-columns:minmax(0,1fr);margin-top:18px}
+  .basketLayout .basketSummary{padding:20px 16px}
+  .basketLayout .basketRow{padding:16px 0;grid-template-columns:clamp(48px,16vw,86px) minmax(0,1fr)}
+  .basketLayout .basketRow .qStep button{height:36px;flex-basis:36px}
+  #basketForm summary{padding:10px 0}
+}
+body>header.isRetracted.basketUpdated{translate:0 0;pointer-events:auto}
+.basketLayout .basketRow small:empty{display:none}
+.basketJump{display:none}
+#basketForm{scroll-margin-top:135px}
+@media(max-width:760px){
+  .basketJump{display:block;color:#005865;background:#edf5f4;border:0;border-radius:22px;font:inherit;font-weight:550;font-size:15px;min-height:44px;width:100%;margin-bottom:16px}
+}

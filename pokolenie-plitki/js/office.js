@@ -252,11 +252,11 @@ function demoInfo(){
  modal('<h2>Демонстрационная версия</h2><p>Вход в кабинет и отправка заявок будут доступны на основном сайте. Выбранные товары остаются в корзине этого браузера.</p><a class="primary" href="#basket">Моя корзина</a>')
 }
 document.addEventListener('click',e=>{
- if(e.target.closest('[data-account],a[href="#profile"],[data-basket-checkout],a[href^="mailto:"]')){
+ if(e.target.closest('[data-account],a[href="#profile"],a[href^="mailto:"]')){
   e.preventDefault();e.stopImmediatePropagation();demoInfo()
  }
 },true)
 document.addEventListener('submit',e=>{
- if(e.target.id==='search'||e.target.id==='sampleOrder'||e.target.matches('.gtTalk'))return
+ if(e.target.id==='basketForm'||e.target.id==='search'||e.target.id==='sampleOrder'||e.target.matches('.gtTalk'))return
  e.preventDefault();e.stopImmediatePropagation();demoInfo()
 },true)

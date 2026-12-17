@@ -15,18 +15,23 @@ function publicStock(p, now=Date.now()) {
   const age=now-Number(p.stockAt)*1000;
   return Number.isFinite(p.stock) && age>=0 && age<stockDay ? p.stock : null;
 }
-function availabilityText(p) {
-  const qty=publicStock(p);
-  return qty==null?"По запросу":qty>0?"В наличии":"Нет в наличии";
+function usuallyStocked(p) {
+  if (p.stock != null) return false;
+  const brand = String(p.brand || "").trim();
+  return (p.cat === 8 && /^hi *wood$/i.test(brand)) || (p.cat === 9 && /^neexy$/i.test(brand));
 }
-const stockLabel = (p) => {
-  const qty=publicStock(p);
-  const state=qty==null?"pending":qty>0?"available":"empty";
-  const label=qty==null?"Наличие по запросу":qty>0
-    ? "В наличии · "+areaText(qty)+" "+esc(p.unit)
-    : "Нет в наличии";
-  const until=qty==null?"":' data-valid-until="'+(p.stockAt*1000+stockDay)+'"';
-  return '<small class="availability" data-stock-state="'+state+'"'+until+'>'+label+'</small>';
+function availabilityText(p) {
+  const qty = publicStock(p);
+  if (qty != null) return qty > 0 ? "В наличии" : "Нет в наличии";
+  return usuallyStocked(p) ? "Обычно в наличии" : "По запросу";
+}
+const stockLabel = p => {
+  const qty = publicStock(p);
+  const state = qty == null ? (usuallyStocked(p) ? "usual" : "pending") : qty > 0 ? "available" : "empty";
+  const label = state === "available" ? "В наличии · " + areaText(qty) + " " + esc(p.unit)
+    : state === "pending" ? "Наличие по запросу" : availabilityText(p);
+  const until = qty == null ? "" : ' data-valid-until="' + (p.stockAt*1000 + stockDay) + '"';
+  return '<small class="availability" data-stock-state="' + state + '"' + until + '>' + label + '</small>';
 };
 {
   let timer;

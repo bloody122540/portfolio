@@ -10,7 +10,7 @@ function addToBasketButton(p) {
   return `<button type="button" class="basketAdd" data-basket-add="${esc(p.id)}">${bagIcon}В корзину</button>`;
 }
 function flyBasketSample(button, product) {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !Element.prototype.animate) return;
+
   const bag = document.querySelector(".basketLink");
   const card = button.closest(".productTile,.detail,.quickView");
   const picture = card?.querySelector(".frames, .viewer, .finishPreview");
@@ -22,6 +22,10 @@ function flyBasketSample(button, product) {
   const boundsBeforeClose = picture?.getBoundingClientRect();
   if (modal) modal.close();
   header.classList.remove("isRetracted");
+  header.classList.add("basketUpdated");
+  clearTimeout(flyBasketSample.timeout);
+  flyBasketSample.timeout = setTimeout(() => header.classList.remove("basketUpdated"), 1600);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !Element.prototype.animate) return;
   const iconBounds = bag.querySelector("svg").getBoundingClientRect();
   const headerTop = header.getBoundingClientRect().top;
   const target = {left:iconBounds.left, top:iconBounds.top - Math.min(0, headerTop),
@@ -74,23 +78,64 @@ function refreshBag() {
   bag.setAttribute("aria-label", "Корзина, позиций: " + count);
 }
 function positionText(row) {
-  return [row.name, row.sku && "арт. " + row.sku, row.tone, areaText(row.qty) + " " + row.unit,row.label,
+  return [row.name, row.sku && "арт. " + row.sku, row.tone, row.label || areaText(row.qty) + " " + row.unit,
     row.price == null ? "цена по запросу" : basketMoney(row.price * row.qty)].filter(Boolean).join(" · ");
+}
+function quantityHint(row) {
+  return row.label === areaText(row.asked || row.qty) + " " + row.unit ? "" : row.label || "";
 }
 function basketPage() {
   const rows = updateBasketRows(readList(basketKey));
   if (!rows.length) return page("Корзина", '<p>Здесь появятся выбранные материалы.</p><a class="primary" href="#catalog">Открыть каталог</a>');
-  const total = rows.reduce((sum,row) => sum + row.qty * (row.price || 0), 0);
-  return page("Корзина", `<div class="basketLayout"><div>${rows.map((row,i)=>{
-    if(!item(row.id))return `<article class="basketRow"><span></span><div>${esc(row.name)}<small>Снят с продажи</small></div><div class="basketPrice"><button type="button" data-basket-remove="${i}">Удалить</button></div></article>`
+  const blocked = rows.some(row => !item(row.id));
+  return page("Корзина", `<div class="basketLayout"><div class="basketItems">
+    ${!blocked && rows.length>1 ? '<button type="button" class="basketJump" aria-controls="basketForm">Перейти к заявке ↓</button>' : ""}${rows.map((row,i)=>{
+    if(!item(row.id))return `<article class="basketRow"><span></span><div>${esc(row.name)}<small>Снят с продажи</small></div><div class="basketPrice"><button type="button" data-basket-remove="${i}" aria-label="Удалить ${esc(row.name)}">Удалить</button></div></article>`
     const photo = item(row.id) && tilePhoto(slidesFor(item(row.id))[0]?.src);
-    return `<article class="basketRow"><a class="basketThumb" aria-label="Открыть товар" href="#product/${encodeURIComponent(row.id)}">${photo ? '<img'+gtMetal.photoData(item(row.id))+' loading="lazy" decoding="async" alt="" src="'+esc(photo)+'">' : bagIcon}</a><div><a class="basketName" href="#product/${encodeURIComponent(row.id)}">${esc(row.name)}</a><small>${[row.sku && "Арт. "+row.sku,row.tone].filter(Boolean).map(esc).join(" · ")}</small>${stockLabel(item(row.id))}${qtyStep(row.unit,row.asked||row.qty,'data-basket-qty="'+i+'"')}<small>${esc(row.label||'')}</small></div><div class="basketPrice"><b>${row.price == null ? "По запросу" : basketMoney(row.qty*row.price)}</b><button type="button" data-basket-remove="${i}">Удалить</button></div></article>`;
-  }).join("")}</div><section class="basketSummary"><h2>Ваша подборка</h2><p>Позиций <b>${rows.length}</b></p><p>Стоимость материалов <b data-basket-total aria-live="polite">${rows.every(r=>r.price==null)?"По запросу":basketMoney(total)}</b></p><small>Заявка без оплаты. Наличие и доставку согласуем по телефону.</small>${rows.some(r=>!item(r.id))?'<p>Удалите снятые с продажи товары для оформления заявки.</p>':'<button class="primary" data-basket-checkout>Оформить заявку</button>'}<a href="#profile" class="dsText">Сохранить как смету</a></section></div>`);
+    return `<article class="basketRow"><a class="basketThumb" aria-label="Открыть товар ${esc(row.name)}" href="#product/${encodeURIComponent(row.id)}">${photo ? '<img'+gtMetal.photoData(item(row.id))+' loading="lazy" decoding="async" alt="" src="'+esc(photo)+'">' : bagIcon}</a><div><a class="basketName" href="#product/${encodeURIComponent(row.id)}">${esc(row.name)}</a><small>${[row.sku && "Арт. "+row.sku,row.tone].filter(Boolean).map(esc).join(" · ")}</small>${stockLabel(item(row.id))}${qtyStep(row.unit,row.asked||row.qty,'data-basket-qty="'+i+'"')}<small>${esc(quantityHint(row))}</small></div><div class="basketPrice"><b>${row.price == null ? "По запросу" : basketMoney(row.qty*row.price)}</b><button type="button" data-basket-remove="${i}" aria-label="Удалить ${esc(row.name)}">Удалить</button></div></article>`;
+  }).join("")}</div><section class="basketSummary" aria-labelledby="basketHeading">
+    <h2 id="basketHeading">Ваша заявка</h2>
+    <div class="basketTotals" aria-live="polite">${basketTotals(rows)}</div>
+    ${blocked ? "<p>Удалите снятые с продажи товары, чтобы продолжить.</p>" : checkoutForm()}
+
+  </section></div>`);
+}
+function basketTotals(rows) {
+  const known = rows.filter(r => r.price != null);
+  const partial = known.length > 0 && known.length < rows.length;
+  const total = known.reduce((sum,r) => sum + r.price*r.qty,0);
+  const price = known.length ? (partial ? "от " : "") + basketMoney(total) : "По запросу";
+  return `<div><span>Позиций · ${rows.length}</span><strong data-basket-total>${price}</strong></div>
+    ${partial ? "<small>В сумму включены только позиции с указанной ценой.</small>" : ""}
+`;
+}
+function syncBasketTotal(rows) {
+  document.querySelector(".basketTotals").innerHTML = basketTotals(rows);
+}
+function checkoutForm() {
+
+  return `<form id="basketForm" method="post" aria-label="Заявка на материалы">
+    <small class="basketDemo">Демоверсия. Используйте тестовые данные. Контакты не сохраняются и не отправляются.</small>
+    <label>Имя<input name="name" autocomplete="off" maxlength="120" placeholder="Как к вам обращаться" required></label>
+    <label>Телефон<input name="phone" type="tel" autocomplete="off" maxlength="24" placeholder="+7 (___) ___-__-__" required></label>
+    <details><summary>Добавить почту или комментарий</summary>
+      <label>Электронная почта<input type="email" name="email" maxlength="254" autocomplete="off"></label>
+      <label>Комментарий<textarea name="comment" rows="2" maxlength="800" placeholder="Когда удобно позвонить?"></textarea></label>
+    </details>
+    <label class="basketConsent"><input type="checkbox" name="consent" required><span>Соглашаюсь на <a href="#consent" target="_blank" rel="noopener">обработку персональных данных</a></span></label>
+    <output role="alert"></output>
+    <button class="primary" type="submit" data-basket-checkout>Проверить заявку</button>
+  </form>`;
 }
 document.addEventListener("click", event => {
+  if (event.target.closest(".basketJump")) {
+    const form = document.getElementById("basketForm");
+    form.elements.namedItem("name").focus({preventScroll:true});
+    form.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
+    return;
+  }
   const add = event.target.closest("[data-basket-add]");
   const remove = event.target.closest("[data-basket-remove]");
-  if (event.target.closest("[data-basket-checkout]")) return demoInfo();
   if (!add && !remove) return;
   const rows = readList(basketKey);
   if (remove) rows.splice(Number(remove.dataset.basketRemove),1);
@@ -110,7 +155,19 @@ document.addEventListener("click", event => {
   }
   localStorage.setItem(basketKey,JSON.stringify(rows));
   refreshBag();
-  if (remove) render();
+  if (remove) {
+    const form = document.getElementById("basketForm");
+    if (!rows.length || !form) return render();
+    remove.closest(".basketRow").remove();
+    if (rows.length === 1) document.querySelector(".basketJump")?.remove();
+    document.querySelectorAll(".basketRow").forEach((el,i) => {
+      el.querySelector("[data-basket-remove]").dataset.basketRemove = i;
+      el.querySelector("[data-basket-qty]").dataset.basketQty = i;
+    });
+    syncBasketTotal(rows);
+    const names = document.querySelectorAll(".basketName");
+    names[Math.min(+remove.dataset.basketRemove, names.length - 1)]?.focus({preventScroll:true});
+  }
   if (add) { flyBasketSample(add, item(add.dataset.basketAdd)); add.textContent = "Добавлено ✓"; setTimeout(()=>{add.innerHTML=bagIcon+"В корзину"},1100); }
 });
 document.addEventListener("change", event => {
@@ -124,12 +181,48 @@ document.addEventListener("change", event => {
   localStorage.setItem(basketKey,JSON.stringify(rows));
   const article = field.closest(".basketRow");
   field.value = areaText(row.asked || row.qty);
-  field.closest(".qStep").nextElementSibling.textContent = row.label || "";
+  field.closest(".qStep").nextElementSibling.textContent = quantityHint(row);
   article.querySelector(".basketPrice b").textContent = row.price == null ? "По запросу" : basketMoney(row.qty * row.price);
-  const total = rows.reduce((sum, r) => sum + r.qty * (r.price || 0), 0);
-  document.querySelector("[data-basket-total]").textContent = rows.every(r => r.price == null) ? "По запросу" : basketMoney(total);
+  syncBasketTotal(rows);
 });
 
+document.addEventListener("input", e => {
+  if (e.target.form?.id === "basketForm") e.target.form.querySelector("output").textContent = "";
+});
+document.addEventListener("invalid", e => {
+  if (e.target.closest("#basketForm details")) e.target.closest("details").open = true;
+},true);
+document.addEventListener("submit", async event => {
+  const form = event.target;
+  if (form.id !== "basketForm") return;
+  event.preventDefault();
+  const submit = form.querySelector("[type=submit]");
+  if (submit.disabled || !form.reportValidity()) return;
+  const output = form.querySelector("output");
+  const field = form.elements;
+  output.textContent = "";
+  const name = field.namedItem("name").value.trim();
+  const phone = field.namedItem("phone").value.trim();
+
+  if (!name) {
+    output.textContent = "Укажите имя.";
+    field.namedItem("name").focus();
+    return;
+  }
+  if (!/^\+?[\d\s()\-]+$/.test(phone) || !/^\d{7,15}$/.test(phone.replace(/\D/g,""))) {
+    output.textContent = "Проверьте номер телефона. Введите от 7 до 15 цифр.";
+    field.namedItem("phone").focus();
+    return;
+  }
+  const rows = updateBasketRows(readList(basketKey));
+  if (!rows.length || rows.some(r => !item(r.id) || !tileInfo(item(r.id)).units.includes(r.unit) || !Number.isFinite(r.qty) || r.qty <= 0 || r.qty > 99999)) {
+    output.textContent = "Проверьте товары и количество в корзине.";
+    return;
+  }
+  modal(`<div class="basketSuccess" role="status"><h2>Проверка пройдена</h2><p>В демоверсии заявка не отправляется. Товары остались в корзине.</p><button class="primary" type="button" data-basket-back>Вернуться в корзину</button></div>`);
+  dialog.querySelector("[data-basket-back]").onclick = () => dialog.close();
+  form.reset();
+});
 document.querySelector(".bar [data-account]")?.insertAdjacentHTML("beforebegin",`<a href="#basket" class="basketLink" aria-label="Корзина">${bagIcon}<b></b></a>`);
 refreshBag();
-window.addEventListener("storage", event=>{if(event.key===basketKey){refreshBag();if(location.hash==="#basket" && !dialog.open)render();}});
+window.addEventListener("storage", event=>{if(event.key===basketKey){refreshBag();if(main.dataset.destination==="basket/" && !dialog.open)render();}});

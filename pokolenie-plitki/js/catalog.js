@@ -55,9 +55,9 @@ function catalogIndex(pool, cat, params) {
     if(combine && key==="Рисунок") incoming.push(...params.getAll("f.Эффект"));
     const values = [...set.keys()].sort((a,b)=>a.localeCompare(b,"ru",{numeric:true}));
     if(key==="Наличие")for(const v of incoming){
-      if(["В наличии","Нет в наличии","По запросу"].includes(v)&&!values.includes(v))values.push(v);
+      if(["В наличии","Обычно в наличии","Нет в наличии","По запросу"].includes(v)&&!values.includes(v))values.push(v);
     }
-    if(key==="Наличие" && values.some(v=>v!=="По запросу") && !set.has("По запросу"))values.push("По запросу");
+    if(key==="Наличие" && values.some(v=>v==="В наличии"||v==="Нет в наличии") && !set.has("По запросу"))values.push("По запросу");
     if (values.length===1 && set.get(values[0])===pool.length && !incoming.length) {
       if (["Формат","Материал","Поверхность"].includes(key)) fixed.push(values[0]);
       continue;
