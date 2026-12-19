@@ -1,0 +1,90 @@
+name: GT prices
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/gt-prices/**
+      - .github/workflows/gt-prices.yml
+  schedule:
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Проверка или обновление каталога
+        type: choice
+        options: [preview, publish, tests]
+        default: preview
+
+concurrency:
+  group: gt-prices
+  cancel-in-progress: false
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/gt-prices
+            pokolenie-plitki/showcase-data.js
+          sparse-checkout-cone-mode: false
+      - run: 'python3 -m pip install --require-hashes --only-binary=:all: -r .github/gt-prices/requirements.txt'
+      - run: python3 .github/gt-prices/test_prices.py
+  mail:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'push' && inputs.mode != 'tests'
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/gt-prices
+            pokolenie-plitki/showcase-data.js
+          sparse-checkout-cone-mode: false
+      - run: 'python3 -m pip install --require-hashes --only-binary=:all: -r .github/gt-prices/requirements.txt'
+      - name: Проверка почты и подготовка каталога
+        env:
+          GT_YANDEX_USER: ${{ secrets.GT_YANDEX_USER }}
+          GT_YANDEX_APP_PASSWORD: ${{ secrets.GT_YANDEX_APP_PASSWORD }}
+          GT_SUPPLIERS: ${{ secrets.GT_SUPPLIERS }}
+          GT_MODE: ${{ inputs.mode }}
+        run: |
+          set -eo pipefail
+          ulimit -v 1400000
+          python3 .github/gt-prices/inbox.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Публикация только проверенных цен и остатков
+        if: github.event_name == 'schedule' || inputs.mode == 'publish'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          file=pokolenie-plitki/showcase-data.js
+          if git diff --quiet -- "$file"; then exit 0; fi
+          test "$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)" = "$GITHUB_SHA"
+          old=$(git rev-parse "HEAD:$file")
+          python3 - "$old" "$file" <<'PY' | gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/$file" --input - --jq .commit.sha
+          import base64, json, sys
+          from pathlib import Path
+          data=base64.b64encode(Path(sys.argv[2]).read_bytes()).decode()
+          print(json.dumps(dict(message='Refresh GT retail prices and stock',branch='main',sha=sys.argv[1],content=data)))
+          PY
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq .status
+          for attempt in {1..18}; do
+            sleep 15
+            if curl --fail --silent --max-time 20 "https://bloody122540.github.io/portfolio/$file?check=$GITHUB_RUN_ID-$attempt" | cmp -s - "$file"; then
+              echo "Публикация на GitHub Pages проверена." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          done
+          echo "::error::Данные в GitHub записаны, проверьте сборку Pages."
+          exit 1

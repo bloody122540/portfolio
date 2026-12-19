@@ -1,0 +1,166 @@
+import base64
+import email.policy
+import imaplib
+import json
+import os
+import re
+import ssl
+import time
+from datetime import datetime, timedelta, timezone
+from email.parser import BytesParser
+from pathlib import Path
+
+from catalog import BRANDS, Invalid, MAX_SIZE, Plan, SITE, brand, encode, load, parse
+
+MSK=timezone(timedelta(hours=3))
+FOLDER='&'+base64.b64encode('Поставщики'.encode('utf-16be')).decode().rstrip('=').replace('/',',')+'-'
+MAX_MESSAGE=20*1024**2
+
+def config(raw):
+    parsed=json.loads(raw)
+    if not isinstance(parsed,dict):
+        raise Invalid('sender config')
+    senders={}
+    for addr,names in parsed.items():
+        if not re.fullmatch(r'[\w.+-]+@[\w.-]+\.[a-z]{2,}',addr.lower(),re.ASCII) or not isinstance(names,list) or not names:
+            raise Invalid('sender config')
+        senders[addr.lower()]={brand(n) for n in names}
+        if None in senders[addr.lower()]:
+            raise Invalid('sender brand')
+    return senders
+
+def sender(msg):
+    if len(msg.get_all('From',[]))!=1 or len(msg['From'].addresses)!=1:
+        return ''
+    return msg['From'].addresses[0].addr_spec.lower()
+
+def verified(msg,addr):
+    domain=re.escape(addr.split('@')[-1])
+    for raw in msg.get_all('Authentication-Results',[]):
+        line=' '.join(str(raw).lower().split())
+        if not re.match(r'^(?:[\w-]+\.)*yandex\.(?:net|ru|com)\s*;',line):
+            continue
+        for check in line.split(';')[1:]:
+            if re.search(r'\bdmarc=pass\b.*\bheader\.from='+domain+r'(\s|$)',check):
+                return True
+            if re.search(r'\bdkim=pass\b.*\bheader\.(?:d|i)=(?:[^\s]*@)?'+domain+r'(\s|$)',check):
+                return True
+        return False
+    return False
+
+def attachments(msg):
+    for part in msg.walk():
+        name=part.get_filename() or ''
+        ext=Path(name).suffix.lower()
+        if ext in {'.xls','.xlsx','.json'} and not part.is_multipart():
+            yield ext,part.get_payload(decode=True)
+
+def fetch(mail,uid,what):
+    status,result=mail.uid('FETCH',uid,what)
+    if status!='OK':
+        raise OSError()
+    parts=[p for p in result if isinstance(p,tuple)]
+    if len(parts)!=1 or len(parts[0])!=2:
+        raise OSError()
+    return parts[0]
+
+def received(meta):
+    field=re.search(rb'INTERNALDATE "([^"]+)"',meta)
+    if not field:
+        raise Invalid('date')
+    return int(datetime.strptime(field[1].decode().strip(),'%d-%b-%Y %H:%M:%S %z').timestamp())
+
+def inspect_mail(mail,now,senders,plan,report):
+    start=now-86400
+    date=datetime.fromtimestamp(start,timezone.utc)-timedelta(days=1)
+    for folder in ([FOLDER,'INBOX'] if senders else [FOLDER]):
+        if mail.select(folder,readonly=True)[0]!='OK':
+            raise Invalid('folder')
+        status,ids=mail.uid('SEARCH',None,'SINCE',date.strftime('%d-%b-%Y'))
+        if status!='OK' or not ids:
+            raise OSError()
+        found=ids[0].split()
+        if len(found)>1000:
+            raise Invalid('too many messages')
+        for uid in reversed(found):
+            meta,head=fetch(mail,uid,'(INTERNALDATE RFC822.SIZE BODY.PEEK[HEADER.FIELDS (FROM AUTHENTICATION-RESULTS)])')
+            stamp=received(meta)
+            if not start<stamp<=now:
+                continue
+            headers=BytesParser(policy=email.policy.default).parsebytes(head)
+            addr=sender(headers)
+            if senders and addr not in senders:
+                if folder==FOLDER:
+                    report['unlisted']+=1
+                continue
+            size=re.search(rb'RFC822.SIZE (\d+)',meta)
+            if not size or int(size[1])>MAX_MESSAGE:
+                raise Invalid('mail size')
+            _,raw=fetch(mail,uid,'(BODY.PEEK[])')
+            if len(raw)>MAX_MESSAGE:
+                raise Invalid('mail size')
+            msg=BytesParser(policy=email.policy.default).parsebytes(raw)
+            if sender(msg)!=addr:
+                raise Invalid('sender mismatch')
+            for ext,data in attachments(msg):
+                if senders and not verified(headers,addr):
+                    report['unverified']+=1
+                    continue
+                report['files']+=1
+                if report['files']>50:
+                    raise Invalid('attachment limit')
+                try:
+                    plan.stage(parse(data,ext),senders.get(addr,set(BRANDS.values())),stamp)
+                except Exception:
+                    plan.errors+=1
+                    raise Invalid('invalid attachment') from None
+
+def scan(now,senders):
+    for attempt in range(3):
+        plan=Plan(load())
+        report={'files':0,'unlisted':0,'unverified':0}
+        try:
+            with imaplib.IMAP4_SSL('imap.yandex.ru',993,ssl_context=ssl.create_default_context(),timeout=25) as mail:
+                mail.login(os.environ['GT_YANDEX_USER'],os.environ['GT_YANDEX_APP_PASSWORD'])
+                inspect_mail(mail,now,senders,plan,report)
+            return plan,report
+        except (OSError,imaplib.IMAP4.abort):
+            if attempt==2:
+                raise
+            time.sleep(10*(attempt+1))
+
+def run():
+    if not os.getenv('GT_YANDEX_USER') or not os.getenv('GT_YANDEX_APP_PASSWORD'):
+        raise Invalid('missing credentials')
+    senders=config(os.getenv('GT_SUPPLIERS') or '{}')
+    current=datetime.now(MSK)
+    scheduled=os.getenv('GITHUB_EVENT_NAME')=='schedule'
+    cutoff=current.replace(hour=12,minute=0,second=0,microsecond=0) if scheduled else current
+    if cutoff>current:
+        raise Invalid('schedule')
+    plan,report=scan(int(cutoff.timestamp()),senders)
+    counts=plan.apply()
+    live=bool(senders) and (scheduled or os.getenv('GT_MODE')=='publish')
+    if live and any(counts.values()):
+        SITE.write_text(encode(plan.doc),encoding='utf-8')
+    print('Режим:', 'обновление' if live else 'проверка без записи')
+    print('Файлов:',report['files'],'совпадений:',plan.matched,'нет в каталоге:',plan.unknown)
+    print('Цены:',counts['price'],'остатки:',counts['stock'],'подтверждены:',counts['confirmed'])
+    print('Пропущено писем вне списка:',report['unlisted'],'без подтверждения отправителя:',report['unverified'])
+    if report['unverified'] or report['unlisted']:
+        print('::warning::Проверьте отправителей поставщиков в Яндексе.')
+
+if __name__=='__main__':
+    try:
+        run()
+    except Exception as e:
+        if isinstance(e,Invalid):
+            cause=str(e)
+        elif isinstance(e,imaplib.IMAP4.error):
+            cause='IMAP: проверьте пароль приложения и доступ'
+        elif isinstance(e,OSError):
+            cause='ошибка связи с почтой или файловой системой'
+        else:
+            cause='ошибка проверки данных'
+        print('::error::Импорт остановлен. Витрина не обновлена.',cause)
+        raise SystemExit(1)
