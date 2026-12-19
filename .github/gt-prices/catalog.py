@@ -183,6 +183,7 @@ class Plan:
             batch[i]={'price':p,'stock':s}
         if not batch:
             raise Invalid('no matches')
+        updates={}
         for i,fields in batch.items():
             for field,value in fields.items():
                 if value is None:
@@ -192,12 +193,13 @@ class Plan:
                 if old and stamp==old[0] and value!=old[1]:
                     raise Invalid('conflicting attachments')
                 if not old or stamp>old[0]:
-                    self.pending[k]=(stamp,value)
+                    updates[k]=(stamp,value)
+        self.pending.update(updates)
         self.files+=1
         self.matched+=len(batch)
         self.unknown+=missing
 
-    def apply(self):
+    def apply(self,preview=False):
         if self.errors:
             raise Invalid('batch rejected')
         counts={'price':0,'stock':0,'confirmed':0}
@@ -209,6 +211,7 @@ class Plan:
             if field=='price' and value==g.get(field):
                 continue
             counts[field if value!=g.get(field) else 'confirmed']+=1
-            g[field]=value
-            g[clock]=stamp
+            if not preview:
+                g[field]=value
+                g[clock]=stamp
         return counts

@@ -39,8 +39,9 @@ def message(data=FILE,valid=True,addr=ADDR):
     return msg.as_bytes()
 
 class Fake:
-    def __init__(self,items):
+    def __init__(self,items,folder=FOLDER):
         self.items=items
+        self.folder=folder
         self.downloads=0
     def select(self,name,readonly):
         assert readonly
@@ -49,7 +50,7 @@ class Fake:
     def uid(self,op,*args):
         if op=='SEARCH':
             assert args[1]=='SINCE'
-            return 'OK',[b' '.join(str(i).encode() for i in range(len(self.items))) if self.name==FOLDER else b'']
+            return 'OK',[b' '.join(str(i).encode() for i in range(len(self.items))) if self.name==self.folder else b'']
         uid,what=args
         assert 'BODY.PEEK' in what
         dt,body=self.items[int(uid)]
@@ -102,10 +103,32 @@ class Test(unittest.TestCase):
     def test_mail(self):
         mail=Fake([(NOW-86401,message()),(NOW-10,message(valid=False)),(NOW-5,message(addr='third@example.org')),(NOW-4,message())])
         inspect_mail(mail,NOW,{ADDR:{'Медана'}},self.plan,self.r)
-        self.assertEqual(self.r,dict(files=1,unverified=1,unlisted=1))
-        self.assertEqual(mail.downloads,2)
+        self.assertEqual((self.r['files'],self.r['unverified'],self.r['unlisted']),(3,1,1))
+        self.assertEqual(self.r['reviewed'],2)
+        self.assertEqual(mail.downloads,3)
         self.plan.apply()
         self.assertEqual(self.p['stockAt'],NOW-4)
+    def test_any_sender_inbox(self):
+        mail=Fake([(NOW-60,message(valid=False,addr='new@example.net')),(NOW-20,message(b'bad'))],'INBOX')
+        inspect_mail(mail,NOW,{},self.plan,self.r)
+        self.assertEqual((self.r['review_matches'],self.r['skipped']),(1,1))
+        self.assertEqual(self.r['review_counts'],dict(stock=1,price=1,confirmed=0))
+        self.assertFalse(self.plan.pending)
+        self.assertEqual((self.p['price'],self.p['stock']),(4950,3))
+    def test_unknown_sender_cannot_override(self):
+        mail=Fake([(NOW-40,message()),(NOW-20,message(FILE.replace(b'5010',b'99'),addr='another@example.org'))])
+        inspect_mail(mail,NOW,{ADDR:ALLOWED},self.plan,self.r)
+        self.assertEqual(self.r['review_matches'],1)
+        self.plan.apply()
+        self.assertEqual(self.p['price'],5010)
+    def test_arbitrary_excel_name(self):
+        msg=EmailMessage()
+        msg['From']='any@example.com'
+        data=xlsx(['Артикул','Остатки'],[['EF126M082AY',0]])
+        msg.add_attachment(data,maintype='application',subtype='octet-stream',filename='001.xlsx')
+        inspect_mail(Fake([(NOW-4,msg.as_bytes())],'INBOX'),NOW,{},self.plan,self.r)
+        self.assertEqual(self.r['review_counts']['stock'],1)
+        self.assertEqual(self.p['stock'],3)
     def test_malformed_cancels_batch(self):
         mail=Fake([(NOW-50,message(b'broken')),(NOW-10,message())])
         with self.assertRaises(Invalid):

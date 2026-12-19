@@ -73,8 +73,13 @@ def received(meta):
 def inspect_mail(mail,now,senders,plan,report):
     start=now-86400
     date=datetime.fromtimestamp(start,timezone.utc)-timedelta(days=1)
-    for folder in ([FOLDER,'INBOX'] if senders else [FOLDER]):
+    review=Plan(plan.doc)
+    report.update(skipped=0,reviewed=0,review_matches=0)
+    for folder in ('INBOX',FOLDER):
         if mail.select(folder,readonly=True)[0]!='OK':
+            if folder==FOLDER:
+                report['missing_folder']=1
+                continue
             raise Invalid('folder')
         status,ids=mail.uid('SEARCH',None,'SINCE',date.strftime('%d-%b-%Y'))
         if status!='OK' or not ids:
@@ -83,37 +88,40 @@ def inspect_mail(mail,now,senders,plan,report):
         if len(found)>1000:
             raise Invalid('too many messages')
         for uid in reversed(found):
-            meta,head=fetch(mail,uid,'(INTERNALDATE RFC822.SIZE BODY.PEEK[HEADER.FIELDS (FROM AUTHENTICATION-RESULTS)])')
+            meta,head=fetch(mail,uid,'(INTERNALDATE RFC822.SIZE BODY.PEEK[HEADER.FIELDS (FROM AUTHENTICATION-RESULTS CONTENT-TYPE CONTENT-DISPOSITION)])')
             stamp=received(meta)
             if not start<stamp<=now:
                 continue
             headers=BytesParser(policy=email.policy.default).parsebytes(head)
-            addr=sender(headers)
-            if senders and addr not in senders:
-                if folder==FOLDER:
-                    report['unlisted']+=1
+            if headers.get_content_maintype()=='text' and not headers.get_filename():
                 continue
+            addr=sender(headers)
             size=re.search(rb'RFC822.SIZE (\d+)',meta)
             if not size or int(size[1])>MAX_MESSAGE:
-                raise Invalid('mail size')
+                report['skipped']+=1
+                continue
             _,raw=fetch(mail,uid,'(BODY.PEEK[])')
             if len(raw)>MAX_MESSAGE:
-                raise Invalid('mail size')
+                report['skipped']+=1
+                continue
             msg=BytesParser(policy=email.policy.default).parsebytes(raw)
-            if sender(msg)!=addr:
-                raise Invalid('sender mismatch')
+            trusted=addr in senders and sender(msg)==addr and verified(headers,addr)
             for ext,data in attachments(msg):
-                if senders and not verified(headers,addr):
-                    report['unverified']+=1
-                    continue
                 report['files']+=1
-                if report['files']>50:
-                    raise Invalid('attachment limit')
+                if not trusted:
+                    report['unlisted' if addr not in senders else 'unverified']+=1
+                    try:
+                        review.stage(parse(data,ext),set(BRANDS.values()),stamp)
+                    except Exception:
+                        report['skipped']+=1
+                    continue
                 try:
-                    plan.stage(parse(data,ext),senders.get(addr,set(BRANDS.values())),stamp)
+                    plan.stage(parse(data,ext),senders[addr],stamp)
                 except Exception:
                     plan.errors+=1
                     raise Invalid('invalid attachment') from None
+    report.update(reviewed=review.files,review_matches=review.matched,review_unknown=review.unknown,
+                  review_counts=review.apply(preview=True))
 
 def scan(now,senders):
     for attempt in range(3):
@@ -131,7 +139,8 @@ def scan(now,senders):
 
 def run():
     if not os.getenv('GT_YANDEX_USER') or not os.getenv('GT_YANDEX_APP_PASSWORD'):
-        raise Invalid('missing credentials')
+        print('Почта ещё не подключена. Проверка писем пропущена, каталог не изменён.')
+        return
     senders=config(os.getenv('GT_SUPPLIERS') or '{}')
     current=datetime.now(MSK)
     scheduled=os.getenv('GITHUB_EVENT_NAME')=='schedule'
@@ -139,24 +148,33 @@ def run():
     if cutoff>current:
         raise Invalid('schedule')
     plan,report=scan(int(cutoff.timestamp()),senders)
-    counts=plan.apply()
     live=bool(senders) and (scheduled or os.getenv('GT_MODE')=='publish')
+    counts=plan.apply(preview=not live)
     if live and any(counts.values()):
         SITE.write_text(encode(plan.doc),encoding='utf-8')
     print('## Прайсы поставщиков ·',cutoff.strftime('%d.%m.%Y %H:%M'),'МСК')
     print('Подготовлено к публикации' if live else 'Проверка без записи')
+    if report.get('missing_folder'):
+        print('::warning::Папка Поставщики недоступна. Проверены только Входящие.')
     if not senders:
-        print('\nСписок доверенных отправителей не задан. Проверена только папка Поставщики.')
+        print('\nВходящие файлы от любых отправителей проверяются без публикации.')
     if not report['files']:
         print('\nНовых подходящих файлов нет. Данные сохранены.')
     print('\n| Показатель | Количество |\n| --- | ---: |')
-    for title,value in [('Файлы',report['files']),('Строки с совпадением',plan.matched),
-                        ('Нет в каталоге',plan.unknown),('Изменения цен',counts['price']),
-                        ('Изменения остатков',counts['stock']),('Подтверждения остатков',counts['confirmed']),
-                        ('Письма вне списка',report['unlisted']),('Без подтверждения отправителя',report['unverified'])]:
+    review_counts=report.get('review_counts',{})
+    for title,value in [('Все вложения Excel и JSON',report['files']),
+                        ('Пропущены по размеру, формату или без совпадений',report.get('skipped',0)),
+                        ('Подходящие файлы только для просмотра',report.get('reviewed',0)),
+                        ('Совпадения только для просмотра',report.get('review_matches',0)),
+                        ('Изменения цен только для просмотра',review_counts.get('price',0)),
+                        ('Изменения остатков только для просмотра',review_counts.get('stock',0)),
+                        ('Строки из подтверждённых источников',plan.matched),
+                        ('Нет в каталоге',plan.unknown+report.get('review_unknown',0)),('Изменения цен из подтверждённых источников',counts['price']),
+                        ('Изменения остатков из подтверждённых источников',counts['stock']),('Подтверждения остатков',counts['confirmed']),
+                        ('Вложения от новых отправителей',report['unlisted']),('Без подтверждения отправителя',report['unverified'])]:
         print('|',title,'|',value,'|')
-    if report['unverified'] or report['unlisted']:
-        print('::warning::Проверьте отправителей поставщиков в Яндексе.')
+    if report['unverified']:
+        print('::warning::Для части файлов не подтверждён отправитель. Эти файлы не опубликованы.')
 
 if __name__=='__main__':
     try:
