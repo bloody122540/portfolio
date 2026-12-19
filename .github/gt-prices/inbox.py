@@ -36,7 +36,7 @@ def sender(msg):
 
 def verified(msg,addr):
     domain=re.escape(addr.split('@')[-1])
-    for raw in msg.get_all('Authentication-Results',[]):
+    for raw in msg.get_all('Authentication-Results',[])[:1]:
         line=' '.join(str(raw).lower().split())
         if not re.match(r'^(?:[\w-]+\.)*yandex\.(?:net|ru|com)\s*;',line):
             continue
@@ -143,10 +143,18 @@ def run():
     live=bool(senders) and (scheduled or os.getenv('GT_MODE')=='publish')
     if live and any(counts.values()):
         SITE.write_text(encode(plan.doc),encoding='utf-8')
-    print('Режим:', 'обновление' if live else 'проверка без записи')
-    print('Файлов:',report['files'],'совпадений:',plan.matched,'нет в каталоге:',plan.unknown)
-    print('Цены:',counts['price'],'остатки:',counts['stock'],'подтверждены:',counts['confirmed'])
-    print('Пропущено писем вне списка:',report['unlisted'],'без подтверждения отправителя:',report['unverified'])
+    print('## Прайсы поставщиков ·',cutoff.strftime('%d.%m.%Y %H:%M'),'МСК')
+    print('Подготовлено к публикации' if live else 'Проверка без записи')
+    if not senders:
+        print('\nСписок доверенных отправителей не задан. Проверена только папка Поставщики.')
+    if not report['files']:
+        print('\nНовых подходящих файлов нет. Данные сохранены.')
+    print('\n| Показатель | Количество |\n| --- | ---: |')
+    for title,value in [('Файлы',report['files']),('Строки с совпадением',plan.matched),
+                        ('Нет в каталоге',plan.unknown),('Изменения цен',counts['price']),
+                        ('Изменения остатков',counts['stock']),('Подтверждения остатков',counts['confirmed']),
+                        ('Письма вне списка',report['unlisted']),('Без подтверждения отправителя',report['unverified'])]:
+        print('|',title,'|',value,'|')
     if report['unverified'] or report['unlisted']:
         print('::warning::Проверьте отправителей поставщиков в Яндексе.')
 

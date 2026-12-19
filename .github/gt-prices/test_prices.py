@@ -1,12 +1,15 @@
 import copy
+from contextlib import redirect_stdout
 import io
 import json
+import os
 import unittest
+from unittest.mock import patch
 from datetime import datetime,timezone
 from email.message import EmailMessage
 
 from catalog import BRANDS, Invalid, Plan, SITE, encode, load, openpyxl, parse
-from inbox import FOLDER, config, inspect_mail
+from inbox import FOLDER, config, inspect_mail, run
 
 NOW=1800000000
 ALLOWED=set(BRANDS.values())
@@ -126,6 +129,41 @@ class Test(unittest.TestCase):
     def test_allowlist(self):
         self.assertEqual(config('{"robot@example.org":["Medana","NEEXY"]}'),{ADDR:{'Медана','NEEXY'}})
         self.assertRaises(Invalid,config,'{"*":["Medana"]}')
+
+    def test_preview_never_publishes(self):
+        for mode,listed in [('preview',True),('publish',False),('publish',True)]:
+            doc=load()
+            plan=Plan(doc)
+            stamp=max(int(doc['goods'][self.n].get('stockAt') or 0),NOW)+1
+            plan.stage(parse(FILE,'.json'),ALLOWED,stamp)
+            senders=json.dumps({ADDR:['Medana']}) if listed else ''
+            env=dict(GT_YANDEX_USER='example',GT_YANDEX_APP_PASSWORD='example',
+                     GT_MODE=mode,GITHUB_EVENT_NAME='workflow_dispatch',GT_SUPPLIERS=senders)
+            with patch.dict(os.environ,env),patch('inbox.scan',return_value=(plan,self.r)), \
+                 patch('pathlib.Path.write_text') as publish,redirect_stdout(io.StringIO()):
+                run()
+                self.assertEqual(publish.called,listed and mode=='publish')
+
+    def test_attached_excel(self):
+        msg=EmailMessage()
+        msg['From']=ADDR
+        msg['Authentication-Results']='mx.yandex.ru; dmarc=pass header.from=example.org'
+        data=xlsx(['Артикул','РРЦ','ОПТ (-40%)','На складе\nм2'],[['EF126M082AY',4950,2970,354.24]])
+        msg.add_attachment(data,maintype='application',subtype='octet-stream',filename='МЕДАНА Прайс+остатки.xlsx')
+        inspect_mail(Fake([(NOW-2,msg.as_bytes())]),NOW,{ADDR:ALLOWED},self.plan,self.r)
+        self.plan.apply()
+        self.assertEqual(self.p['stock'],354.24)
+        self.assertEqual(self.p['price'],4950)
+
+    def test_conflicting_reports(self):
+        self.plan.stage(parse(FILE,'.json'),ALLOWED,NOW)
+        self.assertRaises(Invalid,self.plan.stage,parse(FILE.replace(b'5010',b'4000'),'.json'),ALLOWED,NOW)
+
+    def test_conflicting_auth(self):
+        raw=message().replace(b'Authentication-Results:',b'Authentication-Results: mx.yandex.ru; dkim=fail\nAuthentication-Results:')
+        inspect_mail(Fake([(NOW-2,raw)]),NOW,{ADDR:ALLOWED},self.plan,self.r)
+        self.assertEqual(self.r['unverified'],1)
+        self.assertFalse(self.plan.pending)
 
 if __name__=='__main__':
     unittest.main()
