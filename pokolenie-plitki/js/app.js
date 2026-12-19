@@ -256,18 +256,22 @@ const alphabet = (list, renderBrand = brandLink) =>
     .sort()
     .map(renderBrand)
     .join("")}</div>`;
-let menuBrand = "";
+let menuBrand = "", menuSection="", menuSectionCat=null, menuSubgroups=null;
+function filterMenuSections(list){
+  return menuSection&&menuSubgroups?list.filter(p=>menuSubgroups.byProduct.get(p)===menuSection):list;
+}
 function syncMenuSelection() {
   const params = new URLSearchParams();
   if (country) params.set("country", country);
   if (menuBrand) params.set("brand", menuBrand);
+  if(menuSection)params.set("section",menuSection);
   const target = "#catalog/" + category + (params.size ? "?" + params : "");
   const action = $("#applyCatalog");
   action.href = target;
-  const selection=products.filter(p=>inDepartment(p,category)&&(!country || p.country===country)&&(!menuBrand || p.brand===menuBrand));
+  const selection=filterMenuSections(products.filter(p=>inDepartment(p,category)&&(!country || p.country===country)&&(!menuBrand || p.brand===menuBrand)));
   action.textContent="Показать "+catalogCount(groupedCatalog(selection).length);
   action.classList.toggle("ready", Boolean(menuBrand));
-  $("#menuSelection").textContent = [country, menuBrand]
+  $("#menuSelection").textContent = [menuSection,country,menuBrand]
     .filter(Boolean)
     .join(" · ");
   $("#clearMaker").hidden = !menuBrand;
@@ -293,6 +297,8 @@ function toggleMenu(open) {
     const active = main.querySelector(".cfTabs [aria-current]")?.dataset.dept;
     if(active) {
       category=Number(active);
+      menuSectionCat=category;
+      menuSection=main.querySelector('.cfSections [aria-pressed="true"]')?.dataset.sectionValue||"";
       const picked = name=>[...main.querySelectorAll('#facets input:checked')].filter(el=>el.name===name);
       country=picked("Страна").length===1?picked("Страна")[0].value:"";
       menuBrand=picked("Производитель").length===1?picked("Производитель")[0].value:"";
@@ -302,21 +308,35 @@ function toggleMenu(open) {
     mega.scrollTop = 0;
   }
 }
-function drawMenu() {
+function drawMenu(animate=true) {
   const menuRows=menuDepartments();
   if(!menuRows.length)return;
   if (!menuRows.some(r=>r.id===category)) { category=menuRows[0].id; country=menuBrand=""; }
   const off=menuRows.find(r=>r.id===category).off;
   if(off.includes("Страна")) country="";
   if(off.includes("Производитель")) menuBrand="";
-  const goods=products.filter(p=>inDepartment(p,category));
+  if(menuSectionCat!==category)menuSection="";
+  menuSectionCat=category;
+  const allGoods=products.filter(p=>inDepartment(p,category));
+  menuSubgroups=catalogSections(allGoods,String(category),menuSection);
+  menuSection=menuSubgroups?.selected[0]||"";
+  const goods=filterMenuSections(allGoods);
   const countries=[...new Set(goods.map(p=>p.country).filter(Boolean))].sort();
   if(!countries.includes(country))country="";
   const list=[...new Set(goods.filter(p=>!country||country===p.country).map(p=>p.brand).filter(Boolean))];
   if(!list.some(b=>b.startsWith(letter)))letter="";
-  mega.innerHTML = `<div class="list"><div class="mobile"><a href="#work">Интерьеры</a>${offers.length?'<a href="#sale">Акции</a>':''}<a href="#salon">Шоурум</a></div><h3>Материалы</h3>${menuRows.map(({name:c,id:i}) => `<button class="${category === i ? "active" : ""}" data-cat="${i}" aria-pressed="${category===i}">${c}</button>`).join("")}${link("catalog", "Весь каталог")}</div><div id="choices"><h3>${categories[category]}</h3>${countries.length && !off.includes('Страна') ? '<div class="chips">' + ["", ...countries].map((c) => `<button class="${country === c ? "active" : ""}" data-country="${esc(c)}" aria-pressed="${country===c}">${esc(c) || "Все страны"}</button>`).join("") + "</div>" : ""}${off.includes("Производитель") ? "" : list.length ? "<b>По производителю</b>" + (list.length>6 ? alphabet(list,makerChoice) : '<div class="columns list">'+list.sort().map(makerChoice).join("")+"</div>") : "<p>Список поставщиков уточняется</p>"}<div class="menuApply"><div class="menuSummary"><span id="menuSelection" aria-live="polite"></span><button id="clearMaker" aria-label="Снять выбор производителя" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><a id="applyCatalog" class="primary">Показать товары</a></div></div>`;
+  mega.innerHTML = `<div class="list"><div class="mobile"><a href="#work">Интерьеры</a>${offers.length?'<a href="#sale">Акции</a>':''}<a href="#salon">Шоурум</a></div><h3>Материалы</h3>${menuRows.map(({name:c,id:i}) => `<button class="${category === i ? "active" : ""}" data-cat="${i}" aria-pressed="${category===i}">${c}</button>`).join("")}${link("catalog", "Весь каталог")}</div><div id="choices"><h3>${esc(categories[category])}</h3>${catalogSectionsHtml(menuSubgroups)}${countries.length && !off.includes('Страна') ? '<div class="chips">' + ["", ...countries].map((c) => `<button class="${country === c ? "active" : ""}" data-country="${esc(c)}" aria-pressed="${country===c}">${esc(c) || "Все страны"}</button>`).join("") + "</div>" : ""}${off.includes("Производитель") ? "" : list.length ? "<b>По производителю</b>" + (list.length>6 ? alphabet(list,makerChoice) : '<div class="columns list">'+list.sort().map(makerChoice).join("")+"</div>") : "<p>Список поставщиков уточняется</p>"}<div class="menuApply"><div class="menuSummary"><span id="menuSelection" aria-live="polite"></span><button id="clearMaker" aria-label="Снять выбор производителя" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><a id="applyCatalog" class="primary">Показать товары</a></div></div>`;
   if (!list.includes(menuBrand)) menuBrand = "";
-  dressMenu();
+  for(const button of mega.querySelectorAll('[data-section-value]')) button.onclick=e=>{
+    e.stopPropagation();
+    clearTimeout(menuDelay);
+    menuSection=button.dataset.sectionValue;
+    letter="";
+    drawMenu(false);
+    mega.querySelector('.cfSections [aria-pressed="true"]')?.focus({preventScroll:true});
+  };
+  catalogCompactSections(mega);
+  dressMenu(animate);
   syncMenuSelection();
 }
 const norm = (s) => String(s).toLowerCase().replaceAll("ё", "е");

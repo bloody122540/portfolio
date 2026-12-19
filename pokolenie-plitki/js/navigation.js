@@ -42,7 +42,7 @@ function setupNavigation() {
       </div>
       <div><b>Покупателям</b>
         ${link("catalog","Каталог")}${link("sale","Акции")}${link("work","Интерьеры")}${link("questions","Частые вопросы")}
-        <a href="#profile">Личный кабинет</a>${gt.member?"":'<a href="#profile">Регистрация</a>'}
+        <a href="#profile">Кабинет и справка</a>
       </div>
       <div class="salonDetails"><b><a href="#salon">Контакты</a></b>
         ${phone}
@@ -50,7 +50,7 @@ function setupNavigation() {
         ${socials()}
       </div>
     </div>
-    <div class="legal"><span>© 2026 Поколение плитки</span>${link("privacy", "Политика конфиденциальности")}${link("consent", "Персональные данные")}<a href="#sitemap">Карта сайта</a><button data-cookie>Cookies</button></div><small>Демонстрационная версия. Цены, наличие и условия акций приведены для примера.</small>`;
+    <div class="legal"><span>© 2026 Поколение плитки</span>${link("privacy", "Политика конфиденциальности")}${link("consent", "Персональные данные")}<a href="#cookies">Файлы cookie</a><a href="#terms">Условия заявок</a><a href="#profile">Справка</a><a href="#sitemap">Карта сайта</a><button data-cookie>Cookies</button></div><small>Демонстрационная версия. Цены, наличие и условия акций приведены для примера.</small>`;
 }
 function faq() {
   const rows = questions.map(([q,a],i)=>{
@@ -86,26 +86,26 @@ document.addEventListener("click", (e) => {
       );
   }
 });
-function dressMenu() {
+function dressMenu(animate=true) {
   const choices = $("#choices");
   if (!choices) return;
   const photos = [
-    "material0",
-    "marble",
-    "eq10",
-    "material3",
-    "material1",
-    "material2",
+    "preview/material0-small",
+    "preview/department-1",
+    "preview/department-2",
+    "preview/material3-small",
+    "preview/material1-small",
+    "preview/material2-small",
     "eq13",
-    "hall",
-    "bed",
-    "scene3",
+    "preview/department-7",
+    "preview/department-8",
+    "preview/department-9",
   ];
   choices.insertAdjacentHTML(
     "afterend",
-    `<div class="menuPhoto"><img src="/portfolio/pokolenie-plitki/assets/${photos[category] || "hall"}.webp" alt=""><b>${categories[category]}</b></div>`,
+    `<div class="menuPhoto"><img src="/portfolio/pokolenie-plitki/assets/${photos[category] || "hall"}.webp" alt=""><b>${esc(categories[category])}</b></div>`,
   );
-  if (!reduceMotion.matches)
+  if (animate && !reduceMotion.matches)
     gsap.from([choices, $(".menuPhoto")], {
       opacity: 0,
       y: 6,

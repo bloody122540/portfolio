@@ -3,6 +3,119 @@ function catalogCount(n, forms = ["модель", "модели", "моделе�
   return n.toLocaleString("ru") + " " + forms[n%100 >= 11 && n%100 <= 14 ? 2 : end === 1 ? 0 : end >= 2 && end <= 4 ? 1 : 2];
 }
 
+function catalogSections(pool, cat, selected="") {
+  if(cat==="" || pool.length<2) return null;
+  const off=new Set(disabledFilters(cat));
+  if(off.has("Подкатегория"))return null;
+  const sectionKeys={
+    0:["Рисунок","Поверхность"],1:["Рисунок","Поверхность"],2:["Поверхность","Рисунок"],
+    3:["Тип","Материал"],4:["Вид обоев","Рисунок"],5:["Вид покрытия","Назначение","Блеск"],
+    7:["Вид смеси","Материал"],8:["Тип","Материал"],9:["Профиль","Материал"]
+  };
+  const get=(p,k)=>off.has(k)||p.hiddenFilters?.includes(k)?"":String(p.attrs?.[k]||"").trim().replace(/\s+/g," ");
+  const type=(p,key)=>{
+    if(off.has(key)||p.hiddenFilters?.includes(key))return "";
+    const custom=get(p,"Подкатегория");
+    if(custom)return custom;
+    const raw=get(p,"Тип");
+    if(key==="Вид обоев"){
+      const label=[raw,get(p,"Материал"),p.name].join(" ").toLowerCase();
+      const basis=get(p,"Основа");
+      if(/винил/.test(label))return "Виниловые";
+      if(/бумажн(?:ые|ое|ая)\s*(?:обои|полотно)?/.test(label))return "Бумажные";
+      if(/текстильн/.test(label))return "Текстильные";
+      if(/флизелинов/.test(label))return "Флизелиновые";
+      return raw&&raw.toLowerCase()!=="обои"?raw:({флизелин:"На флизелиновой основе",бумага:"На бумажной основе"})[basis.toLowerCase()]||basis;
+    }
+    if(key==="Вид покрытия"){
+      if(raw)return raw;
+      if(p.kind==="paint"&&/фасад|fa[cç]ade/i.test(p.name+" "+p.description))return "Фасадные краски";
+      if(p.kind==="paint"&&/эмаль|enamel/i.test(p.name))return "Эмали";
+      return ({paint:"Краски",primer:"Грунты",decor:"Декоративные покрытия",lacquer:"Лаки и защита"})[p.kind]||get(p,"Назначение");
+    }
+    if(key==="Вид смеси"){
+      const text=[raw,p.name,p.description].join(" ").toLowerCase();
+      if(/клей|glue/.test(text)){
+        if(/монтажн/.test(text))return "Монтажный клей";
+        if(/обо(?:ев|йн)/.test(text))return "Обойный клей";
+        if(/плиточн|плитк/.test(text))return "Плиточный клей";
+      }
+      return raw||get(p,"Назначение");
+    }
+    if(key==="Профиль"){
+      if(/плинтус/i.test(raw))return "Плинтусы и комплектующие";
+      if(/для плитки/i.test(raw))return "Для плитки";
+      if(/лестнич/i.test(raw))return "Для лестниц";
+      if(/угол защитный/i.test(raw))return "Защитные углы";
+      if(/Т-образный/i.test(raw))return "Т-образные";
+      if(/внутренний универсальный/i.test(raw))return "Внутренние";
+      return raw.replace(/^Профиль ([LП])-образный$/,"$1-образные").replace(/^Профиль вставка$/,"Вставки").replace(/^Полоса$/,"Полосы");
+    }
+    if(key==="Рисунок"&&["0","1"].includes(cat)){
+      const pattern=get(p,key)||get(p,"Эффект");
+      if(/^(Камень|Сланец|Кварцит|Песчаник|Метеорит|Чеппо)$/i.test(pattern))return "Камень";
+      if(/^(Геометрия|Растительность|Ткань)$/i.test(pattern))return "Орнамент и ткань";
+      return pattern;
+    }
+    return get(p,key);
+  };
+  let subtitle="";
+  for(const key of sectionKeys[cat]||["Тип","Материал","Назначение","Поверхность"]){
+    const byProduct=new Map(), totals=new Map();
+    for(const p of pool){
+      const label=type(p,key)||"Другие";
+      byProduct.set(p,label);
+      totals.set(label,(totals.get(label)||0)+1);
+    }
+    if(totals.size<2||totals.size===2&&totals.has("Другие")){
+      if(key==="Вид обоев"&&totals.size===1&&!totals.has("Другие"))subtitle=byProduct.get(pool[0]);
+      continue;
+    }
+    const labels=[...totals.keys()].sort((a,b)=>a==="Другие"?1:b==="Другие"?-1:totals.get(b)-totals.get(a)||a.localeCompare(b,"ru"));
+    const heading=subtitle?subtitle+" · рисунок":key==="Профиль"?"Тип профиля":key==="Вид смеси"?"По назначению":key;
+    return {key:"__section",param:"section",byProduct,totals,labels,heading,selected:totals.has(selected)?[selected]:[]};
+  }
+  return null;
+}
+
+function catalogSectionsHtml(section) {
+  if(!section)return "";
+  const {labels,heading,selected,totals,byProduct}=section;
+  return `<div class="cfSections" role="group" aria-label="${esc(heading)}"><span>${esc(heading)}</span><div>${["",...labels].map(v=>
+    `<button type="button" aria-pressed="${(selected[0]||"")===v}" data-section-value="${esc(v)}">${esc(v||"Все")}<small title="Количество артикулов">${(v?totals.get(v):byProduct.size).toLocaleString("ru")}</small></button>`).join("")}</div></div>`;
+}
+
+function catalogCompactSections(root) {
+  const strip=root.querySelector(".cfSections");
+  if(!strip)return;
+  const items=[...strip.querySelectorAll("[data-section-value]")];
+  const visible=items.filter(el=>!el.hidden);
+  const count=visible.length-4;
+  let more=strip.querySelector("[data-section-more]");
+  if(!more){
+    more=document.createElement("button");
+    more.dataset.sectionMore="";
+    more.type="button";
+    more.setAttribute("aria-expanded","false");
+    more.onclick=()=>{
+      more.setAttribute("aria-expanded",String(more.getAttribute("aria-expanded")!=="true"));
+      catalogCompactSections(root);
+    };
+    strip.querySelector("div").append(more);
+  }
+  if(count<=0)more.setAttribute("aria-expanded","false");
+  const open=more.getAttribute("aria-expanded")==="true";
+  const pinned=visible.find(el=>el.getAttribute("aria-pressed")==="true");
+  const preview=new Set(visible.slice(0,4));
+  if(pinned&&!preview.has(pinned)){
+    preview.delete(visible[3]);
+    preview.add(pinned);
+  }
+  for(const el of items)el.classList.toggle("cfFolded",!open&&!preview.has(el));
+  more.hidden=count<=0;
+  more.textContent=open?"Свернуть":"Ещё "+count;
+}
+
 function catalogIndex(pool, cat, params) {
   const off = new Set([...disabledFilters(cat), "Артикул"]);
   if (cat !== "") off.add("Категория");
@@ -232,6 +345,9 @@ function catalog(cat,params) {
   const pool = cat==="" ? products : products.filter(p=>inDepartment(p,+cat));
   const index = catalogIndex(pool,cat,params);
   const {facets,fixed,price} = index;
+  const section=catalogSections(pool,cat,params.get("section"));
+  const matching=section?[...facets,section]:facets;
+  if(section)for(const row of index.rows) row.values.set(section.key,[section.byProduct.get(row.p)]);
   const special = ["3","4","5"].includes(cat);
   const options = [["","По умолчанию"],["1","Сначала дешевле"],["-1","Сначала дороже"],["name","По названию"]];
   if (pool.some(p=>p.attrs.Назначение || p.attrs.Тип)) options.push(["purpose","По назначению"]);
@@ -243,6 +359,7 @@ function catalog(cat,params) {
     `<a href="#catalog${id===""?"":"/"+id}" data-dept="${id}" ${String(id)===cat?'aria-current="page"':""}>${esc(name)}</a>`).join("");
   main.innerHTML=page(esc(categories[cat] || "Каталог материалов"),
     `<nav class="cfTabs" aria-label="Разделы каталога">${tabs}</nav>
+     ${catalogSectionsHtml(section)}
      <div class="infoHits"></div>
      <div class="layout cfLayout ${special?"finishLayout":""}">
       ${catalogPanel(index)}
@@ -323,6 +440,12 @@ function catalog(cat,params) {
     btn.onclick=()=>{el.checked=!el.checked;refresh()};
     return {btn,el};
   });
+  const sectionButtons=[...main.querySelectorAll('.cfSections [data-section-value]')];
+  for(const button of sectionButtons)button.onclick=()=>{
+    const value=button.dataset.sectionValue;
+    section.selected=value?[value]:[];
+    refresh();
+  };
   function collect() {
     for(const {facet,items} of groups) facet.selected=items.filter(r=>r.el.checked).map(r=>r.el.value);
   }
@@ -332,6 +455,19 @@ function catalog(cat,params) {
     else refresh();
   }
   function highlight(counts) {
+    if(section){
+      const totals=counts.get(section.key);
+      const all=[...totals.values()].reduce((n,x)=>n+x,0);
+      for(const button of sectionButtons){
+        const value=button.dataset.sectionValue;
+        const n=value?(totals.get(value)||0):all;
+        const checked=value===(section.selected[0]||"");
+        button.setAttribute("aria-pressed",String(checked));
+        button.hidden=!!value&&!n&&!checked;
+        button.querySelector("small").textContent=n.toLocaleString("ru");
+      }
+    }
+    if(section)catalogCompactSections(main);
     for(const {facet,node,items,filter,badge,list,finder} of groups) {
       const totals=counts.get(facet.key);
       let count=0;
@@ -356,7 +492,7 @@ function catalog(cat,params) {
   function syncUrl(query,low,high) {
     const qs=new URLSearchParams();
     if(query) qs.set("q",query);
-    for(const {param,selected} of facets) for(const v of selected) qs.append(param,v);
+    for(const {param,selected} of matching) for(const v of selected) qs.append(param,v);
     if(low!==null) qs.set("min",low);
     if(high!==null) qs.set("max",high);
     if(sort.value) qs.set("sort",sort.value);
@@ -369,6 +505,7 @@ function catalog(cat,params) {
   }
   function syncChips(query,low,high) {
     const entries=[];
+    if(section?.selected.length)entries.push([section.selected[0],()=>section.selected=[]]);
     if(query) entries.push([query,()=>input.value=""]);
     if(low!==null || high!==null) {
       entries.push([[low===null?"":"от "+low.toLocaleString("ru"),high===null?"":"до "+high.toLocaleString("ru")].filter(Boolean).join(" ")+" ₽",budget.reset]);
@@ -397,9 +534,9 @@ function catalog(cat,params) {
     if(!layout.isConnected) return;
     collect();
     const [low,high]=budget.read(), query=input.value.trim(), order=sort.value;
-    const selection=JSON.stringify([query,low,high,facets.map(f=>f.selected)]);
+    const selection=JSON.stringify([query,low,high,matching.map(f=>f.selected)]);
     if(lastSelection!==selection) {
-      lastMatches=catalogMatches(index.rows,facets,low,high,query);
+      lastMatches=catalogMatches(index.rows,matching,low,high,query);
       lastSelection=selection;
       budget.adjust?.(lastMatches.scope);
       highlight(lastMatches.counts);
@@ -451,6 +588,7 @@ function catalog(cat,params) {
   }
   function clear() {
     menuBrand=country=letter="";
+    if(section)section.selected=[];
     input.value="";
     budget.reset();
     for(const {items,finder,list} of groups) {
@@ -520,7 +658,7 @@ function catalog(cat,params) {
     const facet=facets.find(f=>f.key==="Наличие");
     lastSelection=null;
     if(facet?.selected.length || sort.value==="stock")refresh();
-    else if(facet)highlight(catalogMatches(index.rows,facets,...budget.read(),input.value.trim()).counts);
+    else if(facet)highlight(catalogMatches(index.rows,matching,...budget.read(),input.value.trim()).counts);
   }
   document.addEventListener("gt:availability",updateAvailability);
   activeCatalog={sheet:toggle,dispose(){

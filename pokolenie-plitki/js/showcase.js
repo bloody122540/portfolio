@@ -59,15 +59,18 @@ function materials() {
   };
   const rows = menuDepartments();
   if (!rows.length) return "";
-  const panels = rows.map(({id, name}) => {
+  const layout = [0, 1, 2, 9, 8, 5, 4, 3, 7];
+  const mosaic = rows.length === layout.length && layout.every(id => rows.some(row => row.id === id));
+  const ordered = mosaic ? layout.map(id => rows.find(row => row.id === id)) : rows;
+  const panels = ordered.map(({id, name}) => {
     const photo = covers[id] ? "/portfolio/pokolenie-plitki/assets/preview/" + covers[id] + ".webp"
       : tilePhoto(products.find(p => inDepartment(p,id) && p.photos?.length)?.photos[0]);
-    const responsive = id === 0 ? ` srcset="${esc(photo)} 768w, ${esc(photo.replace("-small.webp", ".webp"))} 1536w" sizes="(max-width:850px) 94vw, 40vw"` : "";
+    const responsive = id === 0 ? ` srcset="${esc(photo)} 768w, ${esc(photo.replace("-small.webp", ".webp"))} 1536w" sizes="(max-width:850px) 94vw, 44vw"` : "";
     const image = photo ? `<img loading="lazy" decoding="async" src="${esc(photo)}"${responsive} alt="">` : "";
     const caption = id === 3 ? '<span class="floorTypes">Ламинат и кварцвинил</span>' : "";
-    return `<a href="#catalog/${id}">${image}<div class="materialCaption"><h3>${esc(name)}</h3>${caption}</div>${arrow}</a>`;
+    return `<a href="#catalog/${id}" data-material="${id}">${image}<div class="materialCaption"><h3>${esc(name)}</h3>${caption}</div></a>`;
   });
-  return `<section class="wrap" id="materials" aria-labelledby="materialsTitle"><div class="row heading"><h2 id="materialsTitle">Каталог материалов</h2><a class="underline" href="#catalog">Весь каталог</a></div><nav class="panels${rows.length === 9 ? " materialMosaic" : ""}" aria-label="Группы материалов">${panels.join("")}</nav></section>`;
+  return `<section class="wrap" id="materials" aria-labelledby="materialsTitle"><div class="row heading"><h2 id="materialsTitle">Каталог материалов</h2><a class="underline" href="#catalog">Весь каталог</a></div><nav class="panels${mosaic ? " materialMosaic" : ""}" aria-label="Группы материалов">${panels.join("")}</nav></section>`;
 }
 function ticker(title, inner, type) {
   return `<section class="ticker ${type}"><div class="wrap heading"><h2>${title}</h2></div><div class="window" role="group" tabindex="0" aria-label="${title}"><div class="belt"><div>${inner}</div></div></div></section>`;

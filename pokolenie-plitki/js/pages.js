@@ -3,7 +3,7 @@ const page = (title, body) =>
   `<section class="wrap"><nav class="crumb" aria-label="Хлебные крошки">${link("home", "Главная")}　/　${link("catalog", "Каталог")}</nav><h1>${title}</h1>${body}</section>`;
 const historyItems = [];
 let signed = gt.member;
-const pages=Object.fromEntries(["news","clients","about","privacy","consent"].map(k=>[k,[gt.pages[k]?.title||""]]))
+const pages=Object.fromEntries(["news","clients","about","privacy","consent","terms","cookies"].map(k=>[k,[gt.pages[k]?.title||""]]))
 function catalogBrands(){return [...new Set([...brands.filter(b=>b!=='Milq'||!products.some(p=>p.brand==='MILQ')),...products.map(p=>p.brand).filter(Boolean)])]}
 brands.splice(0,brands.length,...catalogBrands())
 function finishDocs(p){
@@ -81,7 +81,9 @@ function render() {
   else if (route === "sale") main.innerHTML = offers.length ? specials() : page("Акции","<p>Сейчас нет действующих предложений.</p>");
   else if (route === "salon") main.innerHTML = showroomBlock(true);
   else if (route === "profile") {
-    main.innerHTML=page('Личный кабинет','<p>Вход будет доступен на основном сайте.</p><a class="primary" href="#catalog">Каталог</a>');
+    main.innerHTML=page('Справка покупателя',demoGuide());
+  } else if (['privacy','consent','cookies','terms'].includes(route)){
+    main.innerHTML=page(esc(gt.pages[route].title),'<div class="copy"></div>');
   } else if (Object.hasOwn(pages, route))
     main.innerHTML = page(
       esc(gt.pages[route]?.title||pages[route][0]),

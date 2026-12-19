@@ -252,7 +252,10 @@ function demoInfo(){
  modal('<h2>Демонстрационная версия</h2><p>Вход в кабинет и отправка заявок будут доступны на основном сайте. Выбранные товары остаются в корзине этого браузера.</p><a class="primary" href="#basket">Моя корзина</a>')
 }
 document.addEventListener('click',e=>{
- if(e.target.closest('[data-account],a[href="#profile"],a[href^="mailto:"]')){
+ if(e.target.closest('[data-account],a[href="#profile"]')){
+  e.preventDefault();e.stopImmediatePropagation();dialog.close();location.hash='profile';return
+ }
+ if(e.target.closest('a[href^="mailto:"]')){
   e.preventDefault();e.stopImmediatePropagation();demoInfo()
  }
 },true)
